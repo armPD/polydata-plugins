@@ -15,7 +15,7 @@ Hay más (`send_message`, `reply`, `forward`, etiquetas, búsqueda), pero **este
 Consecuencias:
 
 - El borrador se crea **en el Gmail de quien tiene el conector autorizado**, no en uno compartido. Cada integrante del equipo autoriza su propia cuenta.
-- El plugin **no incluye ni guarda credenciales**. Lo único que trae son instrucciones (el skill) y un programa que arma el HTML. La conexión con Gmail es del conector, que se autoriza desde Claude (Configuración → Conectores, o `/mcp` en Claude Code).
+- El plugin **no incluye ni guarda credenciales**. Lo único que trae son instrucciones (el skill) y un programa que arma el HTML. La conexión con Gmail es del conector, que se autoriza desde Claude: en la app de escritorio, menú **+** del cuadro de mensaje → Conectores, o Configuración → Conectores. `/mcp` solo sirve en Claude Code dentro de una terminal; en la app de escritorio los diálogos de terminal no están disponibles.
 - El remitente es la cuenta autorizada. `create_draft` no permite elegir "De:". Para mandar como `arm2@` hay que tener ese alias configurado en Gmail (Configuración → Cuentas → "Enviar como") y cambiarlo a mano al enviar.
 
 ## Cómo se pasa un adjunto
