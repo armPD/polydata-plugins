@@ -9,7 +9,7 @@ Un solo marketplace de Claude Code con los plugins de Polydata.
 
 ## Instalación
 
-Una vez (cambia la dirección si el repo se llama distinto):
+Una vez:
 
 ```
 /plugin marketplace add armPD/polydata-plugins
