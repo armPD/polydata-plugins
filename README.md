@@ -24,6 +24,16 @@ Luego instala los que necesites:
 
 El repo es privado: hace falta tener acceso a la organización en GitHub.
 
+## Actualizar
+
+Cuando se avise de una versión nueva, en Claude Code:
+
+```
+/plugin marketplace update polydata-plugins
+```
+
+Luego reinicia Claude Code (o corre `/reload-plugins`) para que cargue la versión nueva. Para ver qué versión tienes, abre `/plugin` y busca el plugin en la lista.
+
 ## Estructura
 
 ```
