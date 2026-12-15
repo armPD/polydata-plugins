@@ -59,4 +59,4 @@ Regenera `assets/base`, las plantillas, el catálogo y los ejemplos. Después:
 
 1. Sube la versión en `.claude-plugin/plugin.json`.
 2. Commit y push al repo `armPD/polydata-plugins`.
-3. Avisa a la unidad comercial para que corra `/plugin marketplace update` (ver "Actualizar").
+3. Avisa a la unidad comercial para que corra los comandos de "Actualizar".
