@@ -451,6 +451,11 @@ def ir_activacion(d):
     return {"ctx": f"Servicio ARM · {d['cliente']}", "bloques": b,
             "firma": d.get("firma", ["**Polydata** · Saludos cordiales."])}
 
+# Estas categorías salen de la cuenta de ARM, no de la cuenta de quien crea el borrador (el conector no deja elegir el "De:")
+CATEGORIAS_ARM = {"reentrenamiento", "cobranza", "activacion"}
+AVISO_ARM = ("Este correo sale de la cuenta de ARM. El borrador quedó en la cuenta de quien lo creó: "
+             "cambia el \"De:\" a la cuenta de ARM antes de enviarlo.")
+
 CATEGORIAS = {"alcance": ir_alcance, "reentrenamiento": ir_reentrenamiento, "propuesta": ir_propuesta,
               "cobranza": ir_cobranza, "activacion": ir_activacion}
 
@@ -598,7 +603,8 @@ def cmd_render(a):
     print(json.dumps({"estilo": est, "categoria": cat, "borrador": str(salida / "borrador.json"),
                       "vista": str(salida / "vista.html"), "adjuntos": [x["filename"] for x in adj],
                       "huecos_sin_llenar": huecos(ir), "destinatarios": {"para": len(para), "cc": len(cc)},
-                      "aviso": aviso_dest}, ensure_ascii=False, indent=1))
+                      "aviso": aviso_dest,
+                      "aviso_remitente": AVISO_ARM if cat in CATEGORIAS_ARM else None}, ensure_ascii=False, indent=1))
 
 def cmd_ejemplo(a):
     p = EJEMPLOS / f"{a.categoria}{'-' + a.evento if a.evento else ''}.json"

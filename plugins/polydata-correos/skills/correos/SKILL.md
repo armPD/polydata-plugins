@@ -31,13 +31,14 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 5. **Crea el borrador:** lee `correos_salida/<tema>/borrador.json` y llama `create_draft` con **exactamente** sus campos: `to`, `cc`, `subject`, `body` (texto plano), `htmlBody` y `attachments` (los trae listos, con la referencia `sha256:...:ruta`). No cambies los nombres de los adjuntos ni su orden.
    - Destinatarios: solo los que la persona dio. Si no dio ninguno, dirígelo a su propia dirección y dilo.
 6. **Responde corto:** liga al borrador, qué categoría y estilo usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto).
+   - **Si el resumen de `render` trae `aviso_remitente`** (reentrenamiento, cobranza y activación salen de la cuenta de ARM), díselo a la persona al final de tu respuesta, en una línea y en negritas: **cambia el "De:" a la cuenta de ARM antes de enviar**. No lo escribas dentro del correo.
 7. **Cambios:** pide el cambio, vuelve a correr `render` y crea un **borrador nuevo** (editar un borrador le quita los logos). El borrador anterior se borra solo si la persona lo confirma.
 
 ## Lo que hay que decirle a la persona
 
 - El borrador está en Gmail; **ella lo envía**.
 - Si lo abre y lo envía a sí misma como prueba, los logos deben verse bien.
-- El remitente es su cuenta. Para enviar como el alias ARM necesita tenerlo configurado en Gmail como "Enviar como".
+- El remitente es su cuenta. Los correos de ARM (reentrenamiento, cobranza, activación) deben salir de la cuenta de ARM, que es una cuenta aparte: la persona necesita acceso de delegado a esa cuenta para enviar como ARM, y debe cambiar el "De:" a mano antes de enviar. Avísale siempre en esos correos.
 
 ## Referencias
 
