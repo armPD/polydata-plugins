@@ -21,7 +21,7 @@ En Claude Code:
 
 Reinicia Claude Code (o `/reload-plugins`). Para actualizar: `/plugin marketplace update polydata-plugins`.
 
-**Conector de Gmail:** en Claude, Configuración → Conectores → Gmail, y autoriza tu cuenta. Sin eso Claude arma el correo pero no puede dejarlo en Borradores.
+**Primera vez (conector de Gmail):** si Gmail no está conectado, la primera vez que pidas un correo Claude te lo dirá y te guiará: menú **+** del cuadro de mensaje → Conectores → Gmail → Conectar, inicia sesión con tu cuenta de Polydata y acepta los permisos. También puedes hacerlo antes en Configuración → Conectores. Sin eso Claude arma el correo pero no puede dejarlo en Borradores.
 
 ## Usar
 

@@ -11,6 +11,14 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 
 **Sin clientes reales en ejemplos.** Cuando muestres un ejemplo, una prueba, una vista previa o una explicación, usa siempre datos ficticios («Cliente Ejemplo», `ejemplos/`). No escribas nombres de clientes reales ni sus siglas, aunque los tengas en tu contexto o en la bóveda de la persona. Los nombres reales solo aparecen en el correo de verdad, con los datos que la persona te dio para ese correo.
 
+## Cómo hablar con la persona
+
+**Poco texto.** La persona quiere su borrador, no una conversación larga.
+- Una pregunta a la vez, corta, y con opciones cuando se pueda (menú) en lugar de pedir que lo escriba.
+- No expliques el proceso ni repitas lo que la persona ya dijo. No narres cada paso ni cada comando.
+- Si algo está claro, hazlo sin preguntar. Pregunta solo lo que falta y no puedes inventar (destinatarios, fechas, montos).
+- Al terminar: máximo 3 o 4 líneas. Liga al borrador, qué categoría y estilo, qué falta. Los avisos importantes (cuenta de ARM, firma de Gmail, archivos por adjuntar) van en una línea cada uno, sin párrafos.
+
 ## Cómo está armado
 
 - Un correo = **categoría** (qué dice) × **estilo** (cómo se ve).
@@ -20,7 +28,12 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 
 ## Flujo
 
-0. **Revisa que Gmail esté conectado, antes de pedir datos.** Confirma que tienes la herramienta `create_draft` (si está diferida, cárgala con la búsqueda de herramientas). Si no existe, o el conector aparece sin conectar, dilo de una vez y pide conectar Gmail **antes** de juntar los datos del correo: en la app de escritorio, desde el menú **+** del cuadro de mensaje → Conectores → Gmail, o en Claude → Configuración → Conectores. En la app de escritorio los diálogos de terminal como `/mcp` no están disponibles; `/mcp` solo sirve si usas Claude Code en una terminal. Sin Gmail puedes armar el correo y mostrar `vista.html`, pero di claramente que no quedó borrador.
+0. **Primera vez: conecta Gmail antes de pedir datos.** Confirma que tienes la herramienta `create_draft` (si está diferida, cárgala con la búsqueda de herramientas). Si existe, sigue al paso 1. Si no existe, o el conector aparece sin conectar, es la primera vez de esa persona (o se le venció la conexión): **detente y guíala a conectarlo** antes de juntar los datos del correo.
+   - Si tienes las herramientas del registro de conectores (`search_mcp_registry` / `suggest_connectors`), búscalo ("gmail") y muestra la tarjeta para conectarlo.
+   - Dile los pasos en tres líneas: (1) en la app de escritorio, menú **+** del cuadro de mensaje → **Conectores** → **Gmail** → Conectar (o Configuración → Conectores); (2) iniciar sesión con **su cuenta de Polydata** y aceptar los permisos; (3) volver aquí y escribir "listo". En la app de escritorio los diálogos de terminal como `/mcp` no están disponibles; `/mcp` solo sirve en Claude Code dentro de una terminal.
+   - Espera a que diga "listo" y vuelve a comprobar que exista `create_draft` antes de seguir. Si sigue sin aparecer, pídele reiniciar la sesión.
+   - Sin Gmail puedes armar el correo y mostrar `vista.html`, pero di claramente que no quedó borrador.
+   - Recuérdale una vez que los borradores se crean en la cuenta con la que conectó Gmail, y que los de ARM se deben enviar desde la cuenta de ARM (cambiar el "De:").
 1. **Identifica la categoría.** Si la persona ya dijo de qué es el correo, úsala sin preguntar. Si no (por ejemplo, solo escribió `/correos` o "haz un correo"), **muéstrale un menú para elegir el tipo de correo**: usa la herramienta de preguntas con opciones (`AskUserQuestion`; si está diferida, cárgala con la búsqueda de herramientas) en lugar de pedirle que lo escriba. Caben 4 opciones por pregunta, así que son dos pasos:
    - Pregunta 1, «¿Qué tipo de correo?»: **Alcance** (resumen de una reunión), **Propuesta** (propuesta comercial), **ARM** (reentrenamiento, cobranza o activación).
    - Si eligió ARM, pregunta 2, «¿Cuál de ARM?»: **Reentrenamiento**, **Cobranza** (facturas del mes), **Activación** (activación, ajuste, suspensión, reactivación o terminación).
@@ -42,7 +55,7 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 5. **Crea el borrador:** lee `correos_salida/<tema>/borrador.json` y llama `create_draft` con **exactamente** sus campos: `to`, `cc`, `subject`, `body` (texto plano), `htmlBody`, `attachments` y, si lo trae, `includeSignature` (los trae listos, con la referencia `sha256:...:ruta`). No cambies los nombres de los adjuntos ni su orden.
    - **Si `create_draft` rechaza o bloquea la referencia `sha256:...`** (pasa en algunos Claude Code de escritorio: no se crea nada), usa en su lugar `correos_salida/<tema>/borrador-base64.json` (la ruta viene en `borrador_base64` del resumen de `render`). Trae el mismo borrador con los logos ya en base64 (versión chica, 3-4 KB). Copia el `content` **completo y sin cambiar un solo carácter**: un carácter mal deja el logo roto. Los archivos reales (PDF, Excel) no caben en base64 dentro de la llamada: si también fallan por referencia, dile a la persona que los adjunte a mano en Gmail, o que los suba a Drive y pon el enlace en el correo.
    - Destinatarios: solo los que la persona dio. Si no dio ninguno, dirígelo a su propia dirección y dilo.
-6. **Responde corto:** liga al borrador, qué categoría y estilo usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto).
+6. **Responde corto (3 o 4 líneas):** liga al borrador, qué categoría y estilo usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto).
    - **Si el resumen de `render` trae `aviso_remitente`** (reentrenamiento, cobranza y activación salen de la cuenta de ARM), díselo a la persona al final de tu respuesta, en una línea y en negritas: **cambia el "De:" a la cuenta de ARM antes de enviar**. No lo escribas dentro del correo.
 7. **Cambios:** pide el cambio, vuelve a correr `render` y crea un **borrador nuevo** (editar un borrador le quita los logos). El borrador anterior se borra solo si la persona lo confirma.
 
