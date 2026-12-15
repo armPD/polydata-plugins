@@ -19,7 +19,7 @@ En Claude Code:
 /plugin install polydata-correos@polydata-plugins
 ```
 
-Reinicia Claude Code (o `/reload-plugins`). Para actualizar: `/plugin marketplace update polydata-plugins`.
+Reinicia Claude Code (o `/reload-plugins`). Para actualizar, mira "Actualizar" en el README de la raíz del repo (dos comandos `claude plugin ...` en la terminal).
 
 **Primera vez (conector de Gmail):** si Gmail no está conectado, la primera vez que pidas un correo Claude te lo dirá y te guiará: menú **+** del cuadro de mensaje → Conectores → Gmail → Conectar, inicia sesión con tu cuenta de Polydata y acepta los permisos. También puedes hacerlo antes en Configuración → Conectores. Sin eso Claude arma el correo pero no puede dejarlo en Borradores.
 

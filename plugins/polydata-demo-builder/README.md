@@ -17,13 +17,14 @@ Reinicia Claude Code (o corre `/reload-plugins`) para que cargue el skill.
 
 ## Actualizar
 
-Cuando Mayra avise de una versión nueva:
+Cuando Mayra avise de una versión nueva, en una terminal normal (no dentro de Claude):
 
 ```
-/plugin marketplace update polydata-plugins
+claude plugin marketplace update polydata-plugins
+claude plugin update polydata-demo-builder@polydata-plugins
 ```
 
-Después reinicia Claude Code. Tus demos viven en tu carpeta de trabajo, así que no se pierden al actualizar.
+Después reinicia Claude. Tus demos viven en tu carpeta de trabajo, así que no se pierden al actualizar.
 
 ## Usar
 

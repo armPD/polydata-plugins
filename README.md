@@ -26,13 +26,16 @@ El repo es privado: hace falta tener acceso a la organización en GitHub.
 
 ## Actualizar
 
-Cuando se avise de una versión nueva, en Claude Code:
+Cuando se avise de una versión nueva, en una terminal normal (PowerShell o Terminal; **no** dentro de Claude), corre estos dos comandos, uno por uno:
 
 ```
-/plugin marketplace update polydata-plugins
+claude plugin marketplace update polydata-plugins
+claude plugin update polydata-correos@polydata-plugins
 ```
 
-Luego reinicia Claude Code (o corre `/reload-plugins`) para que cargue la versión nueva. Para ver qué versión tienes, abre `/plugin` y busca el plugin en la lista.
+(Cambia `polydata-correos` por el plugin que quieras actualizar.) Luego reinicia Claude. Los comandos que empiezan con `/plugin` solo funcionan escritos dentro de una sesión de Claude Code, no en PowerShell.
+
+Para ver qué versión tienes: en Ajustes → Plugins, o con `claude plugin list`. Si la pantalla dice "En la última versión" pero sigue una versión vieja, es la copia guardada del marketplace: corre primero el comando `marketplace update`.
 
 ## Estructura
 
