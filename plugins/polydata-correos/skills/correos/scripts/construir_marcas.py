@@ -37,13 +37,24 @@ def main():
     pd = Image.open(ASSETS / "logos/polydata.png").convert("RGBA")
     mono = Image.open(ASSETS / "logos/monograma-pd.png").convert("RGBA")
     out = ASSETS / "marcas"; out.mkdir(exist_ok=True)
+    chicas = ASSETS / "marcas_chicas"; chicas.mkdir(exist_ok=True)
     medidas = {}
     for slug, i in info.items():
         m = Image.open(ASSETS / f"modulos/{slug}.png").convert("RGBA")
         for nombre, base, bw, bh, linea in (("pd", pd, 112, 25, "#d5dbe6"), ("mono", mono, 38, 38, "#4a6090")):
             im, w, h = marca(base, bw, bh, m, i["w"], i["h"], linea)
             im.save(out / f"{nombre}-{slug}.png", optimize=True)
+            # versión chica (2 px por px mostrado, 32 colores): pesa 2-3 KB y cabe como base64 dentro de la llamada a
+            # create_draft, para los clientes que no dejan pasar la referencia sha256 (ver references/gmail.md)
+            ch = im.resize((round(w * 2), round(h * 2)), Image.LANCZOS)
+            ch.quantize(colors=32, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
+                chicas / f"{nombre}-{slug}.png", optimize=True)
             medidas[f"{nombre}-{slug}"] = {"w": w, "h": h}
+    # logos sueltos (correos sin logo de módulo): también en versión chica para el base64
+    for nombre, im, bw, bh in (("polydata", pd, 112, 25), ("monograma", mono, 38, 38)):
+        im.resize((bw * 2, bh * 2), Image.LANCZOS).quantize(
+            colors=32, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
+            chicas / f"{nombre}.png", optimize=True)
     (ASSETS / "marcas.json").write_text(json.dumps(medidas, indent=1), encoding="utf-8")
     print(len(medidas), "marcas en", out)
 

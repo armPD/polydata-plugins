@@ -22,6 +22,8 @@ Consecuencias:
 
 `create_draft` no recibe el archivo en bruto: recibe una referencia `sha256:<huella>:<ruta absoluta con />` y la herramienta la rellena. Por eso el programa copia los logos a `correos_salida/<tema>/adjuntos/` y calcula la huella. Las rutas deben estar en una carpeta a la que Claude tenga acceso (la carpeta de trabajo); una ruta corta de Windows (`C:/Users/ABCDEF~1/...`) no se acepta.
 
+**Si la referencia no pasa** (algunos Claude Code de escritorio detienen cualquier valor con la forma `sha256:...` antes de llegar a Gmail y no se crea nada, visto en v0.3.0): `render` deja también `borrador-base64.json`, con los logos como base64 de una versión chica (2 px por px mostrado, 32 colores, de 2 a 4 KB; en `assets/marcas_chicas/`, se generan con `construir_marcas.py`). El logo grande (30-50 KB, 40-65 KB en base64) no cabe de forma confiable dentro de la llamada. Los PDF y Excel de `archivos` en base64 pueden pesar varios MB y no caben: en ese caso se adjuntan a mano en Gmail o se sube el archivo a Drive y se pone el enlace. Pendiente de probar en el Claude Code de escritorio donde falló la referencia.
+
 Los logos van como **adjuntos incrustados** (`inline: true`) y el HTML los llama con `cid:att0`, `cid:att1`... donde el número es la posición del adjunto contando todos.
 
 ## Problemas encontrados (y cómo ya están resueltos en el programa)

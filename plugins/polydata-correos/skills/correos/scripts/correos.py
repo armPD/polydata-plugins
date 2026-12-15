@@ -68,6 +68,14 @@ def img_path(key):
     if key.startswith("marcamono:"): return ASSETS / f"marcas/mono-{key[10:]}.png"  # monograma + módulo
     return ASSETS / (f"modulos/{key[4:]}.png" if key.startswith("mod:") else RUTA_IMG[key])
 
+def img_chica(key):
+    """Versión chica (2-3 KB) de una marca, para mandarla como base64 si el cliente no deja pasar la referencia sha256."""
+    if key.startswith("marca:"): p = ASSETS / f"marcas_chicas/pd-{key[6:]}.png"
+    elif key.startswith("marcamono:"): p = ASSETS / f"marcas_chicas/mono-{key[10:]}.png"
+    elif key in ("polydata", "monograma"): p = ASSETS / f"marcas_chicas/{key}.png"
+    else: return None
+    return p if p.exists() else None
+
 def marca_img(slug, mono=False, escala=1.0):
     """Una sola imagen con el logo de Polydata (o el monograma) y el logo del módulo."""
     m = MARCAS[("mono-" if mono else "pd-") + slug]
@@ -629,6 +637,11 @@ def cmd_render(a):
         shutil.copyfile(img_path(k), destino)
         adj.append({"content": f"sha256:{sha(destino)}:{destino.as_posix()}", "filename": nombre,
                     "mimeType": "image/png", "inline": True})
+    # copia con los logos en base64 (versión chica) por si el cliente no deja pasar la referencia sha256
+    chicas = [img_chica(k) for k in claves]
+    adj_b64 = None
+    if claves and all(chicas):
+        adj_b64 = [{**x, "content": base64.b64encode(c.read_bytes()).decode("ascii")} for x, c in zip(adj, chicas)]
     for f in datos.get("archivos", []):  # archivos reales (PDF, Excel...) van después de los logos
         p = Path(f).expanduser().resolve()
         if not p.exists(): sys.exit(f"No existe el archivo a adjuntar: {p}")
@@ -640,13 +653,18 @@ def cmd_render(a):
     borrador = {"to": para, "cc": cc, "subject": datos["asunto"],
                 "body": a_texto(ir), "htmlBody": resolver_img(htm, "cid", claves), "attachments": adj}
     if firma_gmail: borrador["includeSignature"] = True
+    if adj_b64:
+        # los archivos reales (PDF, Excel) no caben en base64 dentro de la llamada: siguen por referencia
+        extra = adj[len(adj_b64):]
+        (salida / "borrador-base64.json").write_text(json.dumps({**borrador, "attachments": adj_b64 + extra},
+                                                                 ensure_ascii=False, indent=1), encoding="utf-8")
     (salida / "borrador.json").write_text(json.dumps(borrador, ensure_ascii=False, indent=1), encoding="utf-8")
     vista = resolver_img(htm, "data", claves, {k: uri(k) for k in claves})
     (salida / "vista.html").write_text(
         f'<!doctype html><html lang="es"><meta charset="utf-8"><title>{esc(datos["asunto"])}</title>'
         f'<body style="margin:0;background:#e9edf4">{vista}</body></html>', encoding="utf-8")
     print(json.dumps({"estilo": est, "categoria": cat, "borrador": str(salida / "borrador.json"),
-                      "vista": str(salida / "vista.html"), "adjuntos": [x["filename"] for x in adj],
+                      "vista": str(salida / "vista.html"), "borrador_base64": str(salida / "borrador-base64.json") if adj_b64 else None, "adjuntos": [x["filename"] for x in adj],
                       "huecos_sin_llenar": huecos(ir), "destinatarios": {"para": len(para), "cc": len(cc)},
                       "aviso": aviso_dest, "aviso_modulo": aviso_modulo,
                       "aviso_remitente": AVISO_ARM if cat in CATEGORIAS_ARM else None}, ensure_ascii=False, indent=1))
