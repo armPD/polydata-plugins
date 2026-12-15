@@ -48,5 +48,6 @@ Prueba del 2026-12-15 (6 envíos de dos imágenes hechos por API): el orden de l
 
 Los correos no llevan firma ni nombre incrustados en el HTML: los pone la firma de Gmail de cada persona. `create_draft` tiene la opción `includeSignature` (apagada por defecto) y el plugin la enciende siempre (`"firma_gmail": false` en los datos la apaga). Del pie solo queda la frase de cierre.
 
-- Si la firma trae imágenes, el correo pasa a tener más de una y puede volver el problema de las imágenes que se reordenan al enviar; una firma de solo texto no lo tiene.
-- Pendiente de probar con una cuenta que tenga firma configurada: en la prueba del 2026-12-15 el borrador creado con `includeSignature` no mostró ninguna firma al leerlo con `get_draft`, y no se sabe si fue porque la cuenta no tenía firma o porque el conector no la muestra al leer.
+- **Comprobado el 2026-12-15:** `includeSignature` sí agrega la firma al borrador (aparece una sola vez al final, tras `-- `). Con una firma de solo texto no hay nada más que cuidar.
+- **Imágenes en la firma:** el conector solo deja pasar imágenes adjuntas (`cid:`) y quita las demás. Un logo que se subió a la firma con el botón de imagen llegó al borrador sin dirección (`<img>` sin `src`) y en el correo enviado salió como el texto alternativo. El mismo logo insertado **desde Drive** quedó con su dirección de Google (`ci3.googleusercontent.com/mail-sig/...`) y llegó bien al enviar. Como no es un adjunto, no se cruza con el logo del encabezado (el correo sigue con una sola imagen adjunta).
+- Si el archivo de Drive se borra o deja de compartirse, el logo podría romperse; conviene que viva en una carpeta compartida del equipo.

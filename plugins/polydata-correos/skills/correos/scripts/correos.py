@@ -59,7 +59,7 @@ MOD_INFO = json.loads((ASSETS / "modulos.json").read_text(encoding="utf-8"))
 
 # False: logo de Polydata arriba y logo del módulo al final del título (dos imágenes; Gmail puede cruzarlas
 # al enviar, ver references/gmail.md). True: una sola imagen "Polydata | módulo" en el encabezado.
-ANCHO = 680  # px del cuerpo del correo
+ANCHO = 900  # px MÁXIMOS del cuerpo del correo (se ajusta al ancho de la ventana hasta este tope)
 MARCA_UNICA = True
 MARCAS = json.loads((ASSETS / "marcas.json").read_text(encoding="utf-8"))
 
@@ -130,8 +130,8 @@ class Estilo:
         hero, bloques = self.hero(bloques, ir)
         cuerpo = "".join(self.bloque(b) for b in bloques)
         return ('<div style="padding:16px 8px;margin:0">'
-                f'<table role="presentation" width="{ANCHO}" align="center" cellpadding="0" cellspacing="0" border="0" '
-                f'bgcolor="#ffffff" style="width:{ANCHO}px;max-width:100%;background-color:#ffffff;'
+                f'<table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" border="0" '
+                f'bgcolor="#ffffff" style="width:100%;max-width:{ANCHO}px;background-color:#ffffff;'
                 f'border:1px solid {LINEA};border-collapse:collapse;{FONT_B};color:{NAVY};font-size:14px;line-height:1.5">'
                 f'{self.header(ir["ctx"])}{hero}'
                 f'<tr><td style="padding:{self.pad_cuerpo()}">{cuerpo}</td></tr>'

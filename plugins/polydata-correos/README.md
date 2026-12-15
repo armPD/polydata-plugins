@@ -33,6 +33,15 @@ Dile a Claude, con tus palabras, qué correo necesitas:
 
 Claude te pide lo que falte, arma el correo, lo deja en **Borradores** de tu Gmail y te da la liga. Tú agregas destinatarios (si faltan) y adjuntos, revisas y envías.
 
+## Tu firma de Gmail
+
+Los correos no traen firma propia: Claude agrega **la firma que tengas en Gmail** (Configuración → General → Firma). Para que se vea completa:
+
+- Una firma de **solo texto** funciona siempre.
+- Si quieres **logo en la firma**, insértalo con el botón de imagen eligiendo el archivo **desde Drive** (no subiéndolo desde tu computadora): así Gmail le deja su dirección y el logo llega al enviar. Un logo subido directamente puede salir roto.
+- Revisa que el archivo de Drive esté en una carpeta compartida del equipo para que no se pierda.
+- Las cuentas de ARM llevan su propia firma, en la cuenta de ARM.
+
 ## Dos ayudas para ir más rápido
 
 - **Alcance desde la minuta.** Si la reunión ya tiene minuta en la bóveda, dile "arma el alcance de la minuta de <cliente> del <día>". Claude la lee, te muestra el resumen para que lo apruebes (quita lo interno: quién dijo qué, opiniones) y recién entonces crea el borrador.

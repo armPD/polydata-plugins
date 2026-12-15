@@ -1,6 +1,6 @@
 {
   "name": "polydata-correos",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Crea como borrador en Gmail los correos de Polydata (alcance, reentrenamiento ARM, propuestas, cobranza y activación ARM) con la imagen de la marca. Nunca envía.",
   "author": {
     "name": "Mayra Teresa Choxóm"
