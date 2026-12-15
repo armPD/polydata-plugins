@@ -15,8 +15,6 @@ Dentro de Claude Code, en cualquier carpeta:
 
 Reinicia Claude Code (o corre `/reload-plugins`) para que cargue el skill.
 
-**Sin GitHub:** descomprime `polydata-demo-builder-0.1.0.zip` en una carpeta fija (por ejemplo `Documentos\plugins\polydata-demo-builder`) y, dentro de Claude Code, corre `/plugin marketplace add <esa carpeta>` y luego el mismo `/plugin install`. Con zip no recibes actualizaciones: Mayra te manda el zip nuevo.
-
 ## Actualizar
 
 Cuando Mayra avise de una versión nueva:
@@ -61,4 +59,3 @@ Regenera `assets/base`, las plantillas, el catálogo y los ejemplos. Después:
 1. Sube la versión en `.claude-plugin/plugin.json`.
 2. Commit y push al repo `armPD/polydata-plugins`.
 3. Avisa a la unidad comercial para que corra `/plugin marketplace update` (ver "Actualizar").
-4. Si compartes por zip, genera el zip nuevo con la versión en el nombre.

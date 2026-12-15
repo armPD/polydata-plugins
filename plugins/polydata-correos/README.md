@@ -21,8 +21,6 @@ En Claude Code:
 
 Reinicia Claude Code (o `/reload-plugins`). Para actualizar: `/plugin marketplace update polydata-plugins`.
 
-**Sin GitHub:** descomprime `polydata-correos-0.3.0.zip` en una carpeta fija (por ejemplo `Documentos\plugins\polydata-correos`) y, dentro de Claude Code, corre `/plugin marketplace add <esa carpeta>` y luego el mismo `/plugin install`. Con zip no hay actualizaciones automáticas: se manda el zip nuevo.
-
 **Conector de Gmail:** en Claude, Configuración → Conectores → Gmail, y autoriza tu cuenta. Sin eso Claude arma el correo pero no puede dejarlo en Borradores.
 
 ## Usar
