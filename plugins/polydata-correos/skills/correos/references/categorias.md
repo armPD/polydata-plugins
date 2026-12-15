@@ -15,6 +15,8 @@ Resumen de una reunión ya tenida. Lo escribe el owner de la reunión; lo manda 
 | `siguientes` | Lista de `{que, quien, cuando}` (se omiten las columnas que no se usen) |
 | `adjuntos` | Etiquetas de lo adjunto: `{tag: "PDF", texto: "Presentación…"}` (solo informativo; el archivo real va en `archivos`) |
 
+**Título y logo del módulo:** el logo del módulo va arriba (cabecera o portada), no al final del título. El título debe leerse completo sin el logo («Reunión de validación del módulo Polydata»), sin repetir al final el nombre del módulo ni la sigla del cliente. `modulo` acepta un módulo de Polydata o una sigla del cliente definida en el `correos_modulos.json` de cada persona; una sigla desconocida se deja sin logo y se pregunta, no se adivina.
+
 Si la persona pega un alcance ya escrito: conservar sus palabras, repartir en `secciones` según sus viñetas y pasar los siguientes pasos a `siguientes`.
 
 ## reentrenamiento

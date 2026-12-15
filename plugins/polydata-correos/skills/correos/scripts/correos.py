@@ -383,7 +383,10 @@ def ir_alcance(d):
 def ir_reentrenamiento(d):
     modulo = d.get("modulo"); b = []
     b.append({"t": "badge", "text": d.get("estado", "Completado"), "color": "verdeazul"})
-    b.append({"t": "title", "text": "Reentrenamiento y monitoreo ·" + ("" if modulo else " " + d.get("modulo_texto", "")), "modulo": modulo})
+    # con una sola imagen el logo del módulo va arriba, no al final del título: sin "·" suelto
+    texto = d.get("modulo_texto", "")
+    sep = "" if (modulo and MARCA_UNICA) or (not modulo and not texto) else " ·"
+    b.append({"t": "title", "text": "Reentrenamiento y monitoreo" + sep + ("" if modulo or not texto else " " + texto), "modulo": modulo})
     b.append({"t": "meta", "text": "Servicio de Actualización, Reentrenamiento y Monitoreo (ARM)"})
     b.append({"t": "cards", "items": [{"etiqueta": "Datos hasta", "valor": d["datos_hasta"]},
                                       {"etiqueta": "Reentrenado el", "valor": d["reentrenado_el"]},
@@ -551,6 +554,29 @@ def buscar_contactos(ruta=None):
             return Path(c).expanduser().resolve()
     return None
 
+def buscar_modulos(ruta=None):
+    """Archivo de siglas de quien usa el plugin (correos_modulos.json): sigla del cliente -> módulo. No viaja con el plugin."""
+    for c in [ruta, os.environ.get("POLYDATA_MODULOS"), "correos_modulos.json"]:
+        if c and Path(c).expanduser().exists():
+            return Path(c).expanduser().resolve()
+    return None
+
+def resolver_modulo(datos, ruta=None):
+    """'modulo' puede ser un módulo (replenisher...) o una sigla del cliente (EMO). Nunca se adivina:
+    si no se reconoce, se quita el logo y se devuelve un aviso. Devuelve (modulo o None, aviso o None)."""
+    m = datos.get("modulo")
+    if not m: return None, None
+    clave = str(m).strip().lower()
+    if clave in MOD_INFO: return clave, None
+    f = buscar_modulos(ruta)
+    if f:
+        reg = {k.lower(): v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+        v = str(reg.get(clave, "")).lower()
+        if v in MOD_INFO: return v, None
+    donde = "no está en tu correos_modulos.json" if f else "no hay archivo correos_modulos.json"
+    return None, ("«%s» no es un módulo de Polydata y %s; el correo sale sin logo de módulo. "
+                  "Dime a qué módulo corresponde (%s) y lo agrego." % (m, donde, ", ".join(sorted(MOD_INFO))))
+
 def destinatarios(datos, ruta_contactos=None):
     """Devuelve (para, cc, aviso). Lo que la persona puso en 'para'/'cc' manda; 'contacto' completa lo que falte."""
     para, cc, aviso = list(datos.get("para", [])), list(datos.get("cc", [])), None
@@ -575,6 +601,10 @@ def cmd_render(a):
     cat = a.categoria or datos.get("categoria")
     if cat not in CATEGORIAS: sys.exit(f"Categoría desconocida: {cat}. Opciones: {', '.join(CATEGORIAS)}")
     est = elegir_estilo(a.estilo)
+    modulo, aviso_modulo = resolver_modulo(datos, a.modulos)
+    if "modulo" in datos:
+        datos["modulo"] = modulo
+        if modulo is None: datos.pop("modulo")
     ir, htm = construir(cat, est, datos)
     claves = claves_img(htm)
     salida = Path(a.salida or f"correos_salida/{cat}-{datetime.now():%Y%m%d-%H%M%S}").resolve()
@@ -603,7 +633,7 @@ def cmd_render(a):
     print(json.dumps({"estilo": est, "categoria": cat, "borrador": str(salida / "borrador.json"),
                       "vista": str(salida / "vista.html"), "adjuntos": [x["filename"] for x in adj],
                       "huecos_sin_llenar": huecos(ir), "destinatarios": {"para": len(para), "cc": len(cc)},
-                      "aviso": aviso_dest,
+                      "aviso": aviso_dest, "aviso_modulo": aviso_modulo,
                       "aviso_remitente": AVISO_ARM if cat in CATEGORIAS_ARM else None}, ensure_ascii=False, indent=1))
 
 def cmd_ejemplo(a):
@@ -632,7 +662,7 @@ def cmd_evaluacion(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    r = s.add_parser("render"); r.add_argument("datos"); r.add_argument("--categoria"); r.add_argument("--estilo"); r.add_argument("--salida"); r.add_argument("--contactos", help="ruta de correos_contactos.json (por defecto, el de la carpeta de trabajo)"); r.set_defaults(f=cmd_render)
+    r = s.add_parser("render"); r.add_argument("datos"); r.add_argument("--categoria"); r.add_argument("--estilo"); r.add_argument("--salida"); r.add_argument("--contactos", help="ruta de correos_contactos.json (por defecto, el de la carpeta de trabajo)"); r.add_argument("--modulos", help="ruta de correos_modulos.json (siglas del cliente -> módulo; por defecto, el de la carpeta de trabajo)"); r.set_defaults(f=cmd_render)
     e = s.add_parser("ejemplo"); e.add_argument("categoria"); e.add_argument("--evento"); e.set_defaults(f=cmd_ejemplo)
     s.add_parser("estilos").set_defaults(f=cmd_estilos)
     b = s.add_parser("bloquear"); b.add_argument("estilo", help="A..E, o 'ninguno' para quitar el bloqueo"); b.set_defaults(f=cmd_bloquear)
