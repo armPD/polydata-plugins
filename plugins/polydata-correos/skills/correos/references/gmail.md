@@ -41,3 +41,10 @@ Los logos van como **adjuntos incrustados** (`inline: true`) y el HTML los llama
 Visto el 2026-12-15 al enviar a Outlook. Al enviar un borrador con varias imágenes incrustadas (`cid:`), Gmail reordena las partes del mensaje de forma distinta en cada envío (con los mismos archivos salieron 4 órdenes diferentes; los nombres `00-`, `01-`... ya no ayudan) y renumera los cid del HTML pero no los de las imágenes, así que cada logo cae en el lugar de otro. Con una sola imagen incrustada no hay nada que reordenar. Una copia por cada uso de un logo tampoco lo arregla (se probó). Por eso el generador deja una sola imagen incrustada por correo (logo de Polydata + línea + logo del módulo armados en un solo PNG, en `assets/marcas/`, generados con `scripts/construir_marcas.py`; en el estilo B, monograma + módulo); la marca del pie es una barrita de color. Por confirmar: que un correo con una sola imagen llegue bien a Outlook.
 
 Prueba del 2026-12-15 (6 envíos de dos imágenes hechos por API): el orden de las partes cambió solo en 1 de 3 repeticiones, y ni nombres sin número, ni el módulo primero, ni JPG lo evitaron; las referencias seguían a su imagen. El cruce solo se vio al enviar desde la ventana de Gmail. Decisión: una sola imagen por correo (`MARCA_UNICA = True` en correos.py).
+
+## Firma de Gmail
+
+Los correos no llevan firma ni nombre incrustados en el HTML: los pone la firma de Gmail de cada persona. `create_draft` tiene la opción `includeSignature` (apagada por defecto) y el plugin la enciende siempre (`"firma_gmail": false` en los datos la apaga). Del pie solo queda la frase de cierre.
+
+- Si la firma trae imágenes, el correo pasa a tener más de una y puede volver el problema de las imágenes que se reordenan al enviar; una firma de solo texto no lo tiene.
+- Pendiente de probar con una cuenta que tenga firma configurada: en la prueba del 2026-12-15 el borrador creado con `includeSignature` no mostró ninguna firma al leerlo con `get_draft`, y no se sabe si fue porque la cuenta no tenía firma o porque el conector no la muestra al leer.

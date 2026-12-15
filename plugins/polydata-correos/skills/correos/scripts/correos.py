@@ -362,6 +362,19 @@ def _seg(seq, i): return seq[i % len(seq)]
 def _eje_color(modulo, defecto="turquesa"):
     return EJE.get(modulo, defecto)
 
+def firma_de(d, defecto=None):
+    """Líneas del pie. Por defecto el nombre y la firma NO van en el HTML: los pone la firma de Gmail de cada persona
+    (includeSignature). Del pie solo se conserva la frase de cierre. Con "firma_gmail": false se deja el pie como venga."""
+    lineas = list(d.get("firma", defecto or []))
+    if not d.get("firma_gmail", True):
+        return lineas
+    limpias = []
+    for l in lineas:
+        if "[Nombre]" in l: continue
+        m = re.match(r"^\*\*[^*]+\*\* · (.+)$", l)   # "**Polydata** · Saludos cordiales." -> "Saludos cordiales."
+        limpias.append(m.group(1) if m else l)
+    return limpias or ["Quedamos atentos a dudas o comentarios."]
+
 def ir_alcance(d):
     modulo = d.get("modulo"); b = []
     b.append({"t": "title", "text": d["titulo"], "modulo": modulo})
@@ -378,7 +391,7 @@ def ir_alcance(d):
         b.append({"t": "section", "title": d.get("titulo_siguientes", "Lo que sigue"), "color": "magenta", "children": [
             {"t": "table", "head": [n for _, n in cols], "rows": [[r.get(k, "") for k, _ in cols] for r in d["siguientes"]]}]})
     if d.get("adjuntos"): b.append({"t": "chips", "items": d["adjuntos"]})
-    return {"ctx": f"Alcance · {d['cliente']}", "bloques": b, "firma": d["firma"]}
+    return {"ctx": f"Alcance · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
 def ir_reentrenamiento(d):
     modulo = d.get("modulo"); b = []
@@ -396,7 +409,7 @@ def ir_reentrenamiento(d):
             {"t": "table", "head": ["Qué", "Detalle"], "rows": [[c["que"], c["detalle"]] for c in d["cambios"]]}]})
     if d.get("disclaimer"): b.append({"t": "note", "text": d["disclaimer"]})
     return {"ctx": f"ARM · {d['cliente']}", "bloques": b,
-            "firma": d.get("firma", ["**Equipo Polydata ARM** · Quedamos atentos a cualquier duda o comentario."])}
+            "firma": firma_de(d, ["**Equipo Polydata ARM** · Quedamos atentos a cualquier duda o comentario."])}
 
 def ir_propuesta(d):
     modulo = d.get("modulo"); eje = _eje_color(modulo, "magenta"); b = []
@@ -412,7 +425,7 @@ def ir_propuesta(d):
              "right": [3], "rows": [[o["paquete"], o["actualizacion"], o["reentrenamiento_monitoreo"], o["inversion"]] for o in d["opciones"]]}]})
     b.append({"t": "button", "text": d.get("boton", "Propuesta en PDF adjunta")})
     if d.get("nota"): b.append({"t": "note", "text": d["nota"]})
-    return {"ctx": f"Propuesta · {d['cliente']}", "bloques": b, "firma": d["firma"]}
+    return {"ctx": f"Propuesta · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
 def ir_cobranza(d):
     b = []; tipo = d.get("tipo", "facturas_arm")
@@ -429,7 +442,7 @@ def ir_cobranza(d):
         b.append({"t": "para", "text": f"Les compartimos la factura correspondiente al mes de {d['mes']} por el desarrollo de {d['proyecto']}."})
     b.append({"t": "para", "text": d.get("cierre", "Favor de confirmar acuse de recibo, muchas gracias.")})
     return {"ctx": f"Facturación · {d['cliente']}", "bloques": b,
-            "firma": d.get("firma", ["**Polydata** · Saludos cordiales."])}
+            "firma": firma_de(d, ["**Polydata** · Saludos cordiales."])}
 
 def ir_activacion(d):
     ev = d["evento"]; etiqueta, bg, fg = EVENTOS[ev]; b = []
@@ -452,7 +465,7 @@ def ir_activacion(d):
         b.append({"t": "section", "title": f["titulo"], "color": "turquesa", "children": hijos})
     b.append({"t": "note", "text": d.get("cierre", "Quedo atenta a cualquier comentario o duda adicional.")})
     return {"ctx": f"Servicio ARM · {d['cliente']}", "bloques": b,
-            "firma": d.get("firma", ["**Polydata** · Saludos cordiales."])}
+            "firma": firma_de(d, ["**Polydata** · Saludos cordiales."])}
 
 # Estas categorías salen de la cuenta de ARM, no de la cuenta de quien crea el borrador (el conector no deja elegir el "De:")
 CATEGORIAS_ARM = {"reentrenamiento", "cobranza", "activacion"}
@@ -562,7 +575,7 @@ def buscar_modulos(ruta=None):
     return None
 
 def resolver_modulo(datos, ruta=None):
-    """'modulo' puede ser un módulo (replenisher...) o una sigla del cliente (EMO). Nunca se adivina:
+    """'modulo' puede ser un módulo (replenisher...) o una sigla del cliente (por ejemplo, ABC). Nunca se adivina:
     si no se reconoce, se quita el logo y se devuelve un aviso. Devuelve (modulo o None, aviso o None)."""
     m = datos.get("modulo")
     if not m: return None, None
@@ -605,6 +618,7 @@ def cmd_render(a):
     if "modulo" in datos:
         datos["modulo"] = modulo
         if modulo is None: datos.pop("modulo")
+    firma_gmail = bool(datos.get("firma_gmail", True))  # por defecto firma la cuenta de Gmail de cada quien
     ir, htm = construir(cat, est, datos)
     claves = claves_img(htm)
     salida = Path(a.salida or f"correos_salida/{cat}-{datetime.now():%Y%m%d-%H%M%S}").resolve()
@@ -625,6 +639,7 @@ def cmd_render(a):
     para, cc, aviso_dest = destinatarios(datos, a.contactos)
     borrador = {"to": para, "cc": cc, "subject": datos["asunto"],
                 "body": a_texto(ir), "htmlBody": resolver_img(htm, "cid", claves), "attachments": adj}
+    if firma_gmail: borrador["includeSignature"] = True
     (salida / "borrador.json").write_text(json.dumps(borrador, ensure_ascii=False, indent=1), encoding="utf-8")
     vista = resolver_img(htm, "data", claves, {k: uri(k) for k in claves})
     (salida / "vista.html").write_text(

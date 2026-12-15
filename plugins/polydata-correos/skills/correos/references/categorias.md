@@ -1,6 +1,6 @@
 # Categorías y campos
 
-Los formatos salen de los correos que el equipo manda hoy (ver `proyectos/_interno/correos/` en la bóveda). Cada categoría tiene un archivo de ejemplo en `ejemplos/`. Los campos comunes a todas: `asunto`, `para`, `cc`, `cliente`, `firma` (lista de líneas; `**negritas**` permitidas), `archivos` (rutas de archivos reales a adjuntar).
+Los formatos salen de los correos que el equipo manda hoy (ver `proyectos/_interno/correos/` en la bóveda). Cada categoría tiene un archivo de ejemplo en `ejemplos/`. Los campos comunes a todas: `asunto`, `para`, `cc`, `cliente`, `firma` (solo la frase de cierre; el nombre y la firma los pone la firma de Gmail de cada persona), `archivos` (rutas de archivos reales a adjuntar).
 
 ## alcance
 Resumen de una reunión ya tenida. Lo escribe el owner de la reunión; lo manda él u otra persona; siempre va al cliente.
