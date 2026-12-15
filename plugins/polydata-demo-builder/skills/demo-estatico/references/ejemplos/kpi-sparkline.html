@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI con sparkline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Histórico y predicción: PD.kpisSparkline()</h2>
+      <div class="demo-lienzo" id="fila"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Variación negativa y sin datos</h2>
+      <div class="demo-lienzo" id="fila2"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Solo la mini línea: histórico en navy, con relleno y con predicción punteada</h2>
+      <div class="demo-lienzo pd-row" style="gap:32px">
+        <div id="sp1"></div>
+        <div id="sp2"></div>
+        <div id="sp3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.kpisSparkline("#fila", [
+      { icono: "calendar-days", etiqueta: "Histórico - 12 meses", valor: 48230, sub: "piezas vendidas", delta: 3.2,
+        serie: [3600, 3820, 3710, 4050, 3980, 4120, 4300, 4210, 3990, 4080, 4170, 4200] },
+      { icono: "target", etiqueta: "Predicción - 12 meses", valor: 51480, sub: "piezas proyectadas", delta: 6.7,
+        serie: [4200, 4260, 4310, 4180, 4350, 4420, 4390, 4510, 4470, 4300, 4520, 4570], destacada: true },
+    ]);
+
+    PD.kpisSparkline("#fila2", [
+      { icono: "calendar-days", etiqueta: "Histórico - 12 meses", valor: 12904, sub: "piezas vendidas", delta: -1.4,
+        serie: [1200, 1150, 1180, 1100, 1090, 1060, 1120, 1040, 1010, 990, 1000, 965] },
+      { icono: "target", etiqueta: "Predicción - 12 meses", valor: "—", sub: "selecciona un SKU",
+        destacada: true },
+    ]);
+
+    PD.sparkline("#sp1", [5, 8, 6, 9, 12, 10, 14]);
+    PD.sparkline("#sp2", [14, 12, 13, 9, 8, 6, 4], { relleno: true });
+    PD.sparkline("#sp3", [3, 7, 4, 8, 5, 9], { prediccion: [7, 8, 9], ancho: 160, alto: 48 });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantalla de carga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Carga de una sección: spinner de 40 px y texto que dice qué se carga</h2>
+      <div class="demo-lienzo">
+        <div class="pd-loader pd-loader--contenido" role="status" data-demo-html>
+          <div class="pd-spinner"></div>
+          <p>Cargando el reabasto de la semana…</p>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Spinner en tres tamaños: 40 px (pantalla), 24 px (panel) y 16 px (en línea)</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" style="gap:32px" data-demo-html>
+          <div class="pd-spinner" role="status"><span class="pd-sr-only">Cargando</span></div>
+          <div class="pd-spinner pd-spinner--md"></div>
+          <div class="pd-spinner pd-spinner--sm"></div>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Spinner sobre navy</h2>
+      <div class="demo-lienzo demo-lienzo--oscuro">
+        <div class="pd-spinner pd-spinner--md pd-spinner--claro" data-demo-html></div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Carga en bloque (PD.cargaBloque): solo ocupa su lugar, para una vista bajo pestañas, un cajón o un renglón abierto</h2>
+      <div class="demo-lienzo">
+        <div style="border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:8px">
+          <div id="bloque"></div>
+        </div>
+        <div class="pd-row" style="gap:12px;margin-top:12px"><button type="button" class="pd-btn pd-btn--secondary" id="bb">Cargar 1.5 s</button></div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Carga de página: blanca, bajo el encabezado</h2>
+      <div class="demo-lienzo"><button type="button" class="pd-btn pd-btn--primary" id="b">Mostrar 1.5 s</button></div>
+    </section>
+  </main>
+  <script data-demo>
+    // Carga en bloque: se muestra en su lugar y, al terminar, se quita y se pone el contenido
+    const bloque = () => {
+      const c = PD.cargaBloque("#bloque", { texto: "Cargando la vista de impacto…" });
+      setTimeout(() => { c.quitar(); document.getElementById("bloque").innerHTML = '<p style="margin:0;padding:24px;text-align:center;color:var(--ink-muted)">Listo: aquí va el contenido de la vista.</p>'; }, 1500);
+    };
+    bloque();
+    document.getElementById("bb").onclick = () => { document.getElementById("bloque").innerHTML = ""; bloque(); };
+    document.getElementById("b").onclick = () => {
+      PD.loader.show("Cargando el reabasto de la semana…");
+      setTimeout(() => PD.loader.hide(), 1500);
+    };
+  </script>
+</body>
+</html>

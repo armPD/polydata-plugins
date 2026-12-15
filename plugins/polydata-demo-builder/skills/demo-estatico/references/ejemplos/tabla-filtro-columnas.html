@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla con filtro por columna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Compacta en la respuesta del chat: Etiqueta "tabla", buscadores por columna y formatos detectados por nombre</h2>
+      <div class="demo-lienzo" id="inline"></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Compacta en un panel (ocupa el alto del contenedor), formatos por columna</h2>
+      <div class="demo-lienzo"><div style="height:340px" id="panel"></div></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const tiendas = ["CDMX-01", "CDMX-02", "GDL-02", "MTY-03", "PUE-04", "QRO-05"];
+    const ventas = Array.from({ length: 24 }, (_, i) => ({
+      sku: `SKU-${1001 + i}`,
+      tienda: tiendas[i % tiendas.length],
+      piezas: 120 + ((i * 73) % 900),
+      venta_mxn: 15000 + ((i * 7919) % 180000) + 0.5,
+      margen_pct: 12 + ((i * 7) % 30) + 0.25,
+    }));
+
+    // Sin columnas: usa las llaves y detecta $ / % / miles por el nombre.
+    PD.tablaFiltros("#inline", { filas: ventas, modo: "inline" });
+
+    PD.tablaFiltros("#panel", {
+      modo: "panel",
+      nombreArchivo: "ventas-por-tienda",
+      columnas: [
+        { key: "tienda", label: "Tienda", formato: "texto" },
+        { key: "sku", label: "Producto" },
+        { key: "piezas", label: "Piezas", formato: "unidades" },
+        { key: "venta_mxn", label: "Venta", formato: "monetario" },
+        { key: "margen_pct", label: "Margen", formato: "porcentaje" },
+      ],
+      filas: ventas,
+    });
+  </script>
+</body>
+</html>

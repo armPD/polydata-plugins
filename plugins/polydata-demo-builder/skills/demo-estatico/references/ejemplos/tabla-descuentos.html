@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla de descuentos mes a mes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Meses aplicados en navy según el %, meses por venir en gris de recomendado y el mes actual con borde navy</h2>
+      <div class="demo-lienzo" id="descuentos"></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Sin productos</h2>
+      <div class="demo-lienzo" id="descuentos-vacia"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const categorias = ["Ropa de temporada", "Calzado", "Electrónica", "Hogar"];
+    const filas = Array.from({ length: 18 }, (_, i) => {
+      const precio = 299 + ((i * 170) % 1500);
+      const invInicial = 400 + ((i * 97) % 900);
+      const mesActual = 4;                                // todos van en el mes 4
+      const meses = Array.from({ length: 6 }, (_, m) => {
+        const pct = m === 0 ? 0 : Math.min(70, Math.round(((i % 5) * 5 + m * 9) / 5) * 5);
+        const ritmo = 0.05 + ((i * 7) % 10) / 100;        // cada producto se vende a otro ritmo
+        return { pct, unidades: Math.round(invInicial * (ritmo + m * 0.012 + (pct / 100) * 0.08)) };
+      });
+      const venta = meses.reduce((a, m) => a + m.unidades, 0);
+      const vendidoHoy = meses.slice(0, mesActual - 1).reduce((a, m) => a + m.unidades, 0);
+      const invFinal = Math.max(0, invInicial - venta);
+      const pctHoy = meses[mesActual - 1].pct;
+      return {
+        producto: `SKU-${1001 + i}`,
+        precio,
+        precioNuevo: pctHoy ? Math.round(precio * (1 - pctHoy / 100)) : precio,
+        categoria: categorias[i % categorias.length],
+        meses, mesActual, venta,
+        invInicial,
+        invActual: Math.max(0, invInicial - vendidoHoy),
+        invFinal,
+        liquidacion: Math.round(((invInicial - invFinal) / invInicial) * 100),
+      };
+    });
+
+    PD.tablaDescuentos("#descuentos", { filas });
+    PD.tablaDescuentos("#descuentos-vacia", { titulo: "Gestión de descuentos", filas: [] });
+  </script>
+</body>
+</html>

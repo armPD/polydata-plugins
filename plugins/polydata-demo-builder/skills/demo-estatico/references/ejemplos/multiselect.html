@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiselect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con JavaScript</h2>
+      <div class="demo-lienzo" style="min-height:420px">
+        <div class="pd-grid pd-grid--2 pd-grid--gap-lg">
+          <div id="productos"></div>
+          <div id="sucursales"></div>
+        </div>
+        <p id="salida" style="font-size:13px;color:var(--pd-text-3)"></p>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Campo de texto</h2>
+      <div class="demo-lienzo" style="max-width:360px">
+        <div class="pd-field" data-demo-html>
+          <label class="pd-field__label" for="buscar">Buscar</label>
+          <input id="buscar" class="pd-input" placeholder="Escribe un SKU…" />
+        </div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.multiselect("#productos", {
+      etiqueta: "Productos",
+      opciones: ["SKU-1001", "SKU-1002", "SKU-1003", "SKU-1004", "SKU-1005", "SKU-1006"],
+      seleccion: ["SKU-1001", "SKU-1002", "SKU-1003", "SKU-1004"],
+      placeholder: "Todos los productos",
+      onCambio: (v) => (document.getElementById("salida").textContent = `Productos: ${v.join(", ") || "todos"}`),
+    });
+    PD.multiselect("#sucursales", {
+      etiqueta: "Sucursales",
+      opciones: [
+        { valor: "CDMX-01", texto: "CDMX-01", detalle: "Centro" },
+        { valor: "GDL-02", texto: "GDL-02", detalle: "Occidente" },
+        { valor: "MTY-03", texto: "MTY-03", detalle: "Norte" },
+      ],
+      placeholder: "Todas las sucursales",
+    });
+  </script>
+</body>
+</html>

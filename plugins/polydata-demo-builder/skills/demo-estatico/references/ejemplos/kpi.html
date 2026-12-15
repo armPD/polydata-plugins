@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta KPI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con JavaScript: PD.kpis()</h2>
+      <div class="demo-lienzo" id="kpis"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrita en HTML</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--3" data-demo-html>
+          <div class="pd-kpi" style="--c:#47ddd2">
+            <div class="pd-kpi__head">
+              <div class="pd-kpi__icon"><i data-lucide="calendar"></i></div>
+              <p class="pd-kpi__label">Semana de consulta</p>
+            </div>
+            <span class="pd-kpi__value">20 oct 2026</span>
+            <span class="pd-kpi__sub">Lunes a domingo</span>
+          </div>
+          <div class="pd-kpi" style="--c:#0d2350">
+            <div class="pd-kpi__head">
+              <div class="pd-kpi__icon"><i data-lucide="store"></i></div>
+              <p class="pd-kpi__label">Sucursales</p>
+            </div>
+            <span class="pd-kpi__value">24</span>
+            <span class="pd-kpi__sub">de 30 en total</span>
+          </div>
+          <div class="pd-kpi" style="--c:#f0055a">
+            <span class="pd-trend pd-trend--down"><i data-lucide="trending-down"></i>-1.8%</span>
+            <div class="pd-kpi__head">
+              <div class="pd-kpi__icon"><i data-lucide="triangle-alert"></i></div>
+              <p class="pd-kpi__label">Venta negada</p>
+            </div>
+            <span class="pd-kpi__value">2,140</span>
+            <span class="pd-kpi__sub">piezas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.kpis("#kpis", [
+      { icono: "folder-tree", etiqueta: "Categorías", valor: 12,
+        progreso: { num: 12, den: 12, etiqueta: "Seleccionadas" } },
+      { icono: "box", etiqueta: "Productos", valor: 340, tendencia: "+4.2%",
+        progreso: { num: 340, den: 500 } },
+      { icono: "dollar-sign", etiqueta: "Utilidad recuperada", valor: 1240000, formato: "moneda", tendencia: "-1.8%", baja: true, sub: "vs. mes anterior" },
+      { icono: "percent", etiqueta: "Fill rate", valor: 97.4, formato: "pct100" },
+    ]);
+  </script>
+</body>
+</html>

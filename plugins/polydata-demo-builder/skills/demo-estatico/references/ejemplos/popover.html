@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Popover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Popover anclado a un botón</h2>
+      <div class="demo-lienzo pd-row">
+        <button type="button" class="pd-btn pd-btn--secondary" id="abrir"><i data-lucide="info"></i>Ver detalle</button>
+        <button type="button" class="pd-btn pd-btn--primary" id="abrir-fin" style="margin-left:auto">Alineado a la derecha</button>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.conPopover(document.getElementById("abrir"), (cerrar) => {
+      const caja = PD.html(`<div>
+        <p style="margin:0 0 4px;font:var(--text-id-strong)">SKU-1001</p>
+        <p style="margin:0 0 12px;font:var(--text-body);color:var(--ink-muted)">Inventario óptimo: 1,426 piezas en CDMX-01.</p>
+        <button type="button" class="pd-btn pd-btn--primary pd-btn--sm">Entendido</button>
+      </div>`);
+      caja.querySelector("button").onclick = cerrar;
+      return caja;
+    });
+
+    PD.conPopover(document.getElementById("abrir-fin"),
+      () => "<p style='margin:0;font:var(--text-body)'>Este popover se alinea al borde derecho del botón.</p>",
+      { alinear: "fin", ancho: 240 });
+  </script>
+</body>
+</html>

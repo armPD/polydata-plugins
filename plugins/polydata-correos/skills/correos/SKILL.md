@@ -1,0 +1,52 @@
+---
+name: correos
+description: Crea como BORRADOR en Gmail los correos de Polydata con su imagen (logo, colores, tablas, etiquetas) a partir de lo que la persona le cuenta a Claude. Cubre las 5 categorías que se mandan hoy: alcance (resumen de reunión), reentrenamiento ARM, propuestas, cobranza (facturas) y activación ARM (activación, ajuste, suspensión, reactivación, terminación). Úsalo cuando pidan "haz el correo de alcance", "arma el correo de reentrenamiento", "prepara el correo de la propuesta", "correo de factura", "avísale al cliente que se suspende el ARM", "pasa este texto a correo con el formato de Polydata", o cualquier correo con la imagen de Polydata. Nunca envía: solo deja el borrador en Gmail.
+---
+
+# Correos de Polydata
+
+Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polydata y lo deja como **borrador en su Gmail**. La persona lo revisa, agrega destinatarios y adjuntos si faltan, y lo envía ella.
+
+**Regla de oro: este skill nunca envía correos.** Solo usa `create_draft` (y, si la persona lo pide, `get_draft` o `delete_draft`). No llames a `send_message`, `reply` ni `forward`.
+
+## Cómo está armado
+
+- Un correo = **categoría** (qué dice) × **estilo** (cómo se ve).
+- `scripts/correos.py` arma el HTML de correo y un archivo `borrador.json` con todo lo que necesita `create_draft`. **No escribas el HTML a mano**: usa el script, porque ya resuelve cosas que Gmail rompe (ver `references/gmail.md`).
+- La ruta del script es `<carpeta base de este skill>/scripts/correos.py` (Claude la muestra al cargar el skill). Corre con `python` (solo biblioteca estándar).
+- El estilo lo fija `config/estilo.json`. Si hay un estilo bloqueado, es el único disponible y no se pregunta.
+
+## Flujo
+
+1. **Identifica la categoría.** Si no es clara, pregunta. Para activación ARM identifica también el evento (activación, ajuste, suspensión, reactivación, terminación).
+2. **Estilo.** Corre `python correos.py estilos`. Si hay uno bloqueado, úsalo. Si no hay (etapa de evaluación), usa el que la persona pida o el A (Sobrio) y dilo en una línea.
+3. **Datos.** Corre `python correos.py ejemplo <categoria> [--evento X]` para ver los campos, y llénalos con lo que la persona te dio. Guarda el JSON en `correos_salida/datos-<tema>.json` (en la carpeta de trabajo).
+   - Si la persona pega un correo ya escrito, **conserva sus palabras**: reparte el texto en los campos sin reescribirlo ni resumirlo.
+   - **No inventes datos** (montos, fechas, cifras, nombres). Si falta algo, pregunta; si la persona quiere una plantilla, deja el hueco como `[texto]`.
+   - Usa "módulo", nunca "modelo". El nombre del módulo va como logo cuando se pasa `modulo` (replenisher, supplier, router, forecaster, buyer, producer, pricer, recommender, discounter); en cualquier otro lugar se escribe con mayúscula inicial.
+   - **Destinatarios:** si la persona tiene un archivo `correos_contactos.json` en su carpeta de trabajo (ver `ejemplos/contactos.ejemplo.json`), pon el nombre del cliente en `contacto` y el programa llena `para` y `cc`. Ese archivo es de cada persona y **nunca se guarda dentro del plugin**. Lo que la persona escriba en `para` o `cc` manda sobre el archivo. Si no hay archivo, pregunta los destinatarios o déjalos vacíos.
+   - **Alcance:** si hay una minuta de la reunión, arma el correo desde ella siguiendo `references/alcance-desde-minuta.md` (muestra el resumen y pide visto bueno antes de crear el borrador; la minuta es interna).
+   - Archivos que deban ir adjuntos (PDF de la presentación o de la propuesta, Excel): ponlos en `archivos` con su ruta completa. Pide la ruta si no la tienes.
+4. **Genera:** `python correos.py render correos_salida/datos-<tema>.json --salida correos_salida/<tema>`. Imprime un resumen con los `huecos_sin_llenar`.
+5. **Crea el borrador:** lee `correos_salida/<tema>/borrador.json` y llama `create_draft` con **exactamente** sus campos: `to`, `cc`, `subject`, `body` (texto plano), `htmlBody` y `attachments` (los trae listos, con la referencia `sha256:...:ruta`). No cambies los nombres de los adjuntos ni su orden.
+   - Destinatarios: solo los que la persona dio. Si no dio ninguno, dirígelo a su propia dirección y dilo.
+6. **Responde corto:** liga al borrador, qué categoría y estilo usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto).
+7. **Cambios:** pide el cambio, vuelve a correr `render` y crea un **borrador nuevo** (editar un borrador le quita los logos). El borrador anterior se borra solo si la persona lo confirma.
+
+## Lo que hay que decirle a la persona
+
+- El borrador está en Gmail; **ella lo envía**.
+- Si lo abre y lo envía a sí misma como prueba, los logos deben verse bien.
+- El remitente es su cuenta. Para enviar como el alias ARM necesita tenerlo configurado en Gmail como "Enviar como".
+
+## Referencias
+
+- `references/categorias.md`: campos de cada categoría y evento, y de dónde salió cada formato.
+- `references/alcance-desde-minuta.md`: cómo pasar una minuta de la bóveda a un alcance para el cliente y qué no debe llegar.
+- `references/gmail.md`: cómo se conecta Claude con Gmail, qué puede y qué no, y los problemas que ya se encontraron (colores que Gmail borra, adjuntos que se reordenan al enviar).
+- `ejemplos/`: datos de ejemplo de cada categoría (ficticios).
+
+## Mantenimiento (solo quien administra el plugin)
+
+- `python correos.py evaluacion --salida <archivo.html>` genera la página para que el equipo compare estilos.
+- `python correos.py bloquear C` fija el estilo oficial (A a E); `bloquear ninguno` lo libera. Tras bloquearlo, sube la versión en `.claude-plugin/plugin.json` para que se actualice al equipo.

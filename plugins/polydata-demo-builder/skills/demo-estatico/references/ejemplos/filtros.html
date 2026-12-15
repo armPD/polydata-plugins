@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filtros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Tarjeta de filtros</h2>
+      <div class="demo-lienzo" style="min-height:460px">
+        <div id="filtros"></div>
+        <p id="estado" style="margin:16px 0 0;font:var(--text-caption);color:var(--ink-muted)">Demo: aquí se vería lo que avisa cada filtro al aplicarse.</p>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Filtros puestos: un chip por filtro, que se quita sin abrir los filtros</h2>
+      <div class="demo-lienzo" style="min-height:280px">
+        <div id="filtros-2" style="max-width:720px"></div>
+        <div id="activos"></div>
+        <p style="margin:12px 0 0;font:var(--text-caption);color:var(--ink-muted)">Elige filtros arriba y quita los chips de abajo.</p>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Incrustada: dentro de otra tarjeta (el panel de filtros de una tabla), con Limpiar junto al resumen</h2>
+      <div class="demo-lienzo" style="min-height:280px">
+        <div style="padding:16px 20px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface)">
+          <div id="filtros-inc"></div>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>En columna (260 px, desde 1280 px; abajo de eso vuelve a la cuadrícula), con "Lo que ves" debajo</h2>
+      <div class="demo-lienzo" style="min-height:520px">
+        <div id="filtros-col" style="max-width:260px"></div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Dos columnas fijas (dosColumnas)</h2>
+      <div class="demo-lienzo" style="min-height:280px">
+        <div id="filtros-2c" style="max-width:520px"></div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    const campos = [
+      { id: "cat", etiqueta: "Categoría", icono: "folder-tree", opciones: ["Abarrotes", "Bebidas", "Lácteos", "Limpieza"], placeholder: "Todas las categorías", resumen: "categorías" },
+      { id: "prod", etiqueta: "Producto", icono: "box", opciones: [{ valor: "SKU-1001", detalle: "Agua 1 L · 1,240 piezas" }, { valor: "SKU-1002", detalle: "Refresco 600 ml · 860 piezas" }, { valor: "SKU-1003", detalle: "Leche 1 L · 2,310 piezas" }], placeholder: "Todos los productos", resumen: "productos" },
+      { id: "reg", etiqueta: "Región", icono: "map-pin", opciones: ["Norte", "Centro", "Sur"], placeholder: "Todas las regiones", resumen: "regiones" },
+      { id: "suc", etiqueta: "Sucursal", icono: "store", opciones: [{ valor: "CDMX-01", detalle: "Centro" }, { valor: "GDL-02", detalle: "Occidente" }, { valor: "MTY-03", detalle: "Norte" }], placeholder: "Todas las sucursales", resumen: "sucursales" },
+    ];
+    PD.filtros("#filtros", {
+      campos,
+      exportarQue: { titulo: "Ventas + inventario", alcance: "Con los filtros de arriba" },
+      exportar: [
+        { etiqueta: "PDF", detalle: "Reporte con gráficas", icono: "file-text", onClick: () => PD.aviso("Demo: aquí se descargaría el PDF") },
+        { etiqueta: "CSV", detalle: "Tabla de ventas", icono: "file-down", onClick: () => PD.aviso("Demo: aquí se descargaría el CSV") },
+      ],
+      // El demo muestra lo elegido con los nombres de cada filtro
+      onCambio: (estado) => (document.getElementById("estado").textContent = "Demo · " + campos
+        .map((c) => `${c.etiqueta}: ${estado[c.id].length ? estado[c.id].join(", ") : "todos"}`).join(" · ")),
+    });
+
+    // Filtros puestos: chips que reflejan lo elegido; la X de cada chip limpia ese filtro
+    const f2 = PD.filtros("#filtros-2", {
+      campos: campos.map((c) => ({ ...c })),
+      onCambio: (estado) => activos.actualizar(vista(estado)),
+    });
+    const vista = (estado) => campos.map((c) => ({ id: c.id, etiqueta: c.etiqueta, valores: estado[c.id] || [] }));
+    const activos = PD.filtrosActivos("#activos", {
+      campos: vista({}), textoVacio: "Sin filtros", rotulo: "Plan calculado con estos filtros:",
+      onQuitar: (id) => f2.fijar(id, []),
+      onLimpiar: () => f2.limpiar(),
+    });
+
+    // Incrustada: sin caja ni encabezado; "Limpiar" junto al resumen (solo con onLimpiar)
+    PD.filtros("#filtros-inc", {
+      incrustado: true, campos: campos.map((c) => ({ ...c })), onLimpiar: () => PD.aviso("Demo: filtros limpiados"),
+    });
+
+    // En columna: sin renglón de resumen; "Lo que ves" va debajo, en el hueco extra (también se puede montar con PD.loQueVes(f.extra, …))
+    const conteos = [
+      { icono: "folder-tree", cifra: 4, total: 4, palabra: ["categoría", "categorías"] },
+      { icono: "package", cifra: 3, total: 3, palabra: ["producto", "productos"] },
+      { icono: "map-pin", cifra: 3, total: 3, palabra: ["región", "regiones"] },
+      { icono: "store", cifra: 3, total: 3, palabra: ["sucursal", "sucursales"] },
+    ];
+    const col = PD.filtros("#filtros-col", { enColumna: true, campos: campos.map((c) => ({ ...c })), onLimpiar: () => PD.aviso("Demo: filtros limpiados") });
+    PD.loQueVes(col.extra, { forma: "2x2", conteos });
+
+    // Dos columnas fijas
+    PD.filtros("#filtros-2c", { dosColumnas: true, campos: campos.map((c) => ({ ...c })) });
+  </script>
+</body>
+</html>

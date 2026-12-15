@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fecha bajo el título</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Bajo el título de la sección: rótulo, fecha y detalle</h2>
+      <div class="demo-lienzo">
+        <div id="titulo-1"></div>
+        <div id="fecha-1" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin detalle</h2>
+      <div class="demo-lienzo">
+        <div id="titulo-2"></div>
+        <div id="fecha-2" style="margin-top:8px"></div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.seccion("#titulo-1", { titulo: "Recomendación de abasto" });
+    PD.fechaTitulo("#fecha-1", { rotulo: "Recomendación para", valor: "31 ago – 2 sep 2026", detalle: "inventario al 30 ago 2026" });
+
+    PD.seccion("#titulo-2", { titulo: "Impacto de la política" });
+    PD.fechaTitulo("#fecha-2", { rotulo: "Inventario al", valor: "30 ago 2026" });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+/* Estilos SOLO de las pantallas de ejemplo de "Productos PAIS" (pantalla-*/demo.html).
+   El acomodo de una página de módulo del PAIS: título de sección y, abajo, filtros a la izquierda (260 px)
+   y el contenido a la derecha. Solo tokens del design system. No se incluyen en polydata.css. */
+body { margin: 0; background: var(--surface); color: var(--ink); font: var(--text-body); }
+
+.pp-nota {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  max-width: 1440px; margin: 16px auto 0; padding: 8px 16px; box-sizing: border-box;
+  font: var(--text-caption); color: var(--ink-muted);
+}
+.pp-nota a { color: var(--link); font-weight: 600; }
+
+.pp-pagina { max-width: 1440px; margin: 0 auto; padding: 8px 16px 48px; box-sizing: border-box; }
+.pp-pagina > section { display: flex; flex-direction: column; gap: 24px; }
+
+.pp-cuerpo { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.pp-lado { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pp-contenido { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+@media (min-width: 1280px) { .pp-lado { position: sticky; top: 88px; } }
+@media (max-width: 900px) { .pp-cuerpo { grid-template-columns: 1fr; } }
+
+/* Rótulo de un grupo de KPIs ("Inventario", "Ventas") */
+.pp-grupo { margin: 0 0 8px; font: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); }
+
+/* Botones que acompañan al título de sección */
+.pp-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

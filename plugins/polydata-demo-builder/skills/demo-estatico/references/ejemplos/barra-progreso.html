@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barra de progreso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con JavaScript</h2>
+      <div class="demo-lienzo" id="barras" style="display:grid;gap:16px;max-width:420px"></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Escrita en HTML</h2>
+      <div class="demo-lienzo" style="max-width:420px">
+        <div class="pd-progress" style="--pct:68%;--c:#458cff" data-demo-html>
+          <div class="pd-progress__meta"><span>Productos</span><b>340/500 (68%)</b></div>
+          <div class="pd-progress__track"><div class="pd-progress__fill"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    const caja = document.getElementById("barras");
+    caja.innerHTML =
+      PD.progreso(12, 12, { etiqueta: "Categorías" }) +
+      PD.progreso(340, 500, { etiqueta: "Filtrados", papel: "forecast" }) +
+      PD.progreso(24, 30, { etiqueta: "Universo total", color: "series-3" });
+  </script>
+</body>
+</html>

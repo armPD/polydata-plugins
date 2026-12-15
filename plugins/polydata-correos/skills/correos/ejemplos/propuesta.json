@@ -1,0 +1,18 @@
+{
+ "categoria": "propuesta",
+ "asunto": "Propuesta Polydata [Módulo] · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "titulo": "Propuesta del módulo Polydata",
+ "modulo": "pricer",
+ "meta": "Gracias por su tiempo en la reunión de hoy.",
+ "destacado": "Estamos convencidos de que Polydata AI System generará resultados significativos para [cliente].",
+ "opciones": [
+  {"paquete": "Mensual", "actualizacion": "[frecuencia]", "reentrenamiento_monitoreo": "[frecuencia]", "inversion": "$ [monto] + IVA"},
+  {"paquete": "Quincenal", "actualizacion": "[frecuencia]", "reentrenamiento_monitoreo": "[frecuencia]", "inversion": "$ [monto] + IVA"}
+ ],
+ "boton": "Propuesta en PDF adjunta",
+ "nota": "Requisitos técnicos para la implementación en la última lámina.",
+ "archivos": [],
+ "firma": ["**[Nombre]** · Polydata"]
+}

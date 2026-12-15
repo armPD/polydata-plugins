@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nota informativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    .demo-pila { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Nota con lista: suposiciones del modelo</h2>
+      <div class="demo-lienzo demo-pila" id="nota"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Decisión: nota con dos botones; se quita al elegir</h2>
+      <div class="demo-lienzo demo-pila" id="decision"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Banda informativa con la acción como enlace</h2>
+      <div class="demo-lienzo demo-pila" id="banda"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Advertencia y error que se quedan en la página</h2>
+      <div class="demo-lienzo demo-pila" id="tipos"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escritas en HTML</h2>
+      <div class="demo-lienzo demo-pila" data-demo-html>
+        <div class="pd-nota-info">
+          <div class="pd-nota-info__head">
+            <div class="pd-nota-info__icono"><i data-lucide="lightbulb"></i></div>
+            <h3 class="pd-nota-info__titulo">Cómo leer esta tabla</h3>
+          </div>
+          <ul class="pd-nota-info__lista">
+            <li>Los montos están en MXN sin IVA.</li>
+          </ul>
+        </div>
+        <div class="pd-aviso-banda">
+          <span class="pd-aviso-banda__texto">Hay una visualización más reciente.</span>
+          <button type="button" class="pd-aviso-banda__accion">Ver la más reciente</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.notaInfo("#nota", {
+      titulo: "Suposiciones del modelo",
+      icono: "lightbulb",
+      puntos: [
+        "Cada producto se vende durante seis meses.",
+        "Los primeros dos meses no llevan descuento.",
+      ],
+    });
+
+    PD.alerta("#decision", {
+      tipo: "nota", icono: "message-circle",
+      titulo: "Tienes una conversación abierta",
+      texto: "Se recargó la página, pero el agente todavía recuerda lo que platicaron. Puedes seguir con ese contexto o empezar de cero.",
+      acciones: [
+        { texto: "Empezar de nuevo", onClick: () => PD.aviso("Demo: conversación nueva") },
+        { texto: "Continuar con ese contexto", onClick: () => PD.aviso("Demo: se conserva el contexto") },
+      ],
+    });
+
+    const banda = PD.avisoBanda("#banda", {
+      texto: "Hay una visualización más reciente.",
+      accion: { texto: "Ver la más reciente", onClick: () => banda.remove() },
+    });
+
+    PD.alerta("#tipos", {
+      tipo: "warning", titulo: "Faltan ventas de 3 sucursales",
+      texto: "El pronóstico de esas sucursales usa la semana anterior.",
+    });
+    PD.alerta("#tipos", {
+      tipo: "error", titulo: "No se pudo completar el análisis",
+      texto: "Vuelve a intentarlo o cambia el periodo.",
+    });
+  </script>
+</body>
+</html>

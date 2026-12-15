@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Polydata Recommender · pantalla de ejemplo</title>
+<link rel="stylesheet" href="../_base/vendor/fuentes.css" />
+<link rel="stylesheet" href="../_base/polydata.css" />
+<link rel="stylesheet" href="../_base/pantalla.css" />
+<script src="../_base/vendor/lucide.min.js"></script>
+<script src="../_base/vendor/chart.umd.min.js"></script>
+<script src="../_base/polydata.js"></script>
+<script src="../_base/datos/farmacia.js"></script>
+</head>
+<body>
+  <!-- Pantalla de ejemplo del PAIS: Recommender con datos ficticios, armada solo con la Biblioteca Polydata.
+       Para un mockup nuevo, copia esta página y cambia textos, datos y secciones. -->
+
+  <main class="pp-pagina">
+    <!-- Cross-selling: qué productos sugerirle a cada cliente -->
+    <section data-vista="cross">
+      <div id="cs-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="cs-filtros"></div></aside>
+        <div class="pp-contenido">
+          <div id="cs-kpis"></div>
+          <div id="cs-detalle"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upselling: qué volver a ofrecerle a cada cliente y en qué cantidad -->
+    <section data-vista="up" hidden>
+      <div id="up-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="up-filtros"></div><div id="up-seg-caja"><div id="up-seg"></div></div></aside>
+        <div class="pp-contenido">
+          <div id="up-kpis"></div>
+          <div id="up-detalle"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact: lo que aportan el cross-selling y el upselling -->
+    <section data-vista="impact" hidden>
+      <div id="im-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="im-filtros"></div></aside>
+        <div class="pp-contenido">
+          <div id="im-kpis"></div>
+          <div id="im-tabla"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pd-footer">© Polydata 2026</footer>
+  <button class="pd-scrolltop" type="button" aria-label="Volver arriba"><i data-lucide="arrow-up"></i></button>
+
+  <!-- FALTA en la biblioteca: la ventana "Productos similares a …" (el PAIS la abre desde "Ver similares"); aquí los similares se
+       ven en la fila que se abre de PD.tablaRankingCliente. Los KPI con barra de color predicción (papel forecast) salen con la
+       barra navy de PD.kpis; el KPI de oportunidad con barra va como PD.kpis con progreso. -->
+  <script>
+    /* ---------- Datos ficticios (fijos: la página se ve igual cada vez) ---------- */
+    let semilla = 41;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const NOMBRES = window.GIRO.nombres; // de _base/datos/<giro>.js
+    // Clientes ficticios (cuentas inventadas y genéricas); el PAIS los identifica por su ID
+    const CLIENTES = ["Comercial Aurora", "Abarrotes del Valle", "Súper Familiar", "Distribuidora Norte", "Tiendas Horizonte", "Mercado Central", "Comercializadora Sol", "Autoservicio Plaza", "Grupo Mirador", "Despensa Ideal", "Almacén Lomas", "Cadena Primavera", "Surtidora del Centro", "Tienda La Fuente", "Mayoreo Rápido", "Comercial Delta", "Abastos Unidos", "Súper Barrio", "Distribuciones Cima", "Tiendas Alameda", "Mercantil Vista", "Comercial Pacífico", "Despensa Roble", "Autoservicio Cumbre", "Grupo Encino", "Surtimax Regional", "Tienda El Mirasol", "Abarrotes Sendero", "Comercial Halcón", "Distribuidora Sierra"];
+    const TIPOS_CLIENTE = ["Autoservicio", "Mayorista", "Minorista", "Cadena regional", "Distribuidor"];
+    const MES_ANALISIS = "Diciembre 2026";
+
+    const nf = (v) => Math.round(v).toLocaleString("es-MX");
+    const pct1 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const mxn = (v) => v.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+    const suma = (a) => a.reduce((s, v) => s + v, 0);
+    const barajar = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+    const PRODUCTOS = NOMBRES.slice();
+    const N_TOP = Math.min(10, PRODUCTOS.length);
+    const N_CAT = Math.min(14, PRODUCTOS.length);
+
+    /* Cross-selling: el top 10 de cada cliente y, por producto, los similares que ya compró */
+    const CROSS = CLIENTES.map((id) => {
+      const orden = barajar(PRODUCTOS);
+      const top = orden.slice(0, N_TOP).map((p, i) => {
+        const otros = barajar(PRODUCTOS.filter((x) => x !== p));
+        return { rank: i + 1, producto: p, similares: otros.slice(0, Math.min(Math.floor(azar() * 5), otros.length)) };
+      });
+      return { id, top, top3: top.slice(0, 3).map((t) => t.producto) };
+    });
+
+    /* Upselling: el catálogo de cada cliente, con lo que está en su mix, la cantidad sugerida y la oportunidad */
+    const UPSELL = CLIENTES.map((id) => {
+      const orden = barajar(PRODUCTOS).slice(0, N_CAT);
+      const filas = orden.map((p, i) => {
+        const enMix = azar() > 0.25;
+        const cantidad = Math.round(30 + azar() * azar() * 1400);
+        const oportunidad = enMix && azar() > 0.65 ? Math.round(cantidad * (1.1 + azar() * 0.3)) : null;
+        const mes = 1 + Math.floor(azar() * 11);
+        return { rank: i + 1, producto: p, enMix, cantidad, oportunidad, ultimaCompra: enMix ? `2026-${String(mes).padStart(2, "0")}-01` : null, periodicidad: enMix ? 1 + Math.floor(azar() * 6) : null };
+      });
+      const mix = filas.filter((f) => f.enMix);
+      return { id, filas, top3: mix.slice(0, 3).map((f) => f.producto), oportunidad: mix.some((f) => f.oportunidad != null) };
+    });
+
+    /* ---------- Header ---------- */
+    const TABS = [
+      { key: "cross", label: "Cross-selling", icon: "shopping-cart" },
+      { key: "up", label: "Upselling", icon: "refresh-cw" },
+      { key: "impact", label: "Impact", icon: "trending-up" },
+    ];
+    // "#impact" en la URL abre directo esa pestaña
+    const INICIAL = TABS.some((t) => t.key === location.hash.slice(1)) ? location.hash.slice(1) : "cross";
+    PD.header({
+      destino: "body",
+      modulo: "Recommender",
+      iconoPD: "../_base/img/IconoPD.png",
+      logo: "../_base/img/logos/recommender-blanco.png", // logo del módulo en blanco, en lugar del nombre
+      cliente: "../_base/img/Cliente_x.png",
+      tabs: TABS,
+      activa: INICIAL,
+      sesion: { correo: "usuario@cliente.mx" },
+      onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
+    });
+    const hechas = {};
+    function mostrar(key) {
+      document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
+      if (!hechas[key]) { hechas[key] = true; ({ cross: armarCross, up: armarUp, impact: armarImpact })[key](); }
+      document.title = `Polydata Recommender | ${TABS.find((t) => t.key === key).label}`;
+      window.scrollTo(0, 0);
+    }
+    const vaciar = (sel) => { document.querySelector(sel).innerHTML = ""; return sel; };
+    const campoCliente = () => ({ id: "cliente", etiqueta: "Cliente", icono: "building-2", opciones: CLIENTES, placeholder: "Todos los clientes", resumen: "clientes" });
+    const campoProducto = (opciones) => ({ id: "producto", etiqueta: "Producto", icono: "box", opciones, placeholder: "Todos los productos", resumen: "productos" });
+    // Un cliente solo → su detalle; un producto solo → dónde aparece; lo demás → tarjetas
+    const modo = (st) => (st.cliente.length === 1 && st.producto.length === 0 ? "cliente" : st.producto.length === 1 && st.cliente.length === 0 ? "producto" : "tarjetas");
+
+    /* ---------- Cross-selling ---------- */
+    function armarCross() {
+      PD.seccion("#cs-titulo", { titulo: "Cross-selling", subtitulo: ["Los 10 productos que se le sugieren a cada cliente y por qué"] });
+      const st = { cliente: [], producto: [] };
+      const usados = [...new Set(CROSS.flatMap((c) => c.top3))];
+      let lqv = null;
+      const filtros = PD.filtros("#cs-filtros", {
+        campos: [campoCliente(), campoProducto(usados.slice().sort())],
+        enColumna: true,
+        onCambio: (e) => { st.cliente = e.cliente || []; st.producto = e.producto || []; pintar(); },
+      });
+      const elegirCliente = (id) => { filtros.fijar("cliente", [id]); filtros.fijar("producto", []); st.cliente = [id]; st.producto = []; pintar(); };
+
+      function pintar() {
+        const m = modo(st);
+        const filtrados = st.cliente.length ? CROSS.filter((c) => st.cliente.includes(c.id)) : CROSS;
+        const apariciones = m === "producto" ? CROSS.map((c) => ({ cliente: c.id, rank: (c.top.find((t) => t.producto === st.producto[0]) || {}).rank })).filter((f) => f.rank) : [];
+        const kpiClientes = m === "producto" ? apariciones.length : st.cliente.length ? filtrados.length : CROSS.length;
+        const kpiProductos = m === "cliente" ? N_TOP : m === "producto" ? 1 : usados.length;
+        const conteos = [
+          { icono: "building-2", cifra: kpiClientes, total: CROSS.length, palabra: ["cliente", "clientes"] },
+          { icono: "package", cifra: kpiProductos, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
+        ];
+        if (lqv) lqv.actualizar(conteos); else lqv = PD.loQueVes(filtros.extra, { conteos, forma: "2x2" });
+
+        vaciar("#cs-kpis");
+        PD.kpis("#cs-kpis", [
+          { icono: "box", etiqueta: "Total de productos", valor: PRODUCTOS.length },
+          { icono: "building-2", etiqueta: "Clientes", valor: kpiClientes, progreso: { num: kpiClientes, den: CROSS.length, etiqueta: "Clientes" } },
+          { icono: "package", etiqueta: "Productos sugeridos", valor: kpiProductos, progreso: { num: kpiProductos, den: PRODUCTOS.length, etiqueta: "Del catálogo" } },
+          { icono: "bar-chart-3", etiqueta: "Cobertura de catálogo", valor: `${pct1((kpiProductos / PRODUCTOS.length) * 100)} %`, sub: "Qué parte del catálogo se le sugiere a los clientes que ves." },
+        ], { columnas: 4 });
+
+        vaciar("#cs-detalle");
+        if (m === "cliente") {
+          const c = CROSS.find((x) => x.id === st.cliente[0]);
+          PD.tablaRankingCliente("#cs-detalle", { cliente: c.id, top: c.top, ayuda: "Abre un producto para saber por qué se le sugiere" });
+        } else if (m === "producto") {
+          PD.tablaProductoClientes("#cs-detalle", {
+            producto: st.producto[0], variante: "introducciones", filas: apariciones.sort((a, b) => a.rank - b.rank),
+            onCliente: (f) => elegirCliente(f.cliente),
+          });
+        } else {
+          PD.tarjetasClientes("#cs-detalle", {
+            clientes: filtrados.map((c) => ({ id: c.id, top3: c.top3, sugerencias: N_TOP })), variante: "introducciones", porPagina: 24,
+            vacio: "Sin resultados para los filtros seleccionados.",
+            onSeleccion: (c) => elegirCliente(c.id),
+          });
+        }
+      }
+      pintar();
+    }
+
+    /* ---------- Upselling ---------- */
+    function armarUp() {
+      PD.seccion("#up-titulo", { titulo: "Upselling", subtitulo: ["Qué productos volver a ofrecerle a cada cliente y en qué cantidad"] });
+      const st = { cliente: [], producto: [] };
+      let soloOport = false;
+      const usados = [...new Set(UPSELL.flatMap((c) => c.top3))];
+      let lqv = null;
+      const filtros = PD.filtros("#up-filtros", {
+        campos: [campoCliente(), campoProducto(usados.slice().sort())],
+        enColumna: true,
+        onCambio: (e) => { st.cliente = e.cliente || []; st.producto = e.producto || []; pintar(); },
+      });
+      PD.segmentado("#up-seg", {
+        opciones: [{ valor: "todos", texto: "Todos" }, { valor: "oportunidad", texto: "Con oportunidad" }],
+        activa: "todos",
+        onCambio: (v) => { soloOport = v === "oportunidad"; pintar(); },
+      });
+      const elegirCliente = (id) => { filtros.fijar("cliente", [id]); filtros.fijar("producto", []); st.cliente = [id]; st.producto = []; pintar(); };
+
+      function pintar() {
+        const m = modo(st);
+        document.getElementById("up-seg-caja").hidden = m !== "tarjetas";
+        let filtrados = st.cliente.length ? UPSELL.filter((c) => st.cliente.includes(c.id)) : UPSELL;
+        if (soloOport) filtrados = filtrados.filter((c) => c.oportunidad);
+        const apariciones = m === "producto"
+          ? UPSELL.map((c) => ({ c, f: c.filas.find((x) => x.producto === st.producto[0]) })).filter((x) => x.f)
+              .map(({ c, f }) => ({ cliente: c.id, rank: f.rank, enMix: f.enMix, cantidad: f.cantidad, oportunidad: f.oportunidad }))
+          : [];
+        const hayFiltro = st.cliente.length > 0 || st.producto.length > 0 || soloOport;
+        const kpiClientes = hayFiltro ? (m === "producto" ? apariciones.length : filtrados.length) : UPSELL.length;
+        const kpiProductos = m === "cliente" ? UPSELL.find((c) => c.id === st.cliente[0]).filas.length : m === "producto" ? 1 : PRODUCTOS.length;
+        const conteos = [
+          { icono: "building-2", cifra: kpiClientes, total: UPSELL.length, palabra: ["cliente", "clientes"] },
+          { icono: "package", cifra: kpiProductos, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
+        ];
+        if (lqv) lqv.actualizar(conteos); else lqv = PD.loQueVes(filtros.extra, { conteos, forma: "2x2" });
+
+        vaciar("#up-kpis");
+        PD.kpis("#up-kpis", [
+          { icono: "calendar", etiqueta: "Mes de análisis", valor: MES_ANALISIS },
+          { icono: "building-2", etiqueta: "Clientes", valor: kpiClientes, progreso: { num: kpiClientes, den: UPSELL.length, etiqueta: "Clientes" } },
+          { icono: "package", etiqueta: "Productos", valor: kpiProductos, progreso: { num: kpiProductos, den: PRODUCTOS.length, etiqueta: "Del catálogo" } },
+        ], { columnas: 3 });
+
+        vaciar("#up-detalle");
+        if (m === "cliente") {
+          const c = UPSELL.find((x) => x.id === st.cliente[0]);
+          PD.tablaPedidoSugerido("#up-detalle", {
+            cliente: c.id, mes: MES_ANALISIS, filas: c.filas, vista: "catalogo",
+            onVista: (v) => PD.aviso(v === "pedido" ? "Demo: aquí se vería solo el pedido sugerido del mes" : "Demo: aquí se vería el catálogo completo del cliente"),
+          });
+        } else if (m === "producto") {
+          PD.tablaProductoClientes("#up-detalle", {
+            producto: st.producto[0], variante: "recompra", filas: apariciones.sort((a, b) => a.rank - b.rank),
+            onCliente: (f) => elegirCliente(f.cliente),
+          });
+        } else {
+          PD.tarjetasClientes("#up-detalle", {
+            clientes: filtrados.map((c) => ({ id: c.id, top3: c.top3, oportunidad: c.oportunidad, pie: "Ver sugerencias" })), variante: "recompra", porPagina: 24,
+            vacio: "Sin resultados.",
+            onSeleccion: (c) => elegirCliente(c.id),
+          });
+        }
+      }
+      pintar();
+    }
+
+    /* ---------- Impact: lo que aportan las sugerencias ---------- */
+    function armarImpact() {
+      const sec = PD.seccion("#im-titulo", { titulo: "Impacto del recomendador", subtitulo: ["Lo que aportan las sugerencias a los clientes", MES_ANALISIS] });
+      let vista = "cross";
+      const sel = { producto: [], tipo: [] };
+
+      // Cross-selling por producto: en cuántos tops de clientes aparece
+      const filasCross = PRODUCTOS.map((p) => ({ producto: p, clientes: CROSS.filter((c) => c.top.some((t) => t.producto === p)).length })).sort((a, b) => b.clientes - a.clientes);
+      const simulado = suma(filasCross.map((f) => f.clientes));
+      const optimo = Math.round(simulado * 1.12);
+      // Upselling por tipo de cliente: lo esperado y la oportunidad
+      const filasUp = TIPOS_CLIENTE.map((t) => {
+        const piezas = Math.round(9000 + azar() * 26000);
+        const headroom = Math.round(piezas * (0.08 + azar() * 0.18));
+        const precio = 38 + azar() * 40;
+        return { tipo: t, piezas, headroom, monto: Math.round(piezas * precio), montoHeadroom: Math.round(headroom * precio), n: Math.round(12 + azar() * 90) };
+      });
+
+      PD.segmentado(sec.querySelector("[data-derecha]"), {
+        opciones: [{ valor: "cross", texto: "Cross-selling" }, { valor: "up", texto: "Upselling" }],
+        activa: "cross",
+        onCambio: (v) => { vista = v; filtrosYTabla(); },
+      });
+
+      function filtrosYTabla() {
+        vaciar("#im-filtros");
+        PD.filtros("#im-filtros", {
+          campos: vista === "cross"
+            ? [{ ...campoProducto(PRODUCTOS), seleccion: sel.producto }]
+            : [{ id: "tipo", etiqueta: "Tipo de cliente", icono: "building-2", opciones: TIPOS_CLIENTE, placeholder: "Todos los tipos de cliente", resumen: "tipos de cliente", seleccion: sel.tipo }],
+          enColumna: true,
+          onCambio: (e) => { sel.producto = e.producto || sel.producto; sel.tipo = e.tipo || sel.tipo; pintar(); },
+        });
+        pintar();
+      }
+
+      function pintar() {
+        vaciar("#im-kpis"); vaciar("#im-tabla");
+        if (vista === "cross") {
+          const optimizacion = ((optimo - simulado) / simulado) * 100;
+          PD.kpis("#im-kpis", [
+            { icono: "calendar", etiqueta: "Mes de análisis", valor: MES_ANALISIS },
+            { icono: "shopping-cart", etiqueta: "Cross-selling simulado", valor: simulado },
+            { icono: "trending-up", etiqueta: "Cross-selling óptimo", valor: optimo },
+            { icono: "zap", etiqueta: "Optimización en cross-selling", valor: `+${pct1(optimizacion)} %`, sub: "Cuánto más se lograría con el cross-selling óptimo frente al simulado." },
+          ], { columnas: 4 });
+          const filas = sel.producto.length ? filasCross.filter((f) => sel.producto.includes(f.producto)) : filasCross;
+          PD.tabla("#im-tabla", {
+            titulo: `Cross-selling por producto · ${MES_ANALISIS}`, subtitulo: "Cuántos clientes reciben cada producto como sugerencia",
+            columnas: [
+              { key: "producto", label: "Producto", tipo: "fuerte" },
+              { key: "clientes", label: "Cross-selling (clientes)", tipo: "prediccion", principal: true, render: (v) => nf(v) },
+            ],
+            filas, porPagina: 10,
+            totales: [{ etiqueta: "Productos", valor: String(filas.length) }],
+          });
+        } else {
+          const filas = sel.tipo.length ? filasUp.filter((f) => sel.tipo.includes(f.tipo)) : filasUp;
+          const piezas = suma(filas.map((f) => f.piezas)), head = suma(filas.map((f) => f.headroom));
+          const monto = suma(filas.map((f) => f.monto)), headM = suma(filas.map((f) => f.montoHeadroom));
+          PD.statsImpacto("#im-kpis", [
+            { icono: "calendar", titulo: "Mes de análisis", valor: MES_ANALISIS },
+            { icono: "trending-up", titulo: "Total de oportunidad", valor: nf(head), unidad: "piezas" },
+            { icono: "dollar-sign", titulo: "Total de oportunidad", valor: mxn(headM), unidad: "MXN" },
+            { icono: "zap", titulo: "Crecimiento posible en piezas", valor: pct1(piezas ? (head / piezas) * 100 : 0), unidad: "%" },
+            { icono: "zap", titulo: "Crecimiento posible en monto", valor: pct1(monto ? (headM / monto) * 100 : 0), unidad: "%" },
+          ], { layout: "5" });
+          PD.tabla("#im-tabla", {
+            titulo: `Upselling por tipo de cliente · ${MES_ANALISIS}`, subtitulo: "Lo esperado y la oportunidad de cada tipo de cliente",
+            columnas: [
+              { key: "tipo", label: "Tipo de cliente", tipo: "fuerte" },
+              { key: "piezas", label: "Piezas esperadas", render: (v) => `${nf(v)} pz` },
+              { key: "headroom", label: "Oportunidad (piezas)", tipo: "prediccion", render: (v) => `${nf(v)} pz` },
+              { key: "monto", label: "Monto esperado", render: (v) => mxn(v) },
+              { key: "montoHeadroom", label: "Oportunidad (monto)", tipo: "prediccion", render: (v) => mxn(v) },
+              { key: "n", label: "N.º de oportunidades", render: (v) => nf(v) },
+            ],
+            filas, porPagina: 10,
+            totales: [{ etiqueta: "Tipos de cliente", valor: String(filas.length) }],
+          });
+        }
+      }
+      filtrosYTabla();
+    }
+
+    mostrar(INICIAL);
+    PD.icons();
+  </script>
+</body>
+</html>

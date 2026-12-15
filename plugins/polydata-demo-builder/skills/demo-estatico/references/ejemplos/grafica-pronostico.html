@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gráfica de pronóstico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <!-- Zoom (opcional). Va DESPUÉS de dev.js porque el plugin necesita window.Chart al cargarse;
+       dev.js escribe Chart.js con document.write, así que queda antes que estas líneas. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Replenisher (STP): venta real, demanda histórica con la franja de venta negada, demanda esperada punteada, año anterior con su Chip, ⓘ en el título y en las series, Segmentado Día / Semana / Mes y pantalla completa</h2>
+      <div class="demo-lienzo" id="stp"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Forecaster: mensual con intervalo de confianza del 95 % (Ctrl + rueda para acercar)</h2>
+      <div class="demo-lienzo" id="forecaster"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Año anterior con segundo renglón de fechas (formatoTickComparacion) y banda con nombre propio</h2>
+      <div class="demo-lienzo" id="ltp"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Velo "Actualizando…" sobre la gráfica y sin datos</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" style="margin-bottom:16px">
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="btn-cargar">Simular recarga</button>
+          <button type="button" class="pd-btn pd-btn--ghost pd-btn--sm" id="btn-vaciar">Quitar o poner datos</button>
+        </div>
+        <div id="estados"></div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Datos de ejemplo deterministas
+    const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const serie = (n, base, amp, ruido, fase = 0) =>
+      Array.from({ length: n }, (_, i) => Math.round(base + amp * Math.sin((i + fase) / 2) + (azar() - 0.5) * ruido));
+
+    // --- 1) STP: Día / Semana / Mes ---
+    const porGranularidad = {
+      dia: () => {
+        const etiquetas = Array.from({ length: 84 }, (_, i) => {
+          const d = new Date(2026, 7, 1 + i);
+          return `${d.getDate()} ${MESES[d.getMonth()].toLowerCase()}`;
+        });
+        const historico = serie(56, 410, 60, 120);
+        return { etiquetas, historico, demanda: historico.map((v) => v + Math.round(azar() * 40)), prediccion: serie(28, 440, 50, 60, 3), anterior: serie(84, 380, 55, 90, 1) };
+      },
+      semana: () => {
+        const etiquetas = Array.from({ length: 24 }, (_, i) => `Sem ${i + 23}`);
+        const historico = serie(16, 2900, 300, 400);
+        return { etiquetas, historico, demanda: historico.map((v) => v + Math.round(azar() * 180)), prediccion: serie(8, 3100, 260, 200, 4), anterior: serie(24, 2750, 280, 300, 1) };
+      },
+      mes: () => {
+        const etiquetas = [...MESES.map((m) => `${m} 2025`), ...MESES.slice(0, 6).map((m) => `${m} 2026`)];
+        const historico = serie(14, 12400, 1500, 1600);
+        return { etiquetas, historico, demanda: historico.map((v) => v + Math.round(azar() * 700)), prediccion: serie(4, 13200, 1100, 600, 2), anterior: serie(18, 11800, 1400, 1200, 1) };
+      },
+    };
+
+    const stp = PD.graficaPronostico("#stp", {
+      titulo: "Historial de ventas y predicción",
+      subtitulo: "Todos los productos · Todas las sucursales · piezas",
+      ayudaTitulo: "Lo que se vendió, lo que se pudo vender y lo que el modelo espera vender en las próximas semanas.",
+      ...porGranularidad.semana(),
+      // anterior mide lo mismo que etiquetas: cubre el tramo histórico y el de la predicción
+      verAnterior: true,
+      ayudas: {
+        historico: "Las piezas que se vendieron de verdad.",
+        demanda: "Venta real más la venta negada. Es una estimación del modelo.",
+        negada: "Lo que faltó vender por no tener inventario. Es una estimación del modelo.",
+        prediccion: "Las piezas que el modelo espera que se pidan en cada periodo.",
+        anterior: "El mismo periodo del año pasado, recorrido a las fechas de este año.",
+        corte: "Último periodo con venta real; a la derecha empieza la predicción.",
+      },
+      granularidad: {
+        opciones: [{ valor: "dia", texto: "Día" }, { valor: "semana", texto: "Semana" }, { valor: "mes", texto: "Mes" }],
+        activa: "semana",
+        onCambio: (valor, g) => {
+          g.cargando(true);                       // overlay mientras "llega" la API
+          setTimeout(() => g.actualizar(porGranularidad[valor]()).cargando(false), 600);
+        },
+      },
+    });
+
+    // --- 2) Forecaster: banda de confianza ---
+    const etiquetasF = [...MESES.map((m) => `2025/${String(MESES.indexOf(m) + 1).padStart(2, "0")}`),
+                        ...MESES.map((m) => `2026/${String(MESES.indexOf(m) + 1).padStart(2, "0")}`)];
+    const pred = serie(12, 48500, 5200, 1500, 1);
+    PD.graficaPronostico("#forecaster", {
+      titulo: "Predicción a 12 meses",
+      subtitulo: "Categoría Lácteos · 24 sucursales · piezas",
+      etiquetas: etiquetasF,
+      historico: serie(12, 45200, 5600, 3000),
+      prediccion: pred,
+      bandaInferior: pred.map((v, i) => Math.round(v * (0.94 - i * 0.006))),
+      bandaSuperior: pred.map((v, i) => Math.round(v * (1.06 + i * 0.006))),
+      ejeX: "Mes", ejeY: "Predicción", desdeCero: true,
+      pie: "Intervalo de confianza: <strong>95 %</strong>",
+    });
+
+    // --- 3) Año anterior sobre fechas que no son las suyas: el segundo renglón, en gris de comparación, dice de qué mes sale cada punto ---
+    const etiquetasL = MESES.map((m) => `${m} 2026`);
+    const predL = serie(12, 9800, 900, 500, 1);
+    PD.graficaPronostico("#ltp", {
+      titulo: "Demanda esperada a 12 meses",
+      subtitulo: "Todos los productos · piezas",
+      etiquetas: etiquetasL,
+      historico: [],
+      prediccion: predL,
+      anterior: serie(12, 9100, 1000, 600, 4),
+      verAnterior: true,
+      bandaInferior: predL.map((v, i) => Math.round(v * (0.95 - i * 0.004))),
+      bandaSuperior: predL.map((v, i) => Math.round(v * (1.05 + i * 0.004))),
+      formatoTickComparacion: (etiqueta) => etiqueta.replace("2026", "2025"),
+      nombres: { banda: "Intervalo de confianza (90 %)" },
+      ayudas: { banda: "Rango donde cae la demanda el 90 % de las veces." },
+      ejeX: "Mes", ejeY: "Piezas",
+      pie: false,
+    });
+
+    // --- 4) Estados ---
+    const mesSinAnterior = () => ({ ...porGranularidad.mes(), anterior: [] });
+    const datosE = mesSinAnterior();
+    const est = PD.graficaPronostico("#estados", {
+      titulo: "Venta proyectada", subtitulo: "SKU-1001 · CDMX-01 · piezas", ...datosE, alto: 360,
+      pie: "Agrupado por <strong>mes</strong>",
+    });
+    document.getElementById("btn-cargar").addEventListener("click", () => {
+      est.cargando(true);
+      setTimeout(() => est.cargando(false), 1500);
+    });
+    let vacio = false;
+    document.getElementById("btn-vaciar").addEventListener("click", () => {
+      vacio = !vacio;
+      est.actualizar(vacio ? { etiquetas: [], historico: [], demanda: [], prediccion: [] } : mesSinAnterior());
+    });
+  </script>
+</body>
+</html>

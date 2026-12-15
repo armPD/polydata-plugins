@@ -1,0 +1,30 @@
+{
+ "categoria": "alcance",
+ "asunto": "Alcance [Módulo] · [Cliente] · reunión del [fecha]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "titulo": "Reunión de validación del módulo Polydata",
+ "modulo": "replenisher",
+ "meta": "Reunión del [fecha] · Presentación adjunta",
+ "saludo": ["Buena tarde.", "Espero que se encuentren bien."],
+ "cifras": [
+  {"valor": "12 %", "etiqueta": "WAPE mensual (ejemplo)"},
+  {"valor": "3", "etiqueta": "decisiones tomadas (ejemplo)"},
+  {"valor": "1 mes", "etiqueta": "para la siguiente reunión (ejemplo)"}
+ ],
+ "en_breve": "Presentamos el avance del primer mes de configuración y la maqueta de la plataforma. Necesitamos de ustedes: [lo que se pide].",
+ "secciones": [
+  {"titulo": "Lo que vimos", "items": [
+   {"etiqueta": "Demanda", "texto": "[qué se presentó sobre la demanda]"},
+   {"etiqueta": "Plan", "texto": "[qué se presentó sobre el plan]"}]},
+  {"titulo": "Lo que acordamos", "items": [
+   "[acuerdo 1]", "[acuerdo 2]"]}
+ ],
+ "siguientes": [
+  {"que": "[paso 1]", "quien": "[persona]", "cuando": "[fecha]"},
+  {"que": "[paso 2]", "quien": "[persona]", "cuando": "[fecha]"}
+ ],
+ "adjuntos": [{"tag": "PDF", "texto": "Presentación de la reunión"}],
+ "archivos": [],
+ "firma": ["Quedamos atentos a dudas o comentarios.", "**[Nombre]** · Polydata"]
+}

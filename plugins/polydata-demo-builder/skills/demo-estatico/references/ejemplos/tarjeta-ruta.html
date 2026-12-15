@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta de ruta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Detalle de rutas: cada tarjeta abre su secuencia completa</h2>
+      <div class="demo-lienzo" id="rutas"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Secuencia completa en modal (salida, paradas y regreso)</h2>
+      <div class="demo-lienzo">
+        <button type="button" class="pd-btn pd-btn--secondary" id="abrir"><i data-lucide="list-ordered"></i>Ver ruta VAN-02</button>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const rutas = [
+      { vanId: "VAN-01", bodega: "Bodega Norte", distanciaKm: 48.37, paradas: [
+        "Abarrotes La Esperanza", "Farmacia San Pablo Zapopan", "Minisúper El Güero",
+        "Tienda Doña Lupita", "Cremería Los Altos", "Abarrotes Hermanos Ruiz" ] },
+      { vanId: "VAN-02", bodega: "Bodega Sur", distanciaKm: 62.1, paradas: [
+        "Super Tlaquepaque Centro", "Abarrotes La Paz", "Tienda El Sol", "Miscelánea Santa Fe" ] },
+      { vanId: "VAN-03", bodega: "Bodega Norte", distanciaKm: 23.95, paradas: [
+        "Depósito Providencia", "Farmacia Chapultepec" ] },
+      { vanId: "VAN-04", bodega: "Bodega Tlajomulco", distanciaKm: 105.6, paradas: [
+        "Abarrotes Las Pintas", "Tienda La Huerta", "Minisúper San Agustín", "Cremería El Rancho",
+        "Abarrotes Cajititlán", "Tienda Santa Cruz", "Miscelánea Lomas del Sur", "Super Chulavista" ] },
+    ];
+
+    PD.tarjetasRuta("#rutas", { rutas });
+
+    document.getElementById("abrir").addEventListener("click", () => PD.timelineRuta(rutas[1]));
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selector de mes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Mes de consulta (solo meses con datos)</h2>
+      <div class="demo-lienzo pd-row" id="mes"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-mes">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Rango de meses</h2>
+      <div class="demo-lienzo pd-row" id="rango"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-rango">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Vacío (sin mes elegido)</h2>
+      <div class="demo-lienzo pd-row" id="vacio"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Varios meses (cohortes de Métricas)</h2>
+      <div class="demo-lienzo pd-row" id="cohortes"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-cohortes">—</span></p>
+    </section>
+  </main>
+
+  <script data-demo>
+    // El demo muestra el valor como se lee en el botón y, aparte, lo que recibe onCambio
+    const mostrar = (id, v) => {
+      const el = document.getElementById(id);
+      const visible = el.closest(".demo-caso").querySelector(".pd-semanas__valor").textContent;
+      el.innerHTML = `${visible} <span style="color:var(--ink-muted)">· onCambio recibe</span> <code>${typeof v === "string" ? v : JSON.stringify(v)}</code>`;
+    };
+    // Meses con datos: mar 2025 → oct 2026
+    const meses = [];
+    for (let a = 2025; a <= 2026; a++)
+      for (let m = 1; m <= 12; m++)
+        if ((a === 2025 && m >= 3) || (a === 2026 && m <= 10)) meses.push(`${a}-${String(m).padStart(2, "0")}`);
+
+    const mes = PD.selectorMes("#mes", {
+      disponibles: meses,
+      valor: "2026-09",
+      onCambio: (v) => mostrar("salida-mes", v),
+    });
+    mostrar("salida-mes", mes.valor());
+
+    const rangoMeses = PD.selectorMes("#rango", {
+      rango: true,
+      inicio: "2026-03",
+      fin: "2026-08",
+      disponibles: meses,
+      onCambio: (v) => mostrar("salida-rango", v),
+    });
+    mostrar("salida-rango", rangoMeses.valor());
+
+    PD.selectorMes("#vacio", { disponibles: meses });
+
+    const cohortes = PD.selectorMes("#cohortes", {
+      multiple: true,
+      valor: ["2026-07", "2026-08"],
+      disponibles: meses,
+      onCambio: (v) => mostrar("salida-cohortes", v),
+    });
+    mostrar("salida-cohortes", cohortes.valor());
+  </script>
+</body>
+</html>

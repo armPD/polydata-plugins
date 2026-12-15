@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pestañas de página</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Impacto del Recommender</h2>
+      <div class="demo-lienzo" style="background:var(--pd-bg-soft)" id="impacto"></div>
+      <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Activa: <code id="salida">cross</code></p>
+    </section>
+  </main>
+
+  <script data-demo>
+    const tarjeta = (titulo, valor, texto) => `
+      <div style="padding:24px;border-radius:16px;background:#fff;border:1px solid var(--pd-border);box-shadow:var(--pd-shadow-sm)">
+        <p style="margin:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--pd-text-4)">${titulo}</p>
+        <p style="margin:6px 0 4px;font-size:28px;font-weight:700;color:var(--pd-navy)">${valor}</p>
+        <p style="margin:0;font-size:13px;color:var(--pd-text-3)">${texto}</p>
+      </div>`;
+
+    PD.pestanas("#impacto", {
+      activa: "cross",
+      pestanas: [
+        { key: "cross", label: "Cross-selling", icono: "package",
+          contenido: tarjeta("Cross-selling simulado", "1,284", "productos nuevos sugeridos a 312 clientes en octubre 2026") },
+        { key: "up", label: "Upselling", icono: "refresh-cw",
+          contenido: () => tarjeta("Upselling simulado", PD.formato(845300, "moneda"), "venta adicional estimada por recompra en CDMX-01") },
+      ],
+      onCambio: (k) => (document.getElementById("salida").textContent = k),
+    });
+  </script>
+</body>
+</html>

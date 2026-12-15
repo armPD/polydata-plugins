@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Header</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Header de módulo (en la página real va fijo arriba; aquí estático)</h2>
+      <div class="demo-lienzo" id="lienzo" style="padding:0;overflow:hidden;border-radius:16px"></div>
+      <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Pestaña activa: <b id="activa">Replenishment</b></p>
+    </section>
+  </main>
+  <script data-demo>
+    const tabs = [
+      { key: "rep", label: "Replenishment", icon: "warehouse" },
+      { key: "short", label: "Short-Term Prediction", icon: "trending-up-down" },
+      { key: "impact", label: "Impact", icon: "activity" },
+      { key: "agent", label: "AI Chat", icon: "message-square", disabled: true },
+    ];
+    PD.header({
+      destino: "#lienzo",
+      estatico: true,                 // quítalo en una página real: el header queda fijo arriba
+      modulo: "Replenisher",
+      iconoPD: "../../img/IconoPD.png",
+      cliente: "../../img/Cliente_x.png",
+      volver: "#",
+      tabs,
+      sesion: { correo: "usuario@cliente.mx" },
+      // Se muestra el nombre de la pestaña, no su clave interna
+      onTab: (key) => (document.getElementById("activa").textContent = tabs.find((t) => t.key === key).label),
+    });
+  </script>
+</body>
+</html>

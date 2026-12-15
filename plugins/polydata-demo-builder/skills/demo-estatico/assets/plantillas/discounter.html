@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Polydata Discounter · pantalla de ejemplo</title>
+<link rel="stylesheet" href="../_base/vendor/fuentes.css" />
+<link rel="stylesheet" href="../_base/polydata.css" />
+<link rel="stylesheet" href="../_base/pantalla.css" />
+<script src="../_base/vendor/lucide.min.js"></script>
+<script src="../_base/vendor/chart.umd.min.js"></script>
+<script src="../_base/polydata.js"></script>
+<script src="../_base/datos/farmacia.js"></script>
+</head>
+<body>
+  <!-- Pantalla de ejemplo del PAIS: Discounter con datos ficticios, armada solo con la Biblioteca Polydata.
+       Para un mockup nuevo, copia esta página y cambia textos, datos y secciones. -->
+  <!-- FALTA en la biblioteca: (1) los KPI no tienen el ⓘ de ayuda con la definición del término; las definiciones van en el Glosario del final de Impact.
+       (2) La columna de inventario de la tabla de Impact no lleva la barrita de avance: se simplifica a texto "inicial → final · % restante".
+       (3) El pie de la tarjeta de distribución (definición de cada clasificación) va en una nota aparte (PD.notaInfo).
+       (4) Los filtros del PAIS en Pricer (Mes) son de una sola opción; aquí es el multiselect normal. -->
+
+  <main class="pp-pagina">
+    <!-- Pricer: plan de descuentos por producto -->
+    <section data-vista="pricer">
+      <div id="pr-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="pr-filtros"></div></aside>
+        <div class="pp-contenido">
+          <div id="pr-kpis"></div>
+          <div id="pr-tabla"></div>
+          <div id="pr-supuestos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact: qué tan bien liquidó el inventario cada producto -->
+    <section data-vista="impact" hidden>
+      <div id="imp-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="imp-filtros"></div></aside>
+        <div class="pp-contenido">
+          <div id="imp-kpis"></div>
+          <div id="imp-ranking"></div>
+          <div id="imp-clases"></div>
+          <div id="imp-tabla"></div>
+          <div id="imp-glosario"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pd-footer">© Polydata 2026</footer>
+  <button class="pd-scrolltop" type="button" aria-label="Volver arriba"><i data-lucide="arrow-up"></i></button>
+
+  <script>
+    /* ---------- Datos ficticios (fijos: la página se ve igual cada vez) ---------- */
+    let semilla = 29;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const NOMBRES = window.GIRO.nombres, CATEGORIAS = window.GIRO.categorias; // de _base/datos/<giro>.js
+    const nf = (v) => Math.round(v).toLocaleString("es-MX");
+    const pct1 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const pct2 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const suma = (a) => a.reduce((s, v) => s + v, 0);
+
+    const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    const categoriaDe = (i) => CATEGORIAS[i % CATEGORIAS.length];
+
+    /* Pricer: un producto por nombre, a mitad de su ciclo de seis meses (los dos primeros sin descuento) */
+    const PLAN = NOMBRES.map((nombre, i) => {
+      const precio = 40 + Math.round(azar() * 460);
+      const invInicial = 300 + Math.round(azar() * 1200);
+      const mesActual = 3 + (i % 3);
+      const base = 10 + (i % 4) * 5;
+      const ritmo = 0.05 + azar() * 0.07;
+      let resto = invInicial;
+      const meses = Array.from({ length: 6 }, (_, m) => {
+        const pct = m < 2 ? 0 : Math.min(70, base + (m - 2) * 10);
+        const unidades = Math.min(resto, Math.round(invInicial * (ritmo + (pct / 100) * 0.22) * (0.92 + azar() * 0.16)));
+        resto -= unidades;
+        return { pct, unidades };
+      });
+      const venta = suma(meses.map((m) => m.unidades));
+      const vendidoHoy = suma(meses.slice(0, mesActual - 1).map((m) => m.unidades));
+      const invFinal = Math.max(0, invInicial - venta);
+      const pctHoy = meses[mesActual - 1].pct;
+      return {
+        producto: nombre, categoria: categoriaDe(i), precio,
+        precioNuevo: pctHoy ? Math.round(precio * (1 - pctHoy / 100)) : precio,
+        meses, mesActual, venta, invInicial, invActual: Math.max(0, invInicial - vendidoHoy), invFinal,
+        liquidacion: Math.round(((invInicial - invFinal) / invInicial) * 100),
+      };
+    });
+
+    /* Impact: ciclos ya cerrados; cada producto con su clasificación según el inventario que le sobró */
+    const CLASES = {
+      optimo: { texto: "Óptimo", desc: "Inventario final < 5 %, liquidado a tiempo" },
+      casi: { texto: "Casi óptimo", desc: "5 % ≤ inventario final < 10 %" },
+      sobre: { texto: "Sobre-descuento", desc: "Liquidado antes del mes 4" },
+      sub: { texto: "Sub-descuento", desc: "Inventario final ≥ 10 %" },
+    };
+    const COHORTES = Array.from({ length: 6 }, (_, k) => `${MESES[k + 5]} 2025`);
+    const RESULTADOS = NOMBRES.map((nombre, i) => {
+      const r = azar();
+      const clase = r < 0.45 ? "optimo" : r < 0.7 ? "casi" : r < 0.85 ? "sobre" : "sub";
+      const invInicial = 300 + Math.round(azar() * 1200);
+      const fir = clase === "optimo" ? azar() * 0.049 : clase === "casi" ? 0.05 + azar() * 0.049 : clase === "sobre" ? 0 : 0.1 + azar() * 0.25;
+      const invFinal = Math.round(invInicial * fir);
+      const descuento = 10 + azar() * 30;
+      const venta = invInicial - invFinal;
+      const precio = 40 + Math.round(azar() * 460);
+      return {
+        producto: nombre, categoria: categoriaDe(i), cohorte: COHORTES[i % COHORTES.length],
+        clase, estado: CLASES[clase].texto, fir, invInicial, invFinal, venta,
+        ingresos: Math.round(venta * precio * (1 - descuento / 100)), descuento,
+      };
+    });
+
+    /* ---------- Filtros ---------- */
+    const aplicar = () => PD.aviso("Demo: aquí se aplicarían los filtros");
+    const filtros = (destino, campos) => PD.filtros(destino, { campos, enColumna: true, onCambio: aplicar });
+    const nombresUnicos = NOMBRES.slice();
+
+    /* ---------- Header ---------- */
+    const TABS = [
+      { key: "pricer", label: "Pricer", icon: "percent" },
+      { key: "impact", label: "Impact", icon: "activity" },
+    ];
+    // "#impact" en la URL abre directo esa pestaña
+    const INICIAL = TABS.some((t) => t.key === location.hash.slice(1)) ? location.hash.slice(1) : "pricer";
+    PD.header({
+      destino: "body",
+      modulo: "Discounter",
+      iconoPD: "../_base/img/IconoPD.png",
+      logo: "../_base/img/logos/discounter-blanco.png", // logo del módulo en blanco, en lugar del nombre
+      cliente: "../_base/img/Cliente_x.png",
+      tabs: TABS,
+      activa: INICIAL,
+      sesion: { correo: "usuario@cliente.mx" },
+      onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
+    });
+    const hechas = {};
+    function mostrar(key) {
+      document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
+      if (!hechas[key]) { hechas[key] = true; ({ pricer: armarPricer, impact: armarImpact })[key](); }
+      document.title = `Polydata Discounter | ${TABS.find((t) => t.key === key).label}`;
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Pricer: plan de descuentos ---------- */
+    function armarPricer() {
+      const sec = PD.seccion("#pr-titulo", { titulo: "Plan de descuentos", subtitulo: ["Descuento y venta esperada de cada producto durante su ciclo de seis meses"] });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: [
+        { icono: "box", cifra: PLAN.length, total: PLAN.length, palabra: ["producto", "productos"] },
+        { icono: "layers", cifra: new Set(PLAN.map((p) => p.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
+      ] });
+      filtros("#pr-filtros", [
+        { id: "mes", etiqueta: "Mes", icono: "calendar-days", opciones: ["Ene 2026", "Dic 2025", "Nov 2025"], placeholder: "Elige un mes", resumen: "meses" },
+        { id: "prod", etiqueta: "Producto", icono: "box", opciones: nombresUnicos, placeholder: "Todos los productos", resumen: "productos" },
+        { id: "cat", etiqueta: "Categoría", icono: "layers", opciones: CATEGORIAS, placeholder: "Todas las categorías", resumen: "categorías" },
+      ]);
+
+      const invActual = suma(PLAN.map((p) => p.invActual));
+      const invFinal = suma(PLAN.map((p) => p.invFinal));
+      const liq = suma(PLAN.map((p) => p.liquidacion)) / PLAN.length;
+      PD.kpis("#pr-kpis", [
+        { icono: "package", etiqueta: "Productos activos", valor: PLAN.length },
+        { icono: "warehouse", etiqueta: "Inventario actual", valor: invActual, sub: "piezas" },
+        { icono: "warehouse", etiqueta: "Inventario final esperado", valor: invFinal, sub: "piezas que se espera que queden al terminar el ciclo" },
+        { icono: "trending-up", etiqueta: "Liquidación promedio esperada", valor: `${pct2(liq)} %`, sub: "del inventario inicial que se espera vender" },
+      ], { columnas: 4 });
+
+      PD.tablaDescuentos("#pr-tabla", { titulo: "Gestión de descuentos", filas: PLAN });
+      PD.notaInfo("#pr-supuestos", { titulo: "Suposiciones del modelo", puntos: [
+        "Los productos tienen un ciclo de vida de 6 meses.",
+        "Los primeros dos meses no se aplican descuentos.",
+      ] });
+    }
+
+    /* ---------- Impact: qué tan bien liquidó cada producto ---------- */
+    function armarImpact() {
+      const n = RESULTADOS.length;
+      const sec = PD.seccion("#imp-titulo", { titulo: "Impacto del plan de descuentos", subtitulo: ["Qué tan bien liquidó el inventario cada producto y cuánto descuento costó"] });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: [
+        { icono: "package", cifra: n, total: n, palabra: ["producto", "productos"] },
+        { icono: "layers", cifra: new Set(RESULTADOS.map((r) => r.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
+      ] });
+      filtros("#imp-filtros", [
+        { id: "mes", etiqueta: "Mes", icono: "calendar-days", opciones: COHORTES, placeholder: "Todos los meses", resumen: "meses" },
+        { id: "cat", etiqueta: "Categoría", icono: "layers", opciones: CATEGORIAS, placeholder: "Todas las categorías", resumen: "categorías" },
+        { id: "clase", etiqueta: "Clasificación", icono: "filter", opciones: Object.values(CLASES).map((c) => c.texto), placeholder: "Todas las clasificaciones", resumen: "clasificaciones" },
+        { id: "prod", etiqueta: "Producto", icono: "box", opciones: nombresUnicos, placeholder: "Todos los productos", resumen: "productos" },
+      ]);
+
+      const firs = RESULTADOS.map((r) => r.fir).sort((a, b) => a - b);
+      const mediana = n % 2 ? firs[(n - 1) / 2] : (firs[n / 2 - 1] + firs[n / 2]) / 2;
+      const firProm = suma(firs) / n;
+      const exitosos = RESULTADOS.filter((r) => r.fir < 0.05).length;
+      const ingresos = suma(RESULTADOS.map((r) => r.ingresos));
+      const descProm = suma(RESULTADOS.map((r) => r.descuento)) / n;
+      PD.kpis("#imp-kpis", [
+        { icono: "dollar-sign", etiqueta: "Ingresos totales", valor: `$${nf(ingresos)}`, sub: "MXN" },
+        { icono: "package", etiqueta: "Inventario final promedio", valor: `${pct2(firProm * 100)} %`, sub: `Mediana: ${pct2(mediana * 100)} %` },
+        { icono: "target", etiqueta: "Éxito de liquidación", valor: `${pct2((exitosos / n) * 100)} %`, progreso: { num: exitosos, den: n, etiqueta: "Productos exitosos" } },
+        { icono: "percent", etiqueta: "Descuento promedio", valor: `${pct2(descProm)} %` },
+      ], { columnas: 4 });
+
+      const conteo = Object.entries(CLASES)
+        .map(([k, c]) => ({ texto: c.texto, n: RESULTADOS.filter((r) => r.clase === k).length }))
+        .sort((a, b) => b.n - a.n);
+      PD.listaRanking("#imp-ranking", {
+        titulo: "Distribución por clasificación",
+        subtitulo: `${nf(n)} productos clasificados por su inventario final y el mes en que se liquidaron`,
+        estado: "sobra", visibles: 4,
+        items: conteo.map((c) => ({ id: c.texto, valor: `${nf(c.n)} (${pct1((c.n / n) * 100)} %)`, cifra: c.n })),
+      });
+      PD.notaInfo("#imp-clases", { titulo: "Cómo se clasifica cada producto", puntos: Object.values(CLASES).map((c) => `${c.texto}: ${c.desc}`) });
+
+      const filas = RESULTADOS.map((r) => ({
+        producto: r.producto, cohorte: r.cohorte, categoria: r.categoria, estado: r.estado,
+        inv: r.invInicial, invFinal: r.invFinal, venta: r.venta, ing: r.ingresos, desc: r.descuento,
+      }));
+      PD.tabla("#imp-tabla", {
+        titulo: "Detalle por producto", nombreArchivo: "metricas_productos",
+        columnas: [
+          { key: "i", label: "#", tipo: "indice" },
+          { key: "producto", label: "Producto", tipo: "fuerte", render: (v, f) => `${v}<br><span style="color:var(--ink-muted)">${f.cohorte}</span>` },
+          { key: "categoria", label: "Categoría" },
+          { key: "estado", label: "Clasificación", tipo: "estado" },
+          { key: "inv", label: "Inventario (piezas)", alinear: "right", render: (v, f) => `${nf(v)} → ${nf(f.invFinal)} · ${f.invFinal === 0 ? "Liquidado" : `${pct1((f.invFinal / v) * 100)} % restante`}` },
+          { key: "venta", label: "Venta (piezas)", alinear: "right", render: (v) => nf(v) },
+          { key: "ing", label: "Ingresos (MXN)", alinear: "right", render: (v) => `$${nf(v)}` },
+          { key: "desc", label: "Descuento promedio", alinear: "right", render: (v) => `${pct2(v)} %` },
+        ],
+        filas, porPagina: 10,
+        totales: [
+          { etiqueta: "Registros", valor: String(filas.length) },
+          { etiqueta: "Ingresos", valor: `$${nf(ingresos)}` },
+          { etiqueta: "Inventario final promedio", valor: `${pct2(firProm * 100)} %` },
+          { etiqueta: "Éxito", valor: `${pct2((exitosos / n) * 100)} %` },
+        ],
+      });
+
+      PD.glosario("#imp-glosario", { terminos: [
+        { icono: "chart-bar", termino: "Inventario final promedio", definicion: "Porcentaje del inventario inicial que queda al final del periodo de venta. Un inventario final promedio menor indica mejor liquidación del producto." },
+        { icono: "target", termino: "Éxito de liquidación", definicion: "Porcentaje de productos que lograron un inventario final menor al 5 %, indicando una liquidación exitosa del inventario." },
+        { icono: "trending-down", termino: "Tasa sobre-descuento", definicion: "Porcentaje de productos que se liquidaron antes del mes 4, indicando que posiblemente se aplicó más descuento del necesario." },
+        { icono: "trending-up", termino: "Tasa sub-descuento", definicion: "Porcentaje de productos con inventario final mayor o igual al 10 %, indicando que no se aplicó suficiente descuento para liquidar el inventario." },
+      ] });
+    }
+
+    mostrar(INICIAL);
+    PD.icons();
+  </script>
+</body>
+</html>

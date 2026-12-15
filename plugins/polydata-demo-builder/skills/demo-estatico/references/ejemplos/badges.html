@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Etiqueta: neutro, navy (código) y tinte</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <span class="pd-badge pd-badge--muted">tabla</span>
+          <span class="pd-badge pd-badge--muted">gráfica</span>
+          <span class="pd-badge pd-badge--navy">VAN-01</span>
+          <span class="pd-badge pd-badge--aqua">Nuevo</span>
+          <span class="pd-badge pd-badge--soon">Próximamente</span>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Estado: ok, info, warning y error</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <span class="pd-status pd-status--optimal">Óptimo</span>
+          <span class="pd-status pd-status--overstock">Sobreinventario</span>
+          <span class="pd-status pd-status--low">Bajo</span>
+          <span class="pd-status pd-status--critical">Crítico</span>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Tendencia: el color dice si es bueno, no la dirección</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" style="gap:24px" data-demo-html>
+          <span><span class="pd-trend pd-trend--up"><i data-lucide="trending-up"></i>+4.2 %</span> <span class="pd-trend__vs">venta vs. mes anterior</span></span>
+          <span><span class="pd-trend pd-trend--up pd-trend--invertido"><i data-lucide="trending-up"></i>+2.1 %</span> <span class="pd-trend__vs">sobreinventario vs. mes anterior</span></span>
+          <span><span class="pd-trend pd-trend--down pd-trend--invertido"><i data-lucide="trending-down"></i>−1.8 %</span> <span class="pd-trend__vs">error del modelo</span></span>
+          <span><span class="pd-trend pd-trend--igual"><i data-lucide="minus"></i>0 %</span> <span class="pd-trend__vs">sin cambio</span></span>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Chip para quitar (lo elegido en un filtro)</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <span class="pd-chip">SKU-1001<button type="button" aria-label="Quitar SKU-1001"><i data-lucide="x"></i></button></span>
+          <span class="pd-chip">SKU-1002<button type="button" aria-label="Quitar SKU-1002"><i data-lucide="x"></i></button></span>
+          <span class="pd-chip pd-chip--more">+3</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

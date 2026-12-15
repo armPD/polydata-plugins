@@ -1,0 +1,18 @@
+{
+ "categoria": "activacion",
+ "evento": "suspension",
+ "asunto": "Suspensión de servicio ARM · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo_texto": "[módulo]",
+ "detalles": [
+  ["Paquete", "actualización con soporte, reentrenamiento [frecuencia] y monitoreo [frecuencia]"],
+  ["Monto mensual", "$ [monto] MXN + IVA, considerando un 10 % de descuento para [cliente]"],
+  ["Fecha de suspensión", "[fecha]"]
+ ],
+ "facturas": [
+  {"titulo": "Última factura",
+   "tarjetas": [{"etiqueta": "Se emite", "valor": "[fecha]"}, {"etiqueta": "Monto", "valor": "$ [monto]"}, {"etiqueta": "Periodo", "valor": "del [fecha] al [fecha] ([días] días)"}]}
+ ],
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

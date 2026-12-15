@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranking del cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Top 10 de un cliente (abre un producto para ver por qué se sugiere)</h2>
+      <div class="demo-lienzo" id="ranking"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Top 5 con la segunda fila abierta</h2>
+      <div class="demo-lienzo" id="ranking-2"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos</h2>
+      <div class="demo-lienzo" id="ranking-vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const top10 = [
+      { rank: 1, producto: "SKU-1001", similares: ["SKU-1044", "SKU-1187", "SKU-1203", "SKU-1310"] },
+      { rank: 2, producto: "SKU-1015", similares: ["SKU-1016", "SKU-1092"] },
+      { rank: 3, producto: "SKU-1128", similares: ["SKU-1129", "SKU-1140", "SKU-1305"] },
+      { rank: 4, producto: "SKU-1207", similares: [] },
+      { rank: 5, producto: "SKU-1233", similares: ["SKU-1001"] },
+      { rank: 6, producto: "SKU-1302", similares: ["SKU-1303", "SKU-1304"] },
+      { rank: 7, producto: "SKU-1411", similares: ["SKU-1412"] },
+      { rank: 8, producto: "SKU-1450", similares: ["SKU-1451", "SKU-1455", "SKU-1460"] },
+      { rank: 9, producto: "SKU-1502", similares: [] },
+      { rank: 10, producto: "SKU-1599", similares: ["SKU-1600"] },
+    ];
+
+    PD.tablaRankingCliente("#ranking", { cliente: "DIST-0012", top: top10 });
+
+    const t2 = PD.tablaRankingCliente("#ranking-2", { cliente: "DIST-0047", top: top10.slice(0, 5) });
+    t2.abrir("SKU-1015");
+
+    PD.tablaRankingCliente("#ranking-vacio", { cliente: "DIST-0099", top: [] });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+ "_siempre_cc": ["equipo@ejemplo.com"],
+ "Cliente Ejemplo": {
+  "alias": ["Ejemplo", "CE"],
+  "para": ["persona1@cliente-ejemplo.com", "persona2@cliente-ejemplo.com"],
+  "cc": ["responsable@ejemplo.com"]
+ }
+}

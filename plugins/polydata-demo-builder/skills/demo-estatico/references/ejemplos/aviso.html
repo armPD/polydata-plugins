@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aviso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Tipos</h2>
+      <div class="demo-lienzo pd-row">
+        <button type="button" class="pd-btn pd-btn--primary" data-tipo="exito">Éxito</button>
+        <button type="button" class="pd-btn pd-btn--danger" data-tipo="error">Error</button>
+        <button type="button" class="pd-btn pd-btn--outline" data-tipo="alerta">Alerta</button>
+        <button type="button" class="pd-btn pd-btn--ghost" data-tipo="info">Info</button>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    const textos = { exito: "Filtros guardados", error: "No se pudieron cargar los datos", alerta: "3 productos en subabasto", info: "Agrupado por semana" };
+    document.querySelectorAll("[data-tipo]").forEach((b) =>
+      b.addEventListener("click", () => PD.aviso(textos[b.dataset.tipo], { tipo: b.dataset.tipo })));
+  </script>
+</body>
+</html>

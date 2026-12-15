@@ -1,0 +1,12 @@
+{
+ "categoria": "cobranza",
+ "tipo": "factura_desarrollo",
+ "asunto": "Factura (Polydata) · Desarrollo · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "mes": "[mes]",
+ "proyecto": "[módulo o proyecto]",
+ "cierre": "Favor de confirmar acuse de recibo, muchas gracias.",
+ "archivos": [],
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

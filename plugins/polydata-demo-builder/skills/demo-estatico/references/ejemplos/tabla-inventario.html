@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla de recomendaciones de inventario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    /* Solo para la demo: el layout real de Buyer/Producer/Supplier */
+    .demo-recos { display: grid; grid-template-columns: 260px 1fr; gap: 16px; height: 620px; }
+    .demo-recos > * { min-width: 0; min-height: 0; }
+    .demo-hueco {
+      display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
+      border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink-muted); font: var(--text-caption);
+    }
+    @media (max-width: 767px) {
+      .demo-recos { grid-template-columns: 1fr; height: auto; }
+      .demo-recos > :last-child { height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Compra (Buyer): encabezado y totales fijos, óptimo y cantidad a comprar en predicción</h2>
+      <div class="demo-lienzo">
+        <div class="demo-recos">
+          <div id="nivel-compra"></div>
+          <div id="tabla-compra"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Suministro (Supplier): con CEDIS y paginador</h2>
+      <div class="demo-lienzo">
+        <div style="height:420px" id="tabla-suministro"></div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Producción (Producer) sin productos</h2>
+      <div class="demo-lienzo">
+        <div style="height:220px" id="tabla-vacia"></div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Datos de ejemplo: 120 productos con estatus calculado contra el punto de reorden.
+    const categorias = ["Abarrotes", "Bebidas", "Lácteos", "Limpieza", "Botanas", "Cuidado personal"];
+    const filas = Array.from({ length: 120 }, (_, i) => {
+      const reorden = 80 + ((i * 37) % 220);
+      const optimo = reorden + 60 + ((i * 13) % 90);
+      const inventario = (i * 53) % 420;
+      const estatus = inventario < reorden ? "Subabasto" : inventario > optimo ? "Sobreabasto" : "Adecuado";
+      return {
+        producto: `SKU-${1001 + i}`,
+        categoria: categorias[i % categorias.length],
+        inventario, reorden, optimo,
+        cantidad: inventario < reorden ? optimo - inventario : 0,
+        estatus,
+      };
+    });
+
+    PD.tablaInventario("#tabla-compra", { filas, variante: "compra" });
+
+    // Selector de nivel de servicio (otro componente); si no está cargado, un hueco.
+    if (PD.nivelServicioTarjeta) {
+      try { PD.nivelServicioTarjeta("#nivel-compra", { valor: 0.95, leadTime: "2 días", reviewPeriod: "1 día" }); }
+      catch (e) { document.querySelector("#nivel-compra").innerHTML = '<div class="demo-hueco">Nivel de servicio</div>'; }
+    } else {
+      document.querySelector("#nivel-compra").innerHTML = '<div class="demo-hueco" style="height:100%">Selector de nivel de servicio<br>(PD.nivelServicioTarjeta)</div>';
+    }
+
+    const cedis = ["CDMX-01", "GDL-02", "MTY-03"];
+    const tablaSum = PD.tablaInventario("#tabla-suministro", {
+      variante: "suministro",
+      porPagina: 25,
+      filas: filas.slice(0, 40).map((f, i) => ({ ...f, cedis: cedis[i % cedis.length] })),
+    });
+    // tablaSum.actualizar(nuevasFilas) vuelve a pintar con otros datos.
+
+    PD.tablaInventario("#tabla-vacia", { variante: "produccion", filas: [] });
+  </script>
+</body>
+</html>

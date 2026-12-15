@@ -1,0 +1,56 @@
+# Categorías y campos
+
+Los formatos salen de los correos que el equipo manda hoy (ver `proyectos/_interno/correos/` en la bóveda). Cada categoría tiene un archivo de ejemplo en `ejemplos/`. Los campos comunes a todas: `asunto`, `para`, `cc`, `cliente`, `firma` (lista de líneas; `**negritas**` permitidas), `archivos` (rutas de archivos reales a adjuntar).
+
+## alcance
+Resumen de una reunión ya tenida. Lo escribe el owner de la reunión; lo manda él u otra persona; siempre va al cliente.
+
+| Campo | Qué es |
+|---|---|
+| `titulo`, `modulo`, `meta` | Título, módulo (logo) y línea "Reunión del … · Presentación adjunta" |
+| `saludo` | Líneas de saludo; **van debajo del título** |
+| `en_breve` | Dos líneas con lo principal y lo que se necesita del cliente |
+| `cifras` | Opcional, hasta 3 `{valor, etiqueta}`; solo el estilo D las destaca |
+| `secciones` | Lista de `{titulo, items}`; cada item es texto o `{etiqueta, texto}` |
+| `siguientes` | Lista de `{que, quien, cuando}` (se omiten las columnas que no se usen) |
+| `adjuntos` | Etiquetas de lo adjunto: `{tag: "PDF", texto: "Presentación…"}` (solo informativo; el archivo real va en `archivos`) |
+
+Si la persona pega un alcance ya escrito: conservar sus palabras, repartir en `secciones` según sus viñetas y pasar los siguientes pasos a `siguientes`.
+
+## reentrenamiento
+Aviso de que el módulo se reentrenó. Sale del alias ARM, uno por módulo, cuando se reentrena (no hay fecha fija).
+
+Campos: `modulo`, `estado`, `datos_hasta`, `reentrenado_el`, `anterior`, `cambios` (lista `{que, detalle}`: vistas, reuniones de seguimiento, ajustes al modelo), `disclaimer` (opcional, por evaluar). El resumen cubre **desde el último reentrenamiento**. La información de `cambios` la dan quienes hacen el reentrenamiento.
+
+## propuesta
+Propuesta comercial. La redacta y envía quien lleva al cliente; va a un prospecto con copia a dirección.
+
+Campos: `modulo` (logo; si son varios, usa `modulos_incluidos`), `meta`, `destacado` (la frase "estamos convencidos…"), `modulos_incluidos`, `opciones` (lista `{paquete, actualizacion, reentrenamiento_monitoreo, inversion}`), `boton`, `nota`. El PDF de la propuesta va en `archivos`.
+
+## cobranza
+`tipo`: `facturas_arm` (facturas ARM del mes, con `mes` y `modulos`) o `factura_desarrollo` (con `mes` y `proyecto`). Piden acuse de recibo (`cierre`). Las facturas van en `archivos`.
+
+## activacion
+Ciclo de vida del servicio ARM. `evento`: `activacion`, `ajuste`, `suspension`, `reactivacion`, `terminacion` (cada uno con su etiqueta de color fija).
+
+| Evento | Datos que lleva |
+|---|---|
+| `activacion` | Paquete, monto, fecha de inicio, próxima factura (se envía, monto, periodo). **La plantilla oficial no ha llegado**; este formato sale de "Facturación ARM (con ajuste)" |
+| `ajuste` | `comparativo` antes/ahora (paquete, monto, inicio) y próxima factura con esquema anterior y nuevo (prorrateo por días) |
+| `suspension` | Paquete, monto (con 10 % de descuento si aplica), fecha de suspensión, última factura. La plantilla original decía "fecha de terminación": por confirmar |
+| `reactivacion` | Paquete, monto con 10 % de descuento, fecha de reactivación, próxima factura |
+| `terminacion` | Paquete, monto, fecha de terminación, última factura y su estado (pendiente de pago) |
+
+`detalles` = filas `[campo, valor]`; `facturas` = bloques `{titulo, tarjetas[{etiqueta, valor}], filas[[campo, valor]]}`.
+
+## Estilos
+
+| Clave | Estilo | Cuándo luce |
+|---|---|---|
+| A | Sobrio | Siempre |
+| B | Banda azul marino | Siempre; riesgo en modo oscuro |
+| C | Portada de módulo | Correos de un solo módulo (usa su logo grande) |
+| D | Cifras primero | Cuando hay `cifras` que destacar |
+| E | Editorial | Correos con varias secciones |
+
+Mientras no haya un estilo bloqueado en `config/estilo.json`, cualquiera se puede pedir con `--estilo`.

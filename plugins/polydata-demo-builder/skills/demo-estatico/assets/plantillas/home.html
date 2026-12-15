@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Polydata AI System · pantalla de ejemplo</title>
+<link rel="stylesheet" href="../_base/vendor/fuentes.css" />
+<link rel="stylesheet" href="../_base/polydata.css" />
+<link rel="stylesheet" href="../_base/pantalla.css" />
+<script src="../_base/vendor/lucide.min.js"></script>
+<script src="../_base/vendor/chart.umd.min.js"></script>
+<script src="../_base/polydata.js"></script>
+<script src="../_base/datos/farmacia.js"></script>
+</head>
+<body>
+  <!-- Pantalla de ejemplo del PAIS: home (portada con los módulos), sin datos de giro.
+       Para un mockup nuevo, copia esta página y cambia textos y módulos. -->
+  <!-- FALTA en la biblioteca: la portada del PAIS (variante G) pone un renglón por eje con el nombre a la izquierda y los módulos en cuadritos a la derecha; la biblioteca solo tiene PD.portada (una tarjeta por eje, lado a lado). -->
+  <!-- FALTA en la biblioteca: el selector de datos ("selectorDatos") del encabezado de la home del PAIS. -->
+  <!-- FALTA en la biblioteca: el home del PAIS no lleva chat del agente, por eso no se incluye PD.chatIA. -->
+
+  <main class="pp-pagina">
+    <section data-vista="home">
+      <div id="home"></div>
+    </section>
+  </main>
+
+  <footer class="pd-footer">© Polydata 2026</footer>
+  <button class="pd-scrolltop" type="button" aria-label="Volver arriba"><i data-lucide="arrow-up"></i></button>
+
+  <script>
+    /* ---------- Header: la home no es un módulo, así que no lleva "volver" ni pestañas ---------- */
+    PD.header({
+      destino: "body",
+      modulo: "AI System",
+      iconoPD: "../_base/img/IconoPD.png",
+      logo: "../_base/img/logos/pd-ai-system-blanco.png",
+      cliente: "../_base/img/Cliente_x.png",
+      sesion: { correo: "usuario@cliente.mx" },
+    });
+
+    /* ---------- Portada: ejes y módulos como en el PAIS ---------- */
+    PD.portada("#home", {
+      logo: "../_base/img/polydataia.png",
+      subtitulo: "Plataforma de optimización integral de la cadena de suministro",
+      etapas: [
+        { titulo: "Planeación efectiva", eje: "planning", descripcion: "Saber qué viene y prepararse.", modulos: [
+          { titulo: "Forecaster", descripcion: "Predicción de demanda a largo plazo.", icono: "chart-line" },
+          { titulo: "Producer", descripcion: "Planeación y gestión de producción.", icono: "factory" },
+          { titulo: "Buyer", descripcion: "Programación de compras y suministros.", icono: "clipboard-list" },
+        ] },
+        { titulo: "Operación eficiente", eje: "operations", descripcion: "Tener lo correcto, donde se necesita.", modulos: [
+          { titulo: "Replenisher", descripcion: "Optimización de niveles de inventario.", icono: "warehouse" },
+          { titulo: "Supplier", descripcion: "Automatización de abastecimiento.", icono: "boxes" },
+          { titulo: "Router", descripcion: "Agilización de rutas de reparto.", icono: "map-pinned" },
+        ] },
+        { titulo: "Crecimiento rentable", eje: "growth", descripcion: "Vender más y mejor.", modulos: [
+          { titulo: "Pricer", descripcion: "Maximización de rentabilidad y rotación.", icono: "badge-percent" },
+          { titulo: "Recommender", descripcion: "Aceleración comercial con venta incremental y cruzada.", icono: "arrow-up-narrow-wide" },
+        ] },
+      ],
+    });
+    document.getElementById("home").addEventListener("pd:enter", (e) => PD.aviso(`Demo: aquí se entraría al módulo ${e.detail.title}`));
+
+    document.title = "Polydata AI System";
+    PD.icons();
+  </script>
+</body>
+</html>

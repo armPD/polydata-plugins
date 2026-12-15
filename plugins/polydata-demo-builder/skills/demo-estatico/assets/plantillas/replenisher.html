@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Polydata Replenisher · pantalla de ejemplo</title>
+<link rel="stylesheet" href="../_base/vendor/fuentes.css" />
+<link rel="stylesheet" href="../_base/polydata.css" />
+<link rel="stylesheet" href="../_base/pantalla.css" />
+<script src="../_base/vendor/lucide.min.js"></script>
+<script src="../_base/vendor/chart.umd.min.js"></script>
+<script src="../_base/polydata.js"></script>
+<script src="../_base/datos/farmacia.js"></script>
+</head>
+<body>
+  <!-- Pantalla de ejemplo del PAIS: Replenisher con datos ficticios, armada solo con la Biblioteca Polydata.
+       Para un mockup nuevo, copia esta página y cambia textos, datos y secciones. -->
+
+  <main class="pp-pagina">
+    <!-- Replenishment -->
+    <section data-vista="rep">
+      <div id="rep-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="rep-filtros"></div><div id="rep-nivel"></div></aside>
+        <div class="pp-contenido"><div id="rep-grafica"></div><div id="rep-tabla"></div></div>
+      </div>
+    </section>
+
+    <!-- Short-Term Prediction -->
+    <section data-vista="short" hidden>
+      <div id="stp-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="stp-filtros"></div></aside>
+        <div class="pp-contenido"><div id="stp-kpis"></div><div id="stp-grafica"></div></div>
+      </div>
+    </section>
+
+    <!-- Impact -->
+    <section data-vista="impact" hidden>
+      <div id="imp-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="imp-filtros"></div></aside>
+        <div class="pp-contenido">
+          <div><p class="pp-grupo">Inventario</p><div id="imp-kpis-inv"></div></div>
+          <div><p class="pp-grupo">Ventas</p><div id="imp-kpis-venta"></div></div>
+          <div id="imp-ranking"></div>
+          <div id="imp-grafica"></div>
+          <div id="imp-tabla"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pd-footer">© Polydata 2026</footer>
+  <button class="pd-scrolltop" type="button" aria-label="Volver arriba"><i data-lucide="arrow-up"></i></button>
+
+  <script>
+    /* ---------- Datos ficticios (fijos: la página se ve igual cada vez) ---------- */
+    let semilla = 11;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const CATEGORIAS = window.GIRO.categorias, REGIONES = window.GIRO.regiones, SUCURSALES = window.GIRO.sucursales; // de _base/datos/<giro>.js
+    const PRODUCTOS = Array.from({ length: 40 }, (_, i) => ({ id: `SKU-${1001 + i * 7}`, cat: CATEGORIAS[i % CATEGORIAS.length] }));
+    const piezas = (v) => `${v.toLocaleString("es-MX")} piezas`;
+    const mxn = (v) => PD.formato(v, "moneda");
+    const pct = (v) => `${v.toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
+    const nombreSuc = (id) => (SUCURSALES.find((s) => s[0] === id) || [id, id])[1];
+
+    const conteos = [
+      { icono: "folder-tree", cifra: CATEGORIAS.length, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
+      { icono: "package", cifra: PRODUCTOS.length, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
+      { icono: "map-pin", cifra: REGIONES.length, total: REGIONES.length, palabra: ["región", "regiones"] },
+      { icono: "store", cifra: SUCURSALES.length, total: SUCURSALES.length, palabra: ["sucursal", "sucursales"] },
+    ];
+    const campos = () => [
+      { id: "cat", etiqueta: "Categoría", icono: "folder-tree", opciones: CATEGORIAS, placeholder: "Todas las categorías", resumen: "categorías" },
+      { id: "prod", etiqueta: "Producto", icono: "box", opciones: PRODUCTOS.map((p) => p.id), placeholder: "Todos los productos", resumen: "productos" },
+      { id: "reg", etiqueta: "Región", icono: "map-pin", opciones: REGIONES, placeholder: "Todas las regiones", resumen: "regiones" },
+      { id: "suc", etiqueta: "Sucursal", icono: "store", opciones: SUCURSALES.map(([id, n]) => ({ valor: id, detalle: n })), placeholder: "Todas las sucursales", resumen: "sucursales" },
+    ];
+    /** Filtros en la columna izquierda, con "Lo que ves" en 2×2. En el mockup no filtran: avisan. */
+    const filtros = (destino) => {
+      const f = PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: () => PD.aviso("Demo: aquí se aplicarían los filtros") });
+      PD.loQueVes(f.extra, { forma: "2x2", conteos });
+      return f;
+    };
+
+    /* ---------- Header ---------- */
+    const TABS = [
+      { key: "rep", label: "Replenishment", icon: "warehouse" },
+      { key: "short", label: "Short-Term Prediction", icon: "trending-up-down" },
+      { key: "impact", label: "Impact", icon: "activity" },
+    ];
+    // "#impact" en la URL abre directo esa pestaña
+    const INICIAL = TABS.some((t) => t.key === location.hash.slice(1)) ? location.hash.slice(1) : "rep";
+    PD.header({
+      destino: "body",
+      modulo: "Replenisher",
+      iconoPD: "../_base/img/IconoPD.png",
+      logo: "../_base/img/logos/replenisher-blanco.png", // logo del módulo en blanco, en lugar del nombre
+      cliente: "../_base/img/Cliente_x.png",
+      tabs: TABS,
+      activa: INICIAL,
+      sesion: { correo: "usuario@cliente.mx" },
+      onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
+    });
+    const hechas = {};
+    function mostrar(key) {
+      document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
+      if (!hechas[key]) { hechas[key] = true; ({ rep: armarRep, short: armarStp, impact: armarImpacto })[key](); }
+      document.title = `Polydata Replenisher | ${TABS.find((t) => t.key === key).label}`;
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Replenishment ---------- */
+    function armarRep() {
+      PD.seccion("#rep-titulo", { titulo: "Inventario recomendado para la semana", subtitulo: ["Semana del 16 nov 2026", "Nivel de servicio 95 %", "piezas"] });
+      filtros("#rep-filtros");
+      PD.deslizadorNivelServicio("#rep-nivel", { enColumna: true, valor: 0.95, recomendado: 0.95, onChange: () => PD.aviso("Demo: aquí se recalcularía el inventario") });
+
+      const porCat = CATEGORIAS.map((c, i) => ({ c, mu: Math.round(5200 - i * 430 + azar() * 600), ss: Math.round(700 - i * 55 + azar() * 120) }))
+        .sort((a, b) => b.mu + b.ss - (a.mu + a.ss));
+      PD.grafica("#rep-grafica", {
+        tipo: "barras-h", apilada: true, alto: 320,
+        // Eje fijo: el tope es la barra más larga con el nivel en 99.9 %, así que al mover el nivel solo cambia el safety stock
+        maxEje: Math.ceil(Math.max(...porCat.map((x) => x.mu + x.ss * 1.9)) / 500) * 500,
+        titulo: "Inventario óptimo por categoría", expandible: true, archivo: "inventario-optimo-por-categoria",
+        subtitulo: "Semana del 16 nov 2026 · Nivel de servicio 95 % · piezas",
+        etiquetas: porCat.map((x) => x.c),
+        series: [
+          { nombre: "Demanda esperada", datos: porCat.map((x) => x.mu), papel: "prediccion" },
+          { nombre: "Safety stock", datos: porCat.map((x) => x.ss), papel: "prediccionFuerte" },
+        ],
+        opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "reg", texto: "Región" }, { valor: "suc", texto: "Sucursal" }],
+        onOpcion: () => PD.aviso("Demo: aquí se agruparía la gráfica"),
+      });
+
+      const filas = SUCURSALES.map(([id, nombre], i) => {
+        const mu = Math.round(2600 + azar() * 2400);
+        const ss = Math.round(mu * (0.08 + azar() * 0.1)) * (i === 6 ? -1 : 1);
+        return { suc: `${nombre} (${id})`, mu, ss, opt: mu + ss };
+      });
+      // Productos de cada sucursal (fijos): la flecha de la fila los abre; los 5 reparten lo de la sucursal
+      filas.forEach((f, i) => {
+        const pesos = [5, 4, 3, 2, 1].map((w, j) => w * (0.8 + (((i * 31 + j * 17) % 97) / 97) * 0.4));
+        const suma = pesos.reduce((a, b) => a + b, 0);
+        f.hijos = pesos.map((w, j) => {
+          const mu = Math.round((f.mu * w) / suma), ss = Math.round((f.ss * w) / suma);
+          return { suc: PRODUCTOS[(i * 5 + j * 7) % PRODUCTOS.length].id, mu, ss, opt: mu + ss };
+        });
+      });
+      PD.tabla("#rep-tabla", {
+        titulo: "Optimización de inventario por sucursal",
+        columnas: [
+          { key: "i", label: "#", tipo: "indice" },
+          { key: "suc", label: "Sucursal", tipo: "fuerte" },
+          { key: "mu", label: "Demanda esperada", tipo: "prediccion" },
+          { key: "ss", label: "Safety stock", tipo: "negativo" },
+          { key: "opt", label: "Inventario óptimo", tipo: "prediccion", principal: true },
+        ],
+        filas, porPagina: 8,
+        totales: [{ etiqueta: "Total demanda esperada", key: "mu" }, { etiqueta: "Total óptimo", key: "opt" }],
+        desglose: {
+          hijos: (f) => f.hijos, maximo: 5, plural: "productos",
+          etiqueta: (f) => `Ver los productos de ${f.suc}`,
+          titulo: (f, ordenPor) => `Productos de ${f.suc} · ordenados por ${ordenPor || "inventario óptimo"}`,
+          onVerTodos: (f) => PD.aviso(`Demo: la página se filtraría a ${f.suc}`),
+        },
+      });
+    }
+
+    /* ---------- Short-Term Prediction ---------- */
+    function armarStp() {
+      PD.seccion("#stp-titulo", { titulo: "Demanda esperada para las próximas 4 semanas", subtitulo: ["Ventas hasta el 15 nov", "demanda esperada del 16 nov al 13 dic 2026", "Agrupado por semana", "piezas"] });
+      filtros("#stp-filtros");
+      PD.kpis("#stp-kpis", [
+        { icono: "activity", etiqueta: "Últimos 28 días", valor: 184320, sub: "piezas vendidas" },
+        { icono: "package-x", etiqueta: "Venta negada · últimos 28 días", valor: 9640, sub: "piezas · 5 % de la demanda" },
+        { icono: "trending-up", etiqueta: "Próximos 28 días", valor: 191750, sub: "piezas de demanda esperada" },
+      ], { columnas: 3 });
+
+      const serie = (n, base, amp, ruido, fase = 0) => Array.from({ length: n }, (_, i) => Math.round(base + amp * Math.sin((i + fase) / 2) + (azar() - 0.5) * ruido));
+      const etiquetas = Array.from({ length: 24 }, (_, i) => `Sem ${i + 23}`);
+      const historico = serie(20, 44000, 4200, 5000);
+      PD.graficaPronostico("#stp-grafica", {
+        titulo: "Ventas y demanda", subtitulo: "piezas",
+        etiquetas, historico,
+        demanda: historico.map((v) => v + Math.round(1500 + azar() * 2500)),
+        prediccion: serie(4, 47000, 2500, 1500, 3),
+        anterior: serie(24, 41000, 3800, 4000, 1),
+        nombres: { historico: "Venta real", demanda: "Demanda histórica", negada: "Venta negada", prediccion: "Demanda esperada", anterior: "Año anterior", corte: "Corte" },
+        granularidad: {
+          opciones: [{ valor: "dia", texto: "Día" }, { valor: "semana", texto: "Semana" }, { valor: "mes", texto: "Mes" }],
+          activa: "semana",
+          onCambio: () => PD.aviso("Demo: aquí se cambiaría la agrupación"),
+        },
+      });
+    }
+
+    /* ---------- Impact ---------- */
+    function armarImpacto() {
+      const sec = PD.seccion("#imp-titulo", { titulo: "Diagnóstico de octubre 2026", subtitulo: ["Octubre 2026", "1–31 oct", "MXN"] });
+      PD.menuExportar(sec.querySelector("[data-derecha]"), {
+        opciones: [{ etiqueta: "PDF completo", detalle: "Inventario + ventas", icono: "file-text", onClick: () => PD.aviso("Demo: aquí se descargaría el PDF") }],
+      });
+      filtros("#imp-filtros");
+      PD.kpis("#imp-kpis-inv", [
+        { icono: "warehouse", etiqueta: "Inventario real", valor: 48250000, formato: "moneda" },
+        { icono: "warehouse", etiqueta: "Inventario óptimo", valor: 41380000, formato: "moneda" },
+        { icono: "arrow-up-down", etiqueta: "Desviación del óptimo", valor: 6870000, formato: "moneda", sub: "16.6 % del inventario óptimo", tendencia: "+16.6%", invertido: true },
+      ], { columnas: 3 });
+      PD.kpis("#imp-kpis-venta", [
+        { icono: "dollar-sign", etiqueta: "Venta real", valor: 21640000, formato: "moneda" },
+        { icono: "badge-dollar-sign", etiqueta: "Venta posible", valor: 22910000, formato: "moneda" },
+        { icono: "package-x", etiqueta: "Venta negada", valor: 1270000, formato: "moneda", sub: "5.9 % vs. venta real" },
+      ], { columnas: 3 });
+
+      const SKUS = PRODUCTOS.map((p) => p.id);
+      const hijos = (total, k) => [0.09, 0.07, 0.05].map((f, j) => ({ id: SKUS[(k * 3 + j) % SKUS.length], valor: mxn(Math.round(total * f)) }));
+      const items = SUCURSALES.map(([id, nombre], k) => {
+        const sobra = Math.round(900000 - k * 48000 + azar() * 150000);
+        const falta = k % 5 === 3 ? 0 : Math.round(260000 - k * 12000 + azar() * 80000);
+        const ps = 8 + ((k * 7) % 21) + 0.4, pf = 1.1 + ((k * 5) % 7) + 0.3;
+        return {
+          id, nombre,
+          falta: falta ? { valor: mxn(falta), cifra: falta, nota: pct(pf), pct: pf, hijos: hijos(falta, k + 5) } : null,
+          sobra: { valor: mxn(sobra), cifra: sobra, nota: pct(ps), pct: ps, hijos: hijos(sobra, k) },
+        };
+      });
+      PD.listaRanking("#imp-ranking", {
+        titulo: "Subinventario y sobreinventario por sucursal",
+        subtitulo: "Octubre 2026 · lo que faltaba y lo que sobraba contra el óptimo, sumado por producto × sucursal",
+        controles: [
+          { rotulo: "Agrupar por", opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "reg", texto: "Región" }, { valor: "suc", texto: "Sucursal" }, { valor: "prod", texto: "Producto" }], activa: "suc", onCambio: () => PD.aviso("Demo: la lista se volvería a agrupar") },
+          { rotulo: "Mostrar", opciones: [{ valor: "sub", texto: "Subinventario" }, { valor: "sobre", texto: "Sobreinventario" }, { valor: "ambos", texto: "Ambos" }], activa: "ambos", onCambio: () => PD.aviso("Demo: la lista cambiaría de medida") },
+        ],
+        espejo: { rotuloFalta: "Subinventario", rotuloSobra: "Sobreinventario", orden: "sobra" },
+        grupos: "sucursales", femenino: true, visibles: 6, items, detalleAlAbrir: true,
+        onHijo: (h, item) => PD.aviso(`Demo: la página se filtraría a ${h.id} en ${item.nombre}`),
+      });
+
+      const dias = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+      const optimo = dias.map((_, i) => Math.round(41.4e6 + Math.sin(i / 4) * 0.9e6));
+      PD.grafica("#imp-grafica", {
+        tipo: "linea", titulo: "Inventario por día", subtitulo: "Octubre 2026 · MXN", formato: "compacto", alto: 300,
+        etiquetas: dias,
+        series: [
+          { nombre: "Inventario real", datos: optimo.map((v, i) => Math.round(v * (1.08 + Math.sin(i / 3) * 0.07 + azar() * 0.03))), papel: "real" },
+          { nombre: "Inventario óptimo", datos: optimo, papel: "prediccion" },
+        ],
+        // El hueco entre real y óptimo: "Sobra" si el real queda arriba, "Falta" si queda abajo
+        franja: { serie: 0, contra: 1, arriba: "Sobra", abajo: "Falta" },
+      });
+
+      const filas = SUCURSALES.map(([id, nombre]) => {
+        const opt = Math.round(1900000 + azar() * 1600000);
+        const real = Math.round(opt * (0.86 + azar() * 0.38));
+        return { suc: `${nombre} (${id})`, real, opt, dif: real - opt };
+      });
+      PD.tabla("#imp-tabla", {
+        titulo: "Inventario por sucursal",
+        columnas: [
+          { key: "i", label: "#", tipo: "indice" },
+          { key: "suc", label: "Sucursal", tipo: "fuerte" },
+          { key: "real", label: "Inventario real", formato: "moneda" },
+          { key: "opt", label: "Inventario óptimo", formato: "moneda", tipo: "prediccion" },
+          { key: "dif", label: "Sobra / falta", render: (v, f) => `<span class="pd-status pd-status--${v >= 0 ? "warning" : "error"}">${v >= 0 ? "Sobra" : "Falta"} ${mxn(Math.abs(v))}</span><br><small style="color:var(--ink-muted)">${pct((Math.abs(v) / f.opt) * 100)} del inventario óptimo</small>` },
+        ],
+        filas, porPagina: 8,
+        totales: [{ etiqueta: "Total real", key: "real", formato: "moneda" }, { etiqueta: "Total óptimo", key: "opt", formato: "moneda" }],
+      });
+    }
+
+    mostrar(INICIAL);
+    PD.icons();
+  </script>
+</body>
+</html>

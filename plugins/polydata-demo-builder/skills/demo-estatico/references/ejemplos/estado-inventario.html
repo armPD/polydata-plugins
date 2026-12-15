@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disponibilidad de inventario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Barra apilada con los colores de Estado: Buyer / Producer y Supplier</h2>
+      <div class="pd-grid pd-grid--2 pd-grid--gap-lg">
+        <div id="buyer"></div>
+        <div id="supplier"></div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.estadoInventario("#buyer", { subtitulo: "Compra · Agosto 2026", adecuado: 212, subabasto: 64, sobreabasto: 48 });
+    PD.estadoInventario("#supplier", {
+      subtitulo: "Suministro · Agosto 2026", adecuado: 1480, subabasto: 210, sobreabasto: 95,
+      etiquetaTotal: "Total de combinaciones productos - CEDIS",
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Salidas de prueba y datos de cada persona: nunca se suben
+correos_salida/
+correos_contactos.json
+__pycache__/
+*.pyc
+*.zip
+.DS_Store

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barras comparativas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Real en navy contra óptima en predicción, bajo un título de sección y con menú Exportar</h2>
+      <div class="demo-lienzo" id="ventas"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Inventario real contra óptimo: los mismos colores por papel</h2>
+      <div class="demo-lienzo" id="inventario"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos para graficar</h2>
+      <div class="demo-lienzo" id="vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const dias = Array.from({ length: 30 }, (_, i) => String(i + 1).padStart(2, "0"));
+    let s = 5;
+    const azar = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    const optima = dias.map((d, i) => Math.round(182000 + 40000 * Math.sin(i / 3.2) + (i % 7 >= 5 ? 35000 : 0)));
+    const real = optima.map((v) => Math.round(v * (0.82 + azar() * 0.15)));
+
+    PD.barrasComparativas("#ventas", {
+      seccion: "2) Detalle de impacto en venta",
+      titulo: "Venta real contra venta óptima (MXN)", subtitulo: "Agosto 2026",
+      etiquetas: dias,
+      series: [
+        { nombre: "Venta real", datos: real, papel: "real" },
+        { nombre: "Venta óptima", datos: optima, papel: "prediccion" },
+      ],
+      formato: "moneda",
+      exportar: { nombre: "venta_real_vs_optima_ago_2026" },
+    });
+
+    const invOptimo = dias.map((d, i) => Math.round(2400000 - i * 9000 + azar() * 60000));
+    PD.barrasComparativas("#inventario", {
+      seccion: "3) Detalle de impacto en inventario",
+      titulo: "Inventario real contra inventario óptimo (MXN)", subtitulo: "Agosto 2026",
+      etiquetas: dias,
+      series: [
+        { nombre: "Inventario real", datos: invOptimo.map((v) => Math.round(v * (1.08 + azar() * 0.2))), papel: "real" },
+        { nombre: "Inventario óptimo", datos: invOptimo, papel: "prediccion" },
+      ],
+      formato: "moneda",
+    });
+
+    PD.barrasComparativas("#vacio", {
+      titulo: "Venta real contra venta óptima (MXN)", subtitulo: "Septiembre 2026",
+      etiquetas: [], series: [{ nombre: "Venta real", datos: [] }, { nombre: "Venta óptima", datos: [] }],
+    });
+  </script>
+</body>
+</html>

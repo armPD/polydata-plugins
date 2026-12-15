@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overlay de recarga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Velo sobre un panel con gráfica mientras se recargan sus datos</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" style="margin-bottom:16px">
+          <button type="button" class="pd-btn pd-btn--primary pd-btn--sm" id="recargar">Recargar 2 s</button>
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="alternar">Mostrar u ocultar</button>
+        </div>
+        <div class="pd-card" id="tarjeta">
+          <div class="pd-card__head"><h3 class="pd-card__title">Ventas semanales · SKU-1001 · CDMX-01</h3></div>
+          <div class="pd-card__body"><div style="height:220px"><canvas id="grafica"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrito en HTML: el velo siempre visible</h2>
+      <div class="demo-lienzo" data-demo-html>
+        <div class="pd-card" style="position:relative">
+          <div class="pd-card__head"><h3 class="pd-card__title">Inventario por sucursal</h3></div>
+          <div class="pd-card__body" style="min-height:120px">El contenido anterior sigue montado debajo.</div>
+          <div class="pd-overlay-recarga" role="status"><div class="pd-overlay-recarga__spinner"></div><span>Actualizando…</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    new Chart(document.getElementById("grafica"), {
+      type: "line",
+      data: {
+        labels: ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"],
+        datasets: [{ label: "Piezas vendidas", data: [420, 460, 410, 520, 540, 500, 580, 610], borderColor: PD.token("data-actual-line"), borderWidth: 2, pointRadius: 0, tension: 0.3 }],
+      },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } } },
+    });
+
+    const recarga = PD.overlayRecarga("#tarjeta");
+    document.getElementById("recargar").onclick = () => {
+      recarga.mostrar();
+      setTimeout(recarga.ocultar, 2000);
+    };
+    document.getElementById("alternar").onclick = () => recarga.alternar();
+  </script>
+</body>
+</html>

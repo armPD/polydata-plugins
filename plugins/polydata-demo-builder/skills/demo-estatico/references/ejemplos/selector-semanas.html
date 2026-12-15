@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selector de semanas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Semana de consulta (solo semanas con datos)</h2>
+      <div class="demo-lienzo pd-row" id="semana"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-semana">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Rango de semanas</h2>
+      <div class="demo-lienzo pd-row" id="rango"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-rango">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Vacío (sin semana elegida)</h2>
+      <div class="demo-lienzo pd-row" id="vacio"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin restricción de semanas</h2>
+      <div class="demo-lienzo pd-row" id="libre"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // El demo muestra el valor como se lee en el botón y, aparte, lo que recibe onCambio
+    const mostrar = (id, v) => {
+      const el = document.getElementById(id);
+      const visible = el.closest(".demo-caso").querySelector(".pd-semanas__valor").textContent;
+      el.innerHTML = `${visible} <span style="color:var(--ink-muted)">· onCambio recibe</span> <code>${typeof v === "string" ? v : JSON.stringify(v)}</code>`;
+    };
+    // Lunes con datos: del 6 jul al 12 oct 2026
+    const semanas = [];
+    for (let d = new Date(2026, 6, 6); d <= new Date(2026, 9, 12); d.setDate(d.getDate() + 7)) {
+      semanas.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    }
+
+    const semana = PD.selectorSemanas("#semana", {
+      valor: "2026-08-03",
+      semanasDisponibles: semanas,
+      onCambio: (lunes) => mostrar("salida-semana", lunes),
+    });
+    mostrar("salida-semana", semana.valor());
+
+    const rango = PD.selectorSemanas("#rango", {
+      rango: true,
+      inicio: "2026-08-03",
+      fin: "2026-09-14",
+      semanasDisponibles: semanas,
+      onCambio: (v) => mostrar("salida-rango", v),
+    });
+    mostrar("salida-rango", rango.valor());
+
+    PD.selectorSemanas("#vacio", { valor: null, semanasDisponibles: semanas });
+
+    PD.selectorSemanas("#libre", { valor: new Date() });
+  </script>
+</body>
+</html>

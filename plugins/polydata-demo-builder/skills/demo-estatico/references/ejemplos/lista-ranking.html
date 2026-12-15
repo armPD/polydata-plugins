@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista ranking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Compacta · sobreinventario por sucursal (femenino: "Ver las 43 sucursales"); clic en un producto para filtrar</h2>
+      <div class="demo-lienzo"><div id="compacta"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Compacta · subabasto por CEDIS en piezas (masculino: "Ver los 13 CEDIS" / "Ver solo los primeros 10")</h2>
+      <div class="demo-lienzo"><div style="max-width:720px" id="compacta-cedis"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En espejo · ordenada por sobreinventario; clic en "Subinventario" para ordenar por ese lado</h2>
+      <div class="demo-lienzo"><div id="espejo"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En espejo, en celular (≤ 640 px)</h2>
+      <div class="demo-lienzo"><div style="max-width:360px" id="espejo-celular"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En espejo con detalle al abrir: cada lado abre en su mitad del renglón de abajo</h2>
+      <div class="demo-lienzo"><div id="espejo-abrible"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Detalle al abrir (lista larga): clic en el renglón o en la flecha; los productos bajan en su propio bloque, uno por renglón · sin datos</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--2">
+          <div id="plegada"></div>
+          <div id="vacia"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const mxn = (v) => v.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+    const pct = (v) => `${v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+    const piezas = (v) => v.toLocaleString("es-MX");
+    const filtrar = (hijo, item) => PD.aviso(`Demo: la página se filtra a ${hijo.id} en ${item.nombre || item.id}`);
+
+    // 43 sucursales con su sobreinventario y subinventario en pesos (las primeras 5 como en el design system)
+    const SUCURSALES = [
+      ["CDMX-01", "Polanco", 10324076, 41.6, 1712400, 6.9], ["GDL-02", "Providencia", 7861230, 40.3, 948600, 4.9],
+      ["MTY-03", "San Pedro", 6402915, 29.0, 1384050, 6.3], ["PUE-04", "Angelópolis", 4935700, 50.4, 0, 0],
+      ["QRO-05", "Juriquilla", 3218440, 33.9, 702310, 7.4],
+    ];
+    const NOMBRES = ["Coyoacán", "Satélite", "Zapopan", "Cumbres", "Cholula", "El Refugio", "Altabrisa", "Zona Río", "León Centro", "Lomas Verdes",
+      "Tlalpan", "Andares", "Valle Oriente", "La Paz", "Centro Sur", "Montejo", "Otay", "Plaza Mayor", "Interlomas", "Chapultepec",
+      "Del Valle", "Tlaquepaque", "Contry", "Animas", "Milenio", "Altozano", "Playas", "Jardines", "Santa Fe", "Tonalá",
+      "Linda Vista", "Lomas de Angelópolis", "Corregidora", "Francisco de Montejo", "Mesa de Otay", "Torreón Jardín", "Mitras", "Bosques"];
+    const CIUDADES = ["CDMX", "CDMX", "GDL", "MTY", "PUE", "QRO", "MER", "TIJ", "LEO", "CDMX"];
+    NOMBRES.forEach((n, i) => SUCURSALES.push([`${CIUDADES[i % CIUDADES.length]}-${String(i + 6).padStart(2, "0")}`, n,
+      Math.round(3100000 - i * 79000), 12 + ((i * 7) % 23) + 0.4, i % 6 === 2 ? 0 : Math.round(620000 - i * 14000), 1.2 + ((i * 5) % 7) + 0.3]));
+    const SKUS = ["SKU-1001", "SKU-1044", "SKU-1187", "SKU-1002", "SKU-1150", "SKU-1092", "SKU-1063", "SKU-1210", "SKU-1033", "SKU-1105", "SKU-1076", "SKU-1018"];
+    const hijos = (total, k) => [0.04, 0.0386, 0.034].map((f, j) => ({ id: SKUS[(k + j * 3) % SKUS.length], valor: mxn(Math.round(total * f)) }));
+
+    // Compacta: un solo estado (sobra), en ámbar
+    PD.listaRanking("#compacta", {
+      titulo: "Sobreinventario por sucursal",
+      subtitulo: "Agosto 2026 · % del inventario real de cada sucursal",
+      controles: [{ rotulo: "Agrupar por", opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "reg", texto: "Región" }, { valor: "suc", texto: "Sucursal" }, { valor: "prod", texto: "Producto" }], activa: "suc",
+        onCambio: (v) => PD.aviso(`Demo: la lista se agrupa por ${{ cat: "categoría", reg: "región", suc: "sucursal", prod: "producto" }[v]}`) }],
+      estado: "sobra",
+      rotuloHijos: "Más sobra",
+      grupos: "sucursales",
+      femenino: true,
+      visibles: 5,
+      onHijo: filtrar,
+      items: SUCURSALES.map(([id, nombre, sobra, p], k) => ({ id, nombre, valor: mxn(sobra), cifra: sobra, nota: `${pct(p)} de su inv.`, pct: p, hijos: hijos(sobra, k) })),
+    });
+
+    // Compacta en piezas, masculino, 10 visibles
+    const CEDIS = [["CEDIS-CDMX", 9917], ["CEDIS-GDL", 8376], ["CEDIS-MTY", 8086], ["CEDIS-PUE", 7583], ["CEDIS-TIJ", 6406], ["CEDIS-QRO", 6180], ["CEDIS-LEO", 5855],
+      ["CEDIS-MER", 2838], ["CEDIS-VER", 2410], ["CEDIS-CUL", 1985], ["CEDIS-HMO", 1620], ["CEDIS-SLP", 1204], ["CEDIS-AGS", 870]];
+    PD.listaRanking("#compacta-cedis", {
+      titulo: "Subabasto por CEDIS",
+      subtitulo: "Semana 34 · % del máximo de cada CEDIS",
+      estado: "falta",
+      rotuloHijos: "Más falta",
+      grupos: "CEDIS",
+      visibles: 10,
+      onHijo: filtrar,
+      items: CEDIS.map(([id, v], k) => ({
+        id, valor: piezas(v), nota: `${Math.round(8 + ((k * 7) % 9))} % del máx.`,
+        hijos: [0.09, 0.07, 0.05].map((f, j) => ({ id: SKUS[(k + j * 5) % SKUS.length], valor: piezas(Math.round(v * f)) })),
+      })),
+    });
+
+    // En espejo: falta a la izquierda (rojo) y sobra a la derecha (ámbar), en la misma escala
+    const itemsEspejo = SUCURSALES.map(([id, nombre, sobra, ps, falta, pf], k) => ({
+      id, nombre,
+      falta: falta ? { valor: mxn(falta), cifra: falta, nota: pct(pf), pct: pf, hijos: hijos(falta * 2.6, k + 7) } : null,
+      sobra: { valor: mxn(sobra), cifra: sobra, nota: pct(ps), pct: ps, hijos: hijos(sobra, k) },
+    }));
+    const espejo = { rotuloFalta: "Subinventario", rotuloSobra: "Sobreinventario", orden: "sobra" };
+    PD.listaRanking("#espejo", {
+      titulo: "Subinventario y sobreinventario por sucursal",
+      subtitulo: "Agosto 2026 · % del inventario real de cada sucursal",
+      controles: [{ rotulo: "Agrupar por", opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "reg", texto: "Región" }, { valor: "suc", texto: "Sucursal" }, { valor: "prod", texto: "Producto" }], activa: "suc",
+        onCambio: (v) => PD.aviso("Demo: la lista se vuelve a agrupar") }],
+      espejo, grupos: "sucursales", femenino: true, visibles: 5, onHijo: filtrar, items: itemsEspejo,
+    });
+    PD.listaRanking("#espejo-celular", {
+      titulo: "Subinventario y sobreinventario por sucursal",
+      subtitulo: "Agosto 2026 · % del inventario real",
+      espejo, grupos: "sucursales", femenino: true, visibles: 3, onHijo: filtrar, items: itemsEspejo,
+    });
+
+    // Detalle plegado y sin datos
+    PD.listaRanking("#plegada", {
+      titulo: "Sobreabasto por categoría",
+      subtitulo: "Semana 34 · % del máximo",
+      estado: "sobra",
+      grupos: "categorías",
+      femenino: true,
+      visibles: 5,
+      detalleAlAbrir: true,
+      onHijo: filtrar,
+      items: [["Abarrotes", 23421, 22], ["Bebidas", 15633, 18], ["Lácteos", 14580, 20], ["Limpieza", 10636, 18], ["Botanas", 6120, 11], ["Higiene", 4980, 9], ["Dulces", 3310, 14], ["Mascotas", 1290, 6]]
+        .map(([nombre, v, p], k) => ({ id: `CAT-${String(k + 1).padStart(2, "0")}`, nombre, valor: piezas(v), nota: `${p} % del máx.`,
+          hijos: [0.12, 0.09, 0.07].map((f, j) => ({ id: SKUS[(k * 2 + j) % SKUS.length], valor: piezas(Math.round(v * f)) })) })),
+    });
+    PD.listaRanking("#espejo-abrible", {
+      titulo: "Subinventario y sobreinventario por sucursal",
+      subtitulo: "Agosto 2026 · % del inventario real de cada sucursal",
+      espejo, grupos: "sucursales", femenino: true, visibles: 5, detalleAlAbrir: true, onHijo: filtrar, items: itemsEspejo,
+    });
+    PD.listaRanking("#vacia", {
+      titulo: "Sobreinventario por sucursal",
+      subtitulo: "Agosto 2026 · % del inventario real de cada sucursal",
+      estado: "sobra",
+      items: [],
+      vacio: "Ninguna sucursal tenía sobreinventario",
+    });
+  </script>
+</body>
+</html>

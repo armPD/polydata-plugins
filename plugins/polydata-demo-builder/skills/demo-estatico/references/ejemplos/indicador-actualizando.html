@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indicador Actualizando</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>En línea, junto al título (sin sombra)</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <h3 class="pd-card__title">Impacto · Agosto 2026</h3>
+          <span class="pd-refresh pd-refresh--inline" role="status"><span class="pd-refresh__spin"></span>Actualizando…</span>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Píldora fija abajo al centro: la página sigue usable</h2>
+      <div class="demo-lienzo"><button type="button" class="pd-btn pd-btn--primary" id="b">Simular recarga (2 s)</button></div>
+    </section>
+  </main>
+  <script data-demo>
+    document.getElementById("b").onclick = () => {
+      PD.refresh(true, "Actualizando resultados…");
+      setTimeout(() => PD.refresh(false), 2000);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmación en línea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    .demo-historial { max-width: 420px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); }
+    .demo-conv { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+    .demo-conv + .demo-conv { border-top: 1px solid var(--border-soft); }
+    .demo-conv__txt { flex: 1; min-width: 0; }
+    .demo-conv__titulo { margin: 0; font: var(--text-body-strong); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .demo-conv__fecha { margin: 0; font: var(--text-caption); color: var(--ink-muted); }
+    .demo-log { margin: 8px 0 0; font: var(--text-caption); color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Historial del chat: el bote abre la confirmación debajo</h2>
+      <div class="demo-lienzo">
+        <div class="demo-historial" id="historial"></div>
+        <p class="demo-log" id="log" aria-live="polite">Pulsa el bote de una conversación.</p>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const convs = [
+      { titulo: "Inventario óptimo de SKU-1001 en CDMX-01", fecha: "Hoy, 10:42" },
+      { titulo: "¿Qué sucursales tienen sobreinventario?", fecha: "Ayer, 18:05" },
+      { titulo: "Pronóstico de ventas de septiembre", fecha: "20 oct 2026" },
+    ];
+    const historial = document.getElementById("historial");
+    const log = document.getElementById("log");
+    let abierta = null;
+
+    convs.forEach((c) => {
+      const fila = PD.html(`<div class="demo-conv">
+        <div class="demo-conv__txt"><p class="demo-conv__titulo">${PD.esc(c.titulo)}</p><p class="demo-conv__fecha">${PD.esc(c.fecha)}</p></div>
+        <button type="button" class="pd-btn-borrar" aria-label="Eliminar conversación" title="Eliminar conversación">${PD.ico("trash-2")}</button>
+      </div>`);
+      const bote = fila.querySelector("button");
+      bote.addEventListener("click", () => {
+        // Un segundo clic en el mismo bote la cierra
+        if (abierta && abierta.el.isConnected && bote.getAttribute("aria-expanded") === "true") { abierta.cerrar(); return; }
+        abierta = PD.confirmarInline(bote, {
+          pregunta: "¿Eliminar esta conversación?",
+          onSi: () => { fila.remove(); log.textContent = "Conversación eliminada."; },
+          onNo: () => { log.textContent = "Cancelado: no se eliminó nada."; },
+        });
+      });
+      PD.montar(historial, fila);
+    });
+  </script>
+</body>
+</html>

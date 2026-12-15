@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glosario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso"><h2>Replenisher</h2><div id="g1"></div></section>
+    <section class="demo-caso"><h2>Buyer (5 términos)</h2><div id="g2"></div></section>
+  </main>
+  <script data-demo>
+    PD.glosario("#g1", {
+      terminos: [
+        { icono: "target", termino: "Nivel de servicio", definicion: "Probabilidad deseada de no incurrir en desabasto." },
+        { icono: "trending-up", termino: "Predicción", definicion: "Valor esperado de demanda predicho por el modelo." },
+        { icono: "shield-check", termino: "Safety stock", definicion: "Inventario de seguridad basado en nivel de servicio y variabilidad histórica de la demanda." },
+        { icono: "package", termino: "Inventario óptimo", definicion: "Recomendación final = Predicción + Safety stock." },
+      ],
+    });
+    const g2 = PD.glosario("#g2", {
+      terminos: [
+        { icono: "clock", termino: "Lead time", definicion: "Tiempo entre pedir y recibir." },
+        { icono: "target", termino: "Nivel de servicio", definicion: "Probabilidad de no tener desabasto." },
+        { icono: "triangle-alert", termino: "Punto de reorden", definicion: "Inventario en el que se debe comprar." },
+        { icono: "package", termino: "Inventario óptimo", definicion: "Nivel objetivo de inventario." },
+        { icono: "truck", termino: "Cantidad a comprar", definicion: "Piezas a pedir al proveedor." },
+      ],
+    });
+    g2.querySelector(".pd-glossary__grid").style.setProperty("--cols", 5);
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta de nivel de servicio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Buyer, Producer y Supplier (cambia el valor para ver el botón ↺)</h2>
+      <div class="demo-lienzo pd-row" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
+        <div id="buyer" style="flex:1 1 280px"></div>
+        <div id="producer" style="flex:1 1 280px"></div>
+        <div id="supplier" style="flex:1 1 280px"></div>
+      </div>
+      <p style="margin:12px 0 0;font:var(--text-caption);color:var(--ink-muted)">Demo · Buyer: <b id="salida">95.0 %</b></p>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.nivelServicioTarjeta("#buyer", {
+      valor: 0.95,
+      leadTime: "2 días",
+      reviewPeriod: "1 día",
+      onChange: (v) => (document.getElementById("salida").textContent = `${(v * 100).toFixed(1)} %`),
+    });
+
+    PD.nivelServicioTarjeta("#producer", {
+      valor: 0.97, recomendado: 0.95,
+      leadTime: "5 días",
+      etiquetaLead: "Production time",
+      reviewPeriod: "1 semana",
+    });
+
+    // Supplier: con los límites como pie
+    PD.nivelServicioTarjeta("#supplier", { valor: 0.9, minimo: "120 piezas", maximo: "480 piezas" });
+  </script>
+</body>
+</html>

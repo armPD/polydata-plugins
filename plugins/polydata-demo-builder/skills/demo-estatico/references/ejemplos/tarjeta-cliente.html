@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta de cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Recompra: etiqueta de oportunidad y filtro "Solo con oportunidad"</h2>
+      <div class="demo-lienzo">
+        <div id="filtro" style="margin-bottom:12px"></div>
+        <div id="recompra"></div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Introducciones: top 3 con probabilidad de compra y "Ver más" de 24 en 24</h2>
+      <div class="demo-lienzo" id="intro"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos</h2>
+      <div class="demo-lienzo" id="vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Datos de ejemplo: 60 clientes con su top 3 sugerido y la probabilidad de compra de cada producto
+    const sku = (n) => `SKU-${1000 + ((n * 37) % 900)}`;
+    const prob = (i, j) => (88 - ((i * 7) % 20) - j * 9) / 100;
+    const clientes = Array.from({ length: 60 }, (_, i) => ({
+      id: `DIST-${String(i + 1).padStart(4, "0")}`,
+      top3: [0, 1, 2].map((j) => ({ producto: sku(i * 3 + j + 1), probabilidad: prob(i, j) })),
+      oportunidad: i % 3 === 0,
+      sugerencias: i % 5 === 2 ? 8 : 10,
+    }));
+
+    const recompra = PD.tarjetasClientes("#recompra", {
+      clientes: clientes.slice(0, 12),
+      variante: "recompra",
+      onSeleccion: (c) => PD.aviso(`Demo: aquí se abriría el pedido sugerido de ${c.id}`),
+    });
+    PD.chipToggle("#filtro", {
+      texto: "Solo con oportunidad", icono: "zap",
+      onCambio: (activo) => recompra.filtrar(activo ? (c) => c.oportunidad : null),
+    });
+
+    PD.tarjetasClientes("#intro", {
+      clientes,
+      variante: "introducciones",
+      onSeleccion: (c) => PD.aviso(`Demo: aquí se abriría el top 10 de ${c.id}`),
+    });
+
+    PD.tarjetasClientes("#vacio", { clientes: [] });
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuración de rutas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Fecha, vehículos y Cargar rutas: procesando y, con VAN-05 sola, el error</h2>
+      <div class="demo-lienzo" id="config"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink-muted)">Demo: la carga tarda 1.5 s; si eliges solo VAN-05 aparece la alerta de error.</p>
+    </section>
+  </main>
+
+  <script data-demo>
+    const vehiculos = [
+      { valor: "VAN-01", bodega: "Bodega Norte" },
+      { valor: "VAN-02", bodega: "Bodega Sur" },
+      { valor: "VAN-03", bodega: "Bodega Norte" },
+      { valor: "VAN-04", bodega: "Bodega Tlajomulco" },
+      { valor: "VAN-05", bodega: "Bodega Sur" },
+    ];
+
+    PD.tarjetaConfiguracion("#config", {
+      vehiculos,
+      fechas: ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"],
+      onCargar: (seleccion, fecha) => new Promise((ok, falla) => setTimeout(() => {
+        if (seleccion.length === 1 && seleccion[0] === "VAN-05") {
+          const err = new Error(`No hay pedidos para VAN-05 el ${PD.fecha(fecha, { day: "numeric", month: "long" })}`);
+          err.detalle = "Elige otra fecha u otros vehículos.";
+          falla(err);
+        } else {
+          ok();
+          PD.aviso(`Demo: ${seleccion.length} vehículos ruteados para el ${PD.fecha(fecha)}`, { tipo: "ok" });
+        }
+      }, 1500)),
+    });
+  </script>
+</body>
+</html>

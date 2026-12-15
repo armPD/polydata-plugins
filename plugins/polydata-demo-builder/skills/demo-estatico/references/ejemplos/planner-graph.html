@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planner graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Trabajando: el paso actual cambia hasta "Listo · 4 pasos" (se repite)</h2>
+      <div class="demo-lienzo" id="vivo"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Paso a paso: agregar un paso, terminar, error y empezar de nuevo</h2>
+      <div class="demo-lienzo">
+        <div id="manual"></div>
+        <div class="pd-row" style="margin-top:16px">
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="b-paso">Siguiente paso</button>
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="b-fin">Terminar</button>
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="b-error">Simular error</button>
+          <button type="button" class="pd-btn pd-btn--ghost pd-btn--sm" id="b-reset">Empezar de nuevo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Listo, con el registro abierto</h2>
+      <div class="demo-lienzo" id="fin"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Con error: alerta con qué pasó y cómo seguir</h2>
+      <div class="demo-lienzo" id="error"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Ciclo completo: pasos que llegan del agente y al final terminar()
+    const pasos = ["Entendiendo la pregunta", "Consultando las ventas de los últimos 12 meses", "Calculando los ingresos por región", "Armando la gráfica"];
+    const vivo = PD.plannerGraph("#vivo");
+    let i = 0;
+    const ciclo = () => {
+      if (i < pasos.length) { vivo.paso(pasos[i++]); setTimeout(ciclo, 1400); }
+      else { vivo.terminar(); i = 0; setTimeout(() => { vivo.reiniciar(); ciclo(); }, 2400); }
+    };
+    ciclo();
+
+    // Control manual
+    const manual = PD.plannerGraph("#manual");
+    let n = 0;
+    const textos = ["Entendiendo la pregunta", "Revisando la conversación anterior", "Buscando sucursales CDMX-01 a CDMX-12",
+      "Calculando el inventario óptimo", "Comparando contra el año pasado"];
+    document.getElementById("b-paso").onclick = () => { manual.paso(textos[n % textos.length] + (n >= textos.length ? ` (${n + 1})` : "")); n++; };
+    document.getElementById("b-fin").onclick = () => manual.terminar();
+    document.getElementById("b-error").onclick = () => manual.error("No pude consultar las ventas", "Vuelve a intentarlo en unos minutos.");
+    document.getElementById("b-reset").onclick = () => { n = 0; manual.reiniciar(); };
+    manual.paso(textos[n++]);
+
+    // Listo, con el registro abierto
+    const fin = PD.plannerGraph("#fin").paso("Entendí la pregunta").paso("Consulté las ventas de los últimos 12 meses").paso("Calculé los ingresos por región").paso("Armé la gráfica").terminar();
+    fin.el.querySelector(".pd-proceso__cab").click();
+
+    // Con error
+    PD.plannerGraph("#error").paso("Entendí la pregunta").paso("Consultando las ventas de 2019")
+      .error("No se pudo completar el análisis", "Vuelve a intentarlo o cambia el periodo.");
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celdas especiales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Variación con Tendencia, valor con variación y valor con fórmula (Replenisher / Forecaster)</h2>
+      <div class="demo-lienzo" id="t-deltas"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Clasificación con Estado y mini barras de liquidación e inventario (Discounter)</h2>
+      <div class="demo-lienzo" id="t-discounter"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrita en HTML: clasificación con Estado</h2>
+      <div class="demo-lienzo">
+        <div class="pd-card pd-tabla-card" data-demo-html>
+          <div class="pd-table-wrap">
+            <table class="pd-table">
+              <thead><tr><th>#</th><th class="is-left">Producto</th><th>Clasificación</th><th>Descuento promedio</th></tr></thead>
+              <tbody>
+                <tr><td class="is-index">1</td><td class="is-left is-strong">SKU-1001</td><td><span class="pd-status pd-status--ok">Óptimo</span></td><td>18.5 %</td></tr>
+                <tr><td class="is-index">2</td><td class="is-left is-strong">SKU-1002</td><td><span class="pd-status pd-status--info">Casi óptimo</span></td><td>22.1 %</td></tr>
+                <tr><td class="is-index">3</td><td class="is-left is-strong">SKU-1003</td><td><span class="pd-status pd-status--warning">Sobre-descuento</span></td><td>41.8 %</td></tr>
+                <tr><td class="is-index">4</td><td class="is-left is-strong">SKU-1004</td><td><span class="pd-status pd-status--error">Sub-descuento</span></td><td>6.2 %</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Cantidad a comprar como comparación y estatus con Estado (las usa la tabla de recomendaciones)</h2>
+      <div class="demo-lienzo" id="t-inventario"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Las celdas regresan HTML para render(v, fila) de PD.tabla.
+    const tabla = (destino, opciones) => PD.tabla(destino, { buscar: false, exportar: false, ...opciones });
+
+    tabla("#t-deltas", {
+      titulo: "Ventas real contra optimizada",
+      columnas: [
+        { key: "i", label: "#", tipo: "indice" },
+        { key: "producto", label: "Producto", tipo: "fuerte", alinear: "left" },
+        { key: "tienda", label: "Tienda" },
+        { key: "delta", label: "Variación", render: (v) => PD.celda.delta(v) },
+        { key: "delta", label: "Variación del costo (subir es malo)", render: (v) => PD.celda.delta(v, { invertir: true }) },
+        { key: "error", label: "Error relativo (umbral 15 %)", render: (v) => PD.celda.delta(v, { umbral: 15 }) },
+        { key: "venta", label: "Venta optimizada", tipo: "prediccion", render: (v, f) => PD.celda.valorDelta(v, f.delta, "moneda") },
+        { key: "optimo", label: "Inventario óptimo", tipo: "prediccion", render: (v, f) => PD.celda.formula(v, f.mu, f.ss) },
+      ],
+      filas: [
+        { producto: "SKU-1001", tienda: "CDMX-01", delta: 12.4, error: 4.32, venta: 184500, optimo: 168, mu: 120, ss: 48 },
+        { producto: "SKU-1002", tienda: "GDL-02", delta: -6.8, error: -21.07, venta: 92340, optimo: 77, mu: 85, ss: -8 },
+        { producto: "SKU-1003", tienda: "MTY-03", delta: 0.9, error: 13.9, venta: 45210, optimo: 240, mu: 190, ss: 50 },
+        { producto: "SKU-1004", tienda: "PUE-04", delta: null, error: null, venta: 0, optimo: 32, mu: null, ss: null },
+      ],
+    });
+
+    tabla("#t-discounter", {
+      titulo: "Detalle por producto",
+      columnas: [
+        { key: "i", label: "#", tipo: "indice" },
+        { key: "producto", label: "Producto", tipo: "fuerte", alinear: "left" },
+        { key: "clase", label: "Clasificación", render: (v) => PD.celda.insignia(v) },
+        { key: "inicial", label: "Liquidado", render: (v, f) => PD.celda.anillo(null, { inicial: f.inicial, final: f.final }) },
+        { key: "actual", label: "Inventario actual", render: (v, f) => PD.celda.minibarra(v, f.inicial) },
+      ],
+      filas: [
+        { producto: "SKU-1001", clase: "Óptimo", inicial: 820, final: 0, actual: 140 },
+        { producto: "SKU-1002", clase: "Casi óptimo", inicial: 640, final: 45, actual: 210 },
+        { producto: "SKU-1003", clase: "Sobre-descuento", inicial: 1200, final: 168, actual: 530 },
+        { producto: "SKU-1004", clase: "Sub-descuento", inicial: 950, final: 412, actual: 780 },
+      ],
+    });
+
+    tabla("#t-inventario", {
+      titulo: "Recomendaciones",
+      columnas: [
+        { key: "producto", label: "Producto", tipo: "fuerte", alinear: "left" },
+        { key: "categoria", label: "Categoría" },
+        { key: "cantidad", label: "Cantidad a comprar", tipo: "prediccion", render: (v) => PD.celda.cantidad(v) },
+        { key: "estatus", label: "Estatus", render: (v) => PD.celda.estatus(v) },
+      ],
+      filas: [
+        { producto: "SKU-1001", categoria: "Abarrotes", cantidad: 1240, estatus: "Subabasto" },
+        { producto: "SKU-1002", categoria: "Bebidas", cantidad: 0, estatus: "Adecuado" },
+        { producto: "SKU-1003", categoria: "Lácteos", cantidad: 0, estatus: "Sobreabasto" },
+      ],
+    });
+  </script>
+</body>
+</html>

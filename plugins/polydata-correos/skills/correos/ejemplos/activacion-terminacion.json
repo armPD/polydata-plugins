@@ -1,0 +1,18 @@
+{
+ "categoria": "activacion",
+ "evento": "terminacion",
+ "asunto": "Terminación de servicio ARM · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo_texto": "[módulo]",
+ "detalles": [
+  ["Paquete", "actualización con soporte, reentrenamiento [frecuencia] y monitoreo [frecuencia]"],
+  ["Monto mensual", "$ [monto] MXN + IVA"],
+  ["Fecha de terminación", "[fecha]"]
+ ],
+ "facturas": [
+  {"titulo": "Última factura",
+   "tarjetas": [{"etiqueta": "Se emite", "valor": "[fecha]"}, {"etiqueta": "Estado", "valor": "Pendiente de pago"}]}
+ ],
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

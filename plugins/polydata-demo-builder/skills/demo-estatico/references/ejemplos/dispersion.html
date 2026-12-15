@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispersión observado vs predicción</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <!-- Zoom (opcional). Va DESPUÉS de dev.js: el plugin necesita window.Chart al cargarse. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Un color de categoría por sucursal y tendencia gris con su pendiente (Ctrl + rueda para acercar)</h2>
+      <div class="demo-lienzo" id="disp"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos</h2>
+      <div class="demo-lienzo" id="disp-vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    let s = 11;
+    const azar = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    // 40 SKU por sucursal: predicción ≈ observado ± error propio de cada sucursal
+    const puntos = (n, escala, sesgo, ruido) => Array.from({ length: n }, () => {
+      const x = Math.round(20 + azar() * escala);
+      return { x, y: Math.max(0, Math.round(x * sesgo + (azar() - 0.5) * ruido * x)) };
+    });
+
+    PD.dispersion("#disp", {
+      titulo: "Gráfico de dispersión",
+      series: [
+        { nombre: "CDMX-01", puntos: puntos(40, 900, 1.02, 0.25) },
+        { nombre: "GDL-02", puntos: puntos(40, 700, 0.95, 0.3) },
+        { nombre: "MTY-03", puntos: puntos(40, 800, 1.08, 0.2) },
+        { nombre: "PUE-04", puntos: puntos(30, 400, 0.9, 0.4) },
+        { nombre: "QRO-05", puntos: puntos(30, 350, 1.0, 0.35) },
+      ],
+      tendencia: true,
+    });
+
+    PD.dispersion("#disp-vacio", { series: [], alto: 260 });
+  </script>
+</body>
+</html>

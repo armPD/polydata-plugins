@@ -1,0 +1,18 @@
+{
+ "categoria": "activacion",
+ "evento": "reactivacion",
+ "asunto": "Reactivación de servicio ARM · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo_texto": "[módulo]",
+ "detalles": [
+  ["Paquete", "actualización con soporte, reentrenamiento [frecuencia] y monitoreo [frecuencia]"],
+  ["Monto mensual", "$ [monto] MXN + IVA, considerando un 10 % de descuento para [cliente]"],
+  ["Fecha de reactivación", "[fecha]"]
+ ],
+ "facturas": [
+  {"titulo": "Próxima factura",
+   "tarjetas": [{"etiqueta": "Se envía", "valor": "[fecha]"}, {"etiqueta": "Monto", "valor": "$ [monto] + IVA"}, {"etiqueta": "Periodo", "valor": "del [fecha] al [fecha] ([días] días)"}]}
+ ],
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historial de conversaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Cajón de conversaciones: buscar, abrir, borrar con confirmación y nueva</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row">
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="abrir"><i data-lucide="list"></i>Conversaciones</button>
+          <button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" id="abrir-vacio"><i data-lucide="list"></i>Sin conversaciones</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const hace = (min) => new Date(Date.now() - min * 60000);
+
+    const historial = PD.historialChat({
+      top: 0, // alto del encabezado de tu página (px)
+      activa: "c2",
+      conversaciones: [
+        { id: "c1", titulo: "Top 5 sucursales por ingresos", fecha: hace(4), visualizaciones: 1 },
+        { id: "c2", titulo: "Ventas mensuales 2026", fecha: hace(55), visualizaciones: 2 },
+        { id: "c3", titulo: "Productos con mayor predicción de demanda", fecha: hace(60 * 26), visualizaciones: 1 },
+        { id: "c4", titulo: "Caída de ventas por tienda vs. semestre anterior", fecha: hace(60 * 24 * 3), visualizaciones: 3 },
+        { id: "c5", titulo: "Inventario de SKU-1001 en CDMX-01", fecha: hace(60 * 24 * 12), visualizaciones: 0 },
+      ],
+      onAbrir: () => PD.aviso("Demo: aquí se abriría la conversación"),
+      onBorrar: () => PD.aviso("Demo: conversación borrada", { tipo: "ok" }),
+      onNueva: () => PD.aviso("Demo: aquí empezaría una conversación nueva"),
+    });
+    document.getElementById("abrir").onclick = () => historial.abrir();
+
+    const vacio = PD.historialChat({ conversaciones: [] });
+    document.getElementById("abrir-vacio").onclick = () => vacio.abrir();
+  </script>
+</body>
+</html>

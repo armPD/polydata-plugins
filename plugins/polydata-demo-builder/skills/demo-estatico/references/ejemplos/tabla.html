@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Encabezado navy que ordena, buscador, CSV, columnas de predicción y comparación, totales y páginas</h2>
+      <div class="demo-lienzo" id="tabla"></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Desglose con flecha: cada renglón agrupado abre sus hijos debajo (las columnas no se mueven)</h2>
+      <div class="demo-lienzo" id="tabla-desglose"></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Sin datos: conserva el encabezado navy</h2>
+      <div class="demo-lienzo" id="tabla-vacia"></div>
+    </section>
+  </main>
+  <script data-demo>
+    const estados = ["Óptimo", "Bajo", "Crítico", "Sobreinventario"];
+    const filas = Array.from({ length: 28 }, (_, i) => {
+      const pred = 300 + ((i * 397) % 1800);
+      const ss = Math.round(pred * 0.12) * (i % 9 === 4 ? -1 : 1);
+      return { producto: `SKU-${1001 + i}`, sucursal: ["CDMX-01", "GDL-02", "MTY-03"][i % 3], prediccion: pred, safety: ss, estado: estados[i % 4], optimo: pred + ss };
+    });
+    PD.tabla("#tabla", {
+      titulo: "Optimización de inventario",
+      columnas: [
+        { key: "i", label: "#", tipo: "indice" },
+        { key: "producto", label: "Producto", tipo: "fuerte" },
+        { key: "sucursal", label: "Sucursal" },
+        { key: "prediccion", label: "Predicción", tipo: "prediccion" },
+        { key: "safety", label: "Safety stock", tipo: "negativo" },
+        { key: "estado", label: "Estado", tipo: "estado" },
+        { key: "optimo", label: "Inventario óptimo", tipo: "prediccion", principal: true },
+      ],
+      filas,
+      porPagina: 8,
+      totales: [
+        { etiqueta: "Total predicción", key: "prediccion" },
+        { etiqueta: "Total óptimo", key: "optimo" },
+      ],
+      onFila: (f) => PD.aviso(`Demo: abriría ${f.producto} en ${f.sucursal}`),
+    });
+    /* Desglose: tabla por sucursal que abre sus productos. Los hijos van ya ordenados como la tabla. */
+    const SUC = [["CDMX-01", "Polanco"], ["GDL-02", "Providencia"], ["MTY-03", "San Pedro"], ["PUE-04", "Angelópolis"], ["QRO-05", "Juriquilla"]];
+    const hijosDe = (id, n) => Array.from({ length: n }, (_, k) => {
+      const mu = 900 - k * 55 + ((k * 37) % 60), ss = Math.round(mu * 0.1);
+      return { i: "", suc: `SKU-${2001 + k * 7}`, mu, ss, opt: mu + ss };
+    });
+    const sucursales = SUC.map(([id, nombre], j) => {
+      const hijos = j === 4 ? [] : hijosDe(id, 14 - j * 3);
+      const mu = hijos.reduce((a, h) => a + h.mu, 0), ss = hijos.reduce((a, h) => a + h.ss, 0);
+      return { i: "", suc: id, nombre, mu, ss, opt: mu + ss, hijos };
+    });
+    const t = PD.tabla("#tabla-desglose", {
+      titulo: "Optimización de inventario por sucursal",
+      columnas: [
+        { key: "i", label: "#", tipo: "indice" },
+        { key: "suc", label: "Sucursal", tipo: "fuerte" },
+        { key: "mu", label: "Demanda esperada", tipo: "prediccion" },
+        { key: "ss", label: "Safety stock", tipo: "negativo" },
+        { key: "opt", label: "Inventario óptimo", tipo: "prediccion", principal: true },
+      ],
+      filas: sucursales,
+      porPagina: 8, buscar: false,
+      desglose: {
+        hijos: (f) => f.hijos,
+        abrible: (f) => f.hijos.length > 0,            // Juriquilla no tiene qué abrir: sin flecha, con su hueco
+        maximo: 5,
+        etiqueta: (f) => `Ver productos de ${f.suc}`,
+        titulo: (f, ordenPor) => `Productos de ${f.suc} · ordenados por ${ordenPor || "inventario óptimo"}`,
+        plural: "productos",
+        onVerTodos: (f) => PD.aviso(`Demo: filtraría la página a ${f.suc} y agruparía por producto`),
+      },
+    });
+    PD.tabla("#tabla-vacia", {
+      titulo: "Optimización de inventario",
+      columnas: [
+        { key: "producto", label: "Producto", tipo: "fuerte" },
+        { key: "sucursal", label: "Sucursal" },
+        { key: "prediccion", label: "Predicción", tipo: "prediccion" },
+        { key: "optimo", label: "Inventario óptimo", tipo: "prediccion", principal: true },
+      ],
+      filas: [],
+    });
+  </script>
+</body>
+</html>

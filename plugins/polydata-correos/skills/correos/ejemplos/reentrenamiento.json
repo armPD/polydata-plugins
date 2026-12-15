@@ -1,0 +1,18 @@
+{
+ "categoria": "reentrenamiento",
+ "asunto": "Reentrenamiento y monitoreo · [Módulo] · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo": "replenisher",
+ "estado": "Completado",
+ "datos_hasta": "[fecha]",
+ "reentrenado_el": "[fecha]",
+ "anterior": "[fecha]",
+ "cambios": [
+  {"que": "Vistas", "detalle": "[cambios, si hubo]"},
+  {"que": "Reuniones de seguimiento", "detalle": "[solicitadas o agendadas]"},
+  {"que": "Ajustes al modelo", "detalle": "[si hubo]"}
+ ],
+ "disclaimer": "[Disclaimer, por evaluar]",
+ "firma": ["**Equipo Polydata ARM** · Quedamos atentos a cualquier duda o comentario."]
+}

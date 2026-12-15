@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta con acento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Normal y destacada (navy)</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--3" data-demo-html>
+          <div class="pd-tarjeta-acento">
+            <h3 class="pd-tarjeta-acento__titulo">Estado del inventario</h3>
+            <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Normal: Panel blanco con borde suave.</p>
+          </div>
+          <div class="pd-tarjeta-acento pd-tarjeta-acento--primary">
+            <h3 class="pd-tarjeta-acento__titulo">% de cumplimiento</h3>
+            <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Destacada (--primary): navy sólido.</p>
+          </div>
+          <div class="pd-tarjeta-acento pd-tarjeta-acento--hover">
+            <h3 class="pd-tarjeta-acento__rotulo">Inventario total</h3>
+            <p class="pd-tarjeta-acento__valor">18,420</p>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--pd-text-3)">Ya no hay franja ni movimiento al pasar el mouse.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Conteos: PD.tiraConteos()</h2>
+      <div class="demo-lienzo" style="max-width:420px" id="tira"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Conteos sobre un Panel (Supplier)</h2>
+      <div class="demo-lienzo" style="display:flex;flex-direction:column;gap:12px;max-width:520px" id="combo">
+        <div class="pd-tarjeta-acento pd-tarjeta-acento--primary" style="min-height:180px">
+          <h3 class="pd-tarjeta-acento__titulo">Estado del abasto</h3>
+          <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Aquí va la gráfica de dona.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.tiraConteos("#tira", [
+      { etiqueta: "Productos", valor: 1284 },
+      { etiqueta: "CEDIS", valor: 12 },
+    ]);
+
+    // Con montar al inicio: la tira va arriba de la tarjeta
+    const tira = PD.tiraConteos("#combo", [{ etiqueta: "Productos", valor: 340 }, { etiqueta: "CEDIS", valor: 4 }]);
+    tira.parentElement.prepend(tira);
+  </script>
+</body>
+</html>

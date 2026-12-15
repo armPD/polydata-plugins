@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estado vacío</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Tabla sin resultados, con «Limpiar filtros»</h2>
+      <div class="demo-lienzo">
+        <div class="pd-card">
+          <div class="pd-card__head"><h3 class="pd-card__title">Inventario por sucursal</h3></div>
+          <div id="tabla"></div>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Gráfica sin datos (conserva el alto de la gráfica) y error de carga con «Reintentar»</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--2">
+          <div class="pd-card">
+            <div class="pd-card__head"><h3 class="pd-card__title">Pronóstico de ventas</h3></div>
+            <div id="grafica"></div>
+          </div>
+          <div class="pd-card">
+            <div class="pd-card__head"><h3 class="pd-card__title">Métricas del periodo</h3></div>
+            <div id="error"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Mensaje de error escrito en HTML: se ve como error de carga</h2>
+      <div class="demo-lienzo">
+        <div class="pd-card" data-demo-html>
+          <div class="pd-error">No se pudieron cargar los datos</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.vacio("#tabla", {
+      icono: "search", titulo: "No hay productos con estos filtros", texto: "Quita un filtro o elige otra sucursal.",
+      accion: { texto: "Limpiar filtros", icono: "rotate-ccw", onClick: () => PD.aviso("Demo: se limpiarían los filtros") },
+    });
+    PD.vacio("#grafica", {
+      variante: "grafica", titulo: "Sin datos para graficar", texto: "Elige al menos un producto para ver su pronóstico.",
+    });
+    PD.vacio("#error", {
+      variante: "error", titulo: "No se pudieron cargar las métricas", texto: "Vuelve a intentarlo en unos minutos.",
+      accion: { texto: "Reintentar", onClick: () => PD.aviso("Demo: se volverían a pedir los datos") },
+    });
+  </script>
+</body>
+</html>

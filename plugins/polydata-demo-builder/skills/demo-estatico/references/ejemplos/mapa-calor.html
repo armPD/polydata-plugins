@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de calor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Subabasto por categoría con renglón Total: cambia "Medir" y "Ver por", o da clic en una categoría para ver sus productos</h2>
+      <div class="demo-lienzo"><div id="mapa"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sobreabasto por categoría, en ámbar</h2>
+      <div class="demo-lienzo"><div id="mapa-sobre"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Vista por producto: 20 por página con el paginador de Tabla, arriba del máximo en ámbar claro y combinaciones que no existen</h2>
+      <div class="demo-lienzo"><div id="mapa-producto"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos</h2>
+      <div class="demo-lienzo"><div id="mapa-vacio"></div></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const CEDIS = ["CEDIS-MTY", "CEDIS-GDL", "CEDIS-CDMX", "CEDIS-PUE", "CEDIS-QRO", "CEDIS-LEO", "CEDIS-MER", "CEDIS-TIJ"];
+    const CATEGORIAS = ["Abarrotes", "Bebidas", "Lácteos", "Limpieza", "Botanas", "Higiene", "Dulces", "Mascotas"];
+    const fmt = (v) => v.toLocaleString("es-MX", { maximumFractionDigits: 0 });
+    const pct = (v) => `${v.toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
+
+    // Datos de ejemplo fijos: inventario real, mínimo y máximo de 86 productos en 8 CEDIS
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const productos = Array.from({ length: 86 }, (_, p) => ({
+      sku: `SKU-${1001 + p * 3}`,
+      categoria: CATEGORIAS[p % CATEGORIAS.length],
+      cedis: CEDIS.map(() => {
+        if (azar() < 0.05) return null; // no existe la combinación
+        const min = Math.round(80 + azar() * 220);
+        const max = Math.round(min * (2.1 + azar() * 0.3));
+        const r = azar();
+        const real = r < 0.35 ? Math.round(min * azar()) : r < 0.75 ? Math.round(min + (max - min) * azar()) : Math.round(max * (1 + azar() * 0.6));
+        return { min, max, real };
+      }),
+    }));
+    // Lo que cuenta cada combinación según la medida
+    const medidaDe = (c, medida) => (!c ? 0 : medida === "sub" ? (c.real < c.min ? c.max - c.real : 0) : Math.max(0, c.real - c.max));
+
+    /** Opciones del mapa para una medida ("sub" | "sobre") y una vista ("categoria" | "producto"). */
+    function vistaMapa(medida, vista, categoria) {
+      const sub = medida === "sub";
+      const tono = sub ? "error" : "warning";
+      const nombreMedida = sub ? "Subabasto" : "Sobreabasto";
+      const base = {
+        titulo: `${nombreMedida} por CEDIS`,
+        ayuda: sub
+          ? "Piezas que faltan para llegar al máximo en cada combinación de producto y CEDIS que está debajo de su mínimo."
+          : "Piezas que hay arriba del máximo en cada combinación de producto y CEDIS.",
+        extraTitulo: sub ? "A suministrar" : "Exceso",
+        resaltado: tono,
+        resaltar: vista === "categoria" ? 3 : 0, // por producto no se resalta
+        columnas: CEDIS,
+        controles: controles(medida, vista),
+      };
+
+      if (vista === "categoria") {
+        // Suma por categoría y CEDIS: piezas, máximo y combinaciones
+        const celdas = CATEGORIAS.map((cat) => CEDIS.map((_, j) => {
+          const ps = productos.filter((p) => p.categoria === cat && p.cedis[j]);
+          return {
+            existe: ps.length > 0,
+            piezas: ps.reduce((a, p) => a + medidaDe(p.cedis[j], medida), 0),
+            max: ps.reduce((a, p) => a + p.cedis[j].max, 0),
+            combos: ps.length,
+            enMedida: ps.filter((p) => medidaDe(p.cedis[j], medida) > 0).length,
+          };
+        }));
+        const mayor = Math.max(...celdas.flat().map((c) => c.piezas));
+        const filas = CATEGORIAS.map((cat, i) => {
+          const fila = celdas[i];
+          const suma = fila.reduce((a, c) => a + c.piezas, 0);
+          const sumaMax = fila.reduce((a, c) => a + c.max, 0);
+          return {
+            etiqueta: cat,
+            etiquetaClick: `Ver productos de ${cat}`,
+            onClick: () => { Object.assign(estado, { vista: "producto", categoria: cat }); mapa.actualizar(vistaMapa(medida, "producto", cat)); },
+            celdas: fila.map((c) => !c.existe ? { tono: "vacio" } : c.piezas === 0
+              ? { tono: "neutro", tip: sub ? "Nada por suministrar" : "Sin exceso" }
+              : {
+                  tono, intensidad: c.piezas / mayor, texto: fmt(c.piezas), nota: `${Math.round((c.piezas / c.max) * 100)} %`,
+                  tip: [
+                    `${sub ? "A suministrar" : "Exceso"}: ${fmt(c.piezas)} de un máximo de ${fmt(c.max)} piezas (${pct((c.piezas / c.max) * 100)})`,
+                    `${c.enMedida} de ${c.combos} combinaciones en ${nombreMedida.toLowerCase()} (${Math.round((c.enMedida / c.combos) * 100)} %)`,
+                  ],
+                }),
+            extra: fmt(suma),
+            extraNota: `${Math.round((suma / sumaMax) * 100)} %`,
+          };
+        });
+        const colPiezas = CEDIS.map((_, j) => celdas.reduce((a, f) => a + f[j].piezas, 0));
+        const colMax = CEDIS.map((_, j) => celdas.reduce((a, f) => a + f[j].max, 0));
+        const total = colPiezas.reduce((a, v) => a + v, 0);
+        return {
+          ...base,
+          subtitulo: `Piezas ${sub ? "a suministrar" : "arriba del máximo"} por categoría y CEDIS, y qué % son de su máximo · nivel de servicio 95 %`,
+          nombreFilas: "Categoría",
+          porPagina: 20,
+          leyenda: sub
+            ? [{ tono: "neutro", texto: "Nada por suministrar" }, { tono, intensidad: 0.2, texto: "Pocas piezas" }, { tono, intensidad: 1, texto: "Más piezas" }, { tono: "vacio", texto: "Sin combinación" }]
+            : [{ tono: "neutro", texto: "Sin exceso" }, { tono, intensidad: 0.2, texto: "Poco exceso" }, { tono, intensidad: 1, texto: "Más exceso" }, { tono: "vacio", texto: "Sin combinación" }],
+          filas,
+          total: {
+            celdas: colPiezas.map((v, j) => ({ texto: fmt(v), nota: `${Math.round((v / colMax[j]) * 100)} %` })),
+            extra: fmt(total),
+            extraNota: `${Math.round((total / colMax.reduce((a, v) => a + v, 0)) * 100)} %`,
+          },
+          pie: `Bajo cada cifra, qué % es de su máximo · en las sumas, en ${sub ? "rojo" : "ámbar"} las 3 cifras y los 3 porcentajes más altos · clic en una categoría para ver sus productos`,
+        };
+      }
+
+      // Por producto: cada celda contra su propio umbral; primero los que más piezas tienen de la medida
+      const lista = productos.filter((p) => !categoria || p.categoria === categoria)
+        .map((p) => ({ p, suma: p.cedis.reduce((a, c) => a + medidaDe(c, medida), 0) }))
+        .sort((a, b) => b.suma - a.suma);
+      const filas = lista.map(({ p, suma }) => ({
+        etiqueta: p.sku,
+        id: true,
+        celdas: p.cedis.map((c) => {
+          if (!c) return { tono: "vacio" };
+          const datos = `Real ${fmt(c.real)} · Mín ${fmt(c.min)} · Máx ${fmt(c.max)}`;
+          const v = medidaDe(c, medida);
+          if (v > 0 && sub) return { tono, intensidad: 1 - c.real / c.min, texto: fmt(v), tip: ["Subabasto", datos, `A suministrar: ${fmt(v)} piezas`] };
+          if (v > 0) return { tono, intensidad: Math.min(1, c.real / c.max - 1), texto: fmt(v), tip: ["Sobreabasto", datos, `Exceso: ${fmt(v)} piezas`] };
+          if (sub && c.real > c.max) return { tono: "warning-claro", tip: ["Sobreabasto", datos] };
+          return { tono: "neutro", tip: [c.real < c.min ? "Subabasto" : "Adecuado", datos] };
+        }),
+        extra: fmt(suma),
+      }));
+      return {
+        ...base,
+        subtitulo: `${categoria ? `${categoria} · ` : ""}Inventario real contra el ${sub ? "mínimo" : "máximo"} · primero los productos con más piezas ${sub ? "por suministrar" : "de exceso"} · nivel de servicio 95 %`,
+        nombreFilas: "Producto",
+        porPagina: 20,
+        leyenda: sub
+          ? [{ tono, intensidad: 0.2, texto: "Poco debajo del mínimo" }, { tono, intensidad: 1, texto: "Muy debajo del mínimo" }, { tono: "neutro", texto: "Adecuado" }, { tono: "warning-claro", texto: "Arriba del máximo" }, { tono: "vacio", texto: "Sin combinación" }]
+          : [{ tono: "neutro", texto: "Sin exceso" }, { tono, intensidad: 0.2, texto: "Poco arriba del máximo" }, { tono, intensidad: 1, texto: "Muy arriba del máximo" }, { tono: "vacio", texto: "Sin combinación" }],
+        filas,
+        total: null,
+        pie: `${fmt(filas.length)} productos · en cada celda, las piezas ${sub ? "a suministrar" : "de exceso"}`,
+      };
+    }
+
+    const estado = { medida: "sub", vista: "categoria", categoria: null };
+    function controles(medida, vista) {
+      return [
+        { rotulo: "Medir", opciones: [{ valor: "sub", texto: "Subabasto" }, { valor: "sobre", texto: "Sobreabasto" }], activa: medida,
+          onCambio: (v) => { estado.medida = v; mapa.actualizar(vistaMapa(estado.medida, estado.vista, estado.categoria)); } },
+        { rotulo: "Ver por", opciones: [{ valor: "categoria", texto: "Categoría" }, { valor: "producto", texto: "Producto" }], activa: vista,
+          onCambio: (v) => { Object.assign(estado, { vista: v, categoria: null }); mapa.actualizar(vistaMapa(estado.medida, estado.vista)); } },
+      ];
+    }
+    const exportar = [
+      { etiqueta: "PNG", detalle: "Imagen de la tarjeta", icono: "image", onClick: () => PD.aviso("Demo: aquí se descarga el PNG de la tarjeta") },
+      { etiqueta: "CSV", detalle: "Una columna por CEDIS", icono: "file-spreadsheet", onClick: () => PD.aviso("Demo: aquí se descarga el CSV con una columna por CEDIS") },
+    ];
+
+    const mapa = PD.mapaCalor("#mapa", { ...vistaMapa("sub", "categoria"), exportar });
+
+    PD.mapaCalor("#mapa-sobre", { ...vistaMapa("sobre", "categoria"), controles: [], exportar });
+    PD.mapaCalor("#mapa-producto", { ...vistaMapa("sub", "producto"), controles: [], exportar });
+
+    PD.mapaCalor("#mapa-vacio", {
+      titulo: "Subabasto por CEDIS",
+      subtitulo: "Piezas a suministrar por categoría y CEDIS · nivel de servicio 95 %",
+      columnas: CEDIS,
+      filas: [],
+      vacio: { titulo: "Sin subabasto", texto: "Ninguna combinación de producto y CEDIS está debajo de su mínimo" },
+    });
+  </script>
+</body>
+</html>

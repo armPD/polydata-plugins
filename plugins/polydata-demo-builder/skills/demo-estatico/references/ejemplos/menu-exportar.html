@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú Exportar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con "Qué se exporta" y sin él</h2>
+      <div class="demo-lienzo pd-row" style="min-height:300px;align-items:flex-start;justify-content:space-around">
+        <div id="con"></div>
+        <div id="sin"></div>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.menuExportar("#con", {
+      alinear: "izquierda",
+      que: { titulo: "Ventas + inventario", alcance: "Agosto 2026 · 18 productos · 3 sucursales" },
+      opciones: [
+        { etiqueta: "PDF", detalle: "Reporte con gráficas", icono: "file-text" },
+        { etiqueta: "Excel", detalle: "Tablas de ventas e inventario", icono: "file-spreadsheet" },
+        { etiqueta: "CSV", detalle: "Tabla completa", icono: "file-down" },
+      ],
+    });
+    PD.menuExportar("#sin", {
+      opciones: [
+        { etiqueta: "Excel", detalle: "Tabla completa", icono: "file-spreadsheet", onClick: () => PD.aviso("Demo: aquí se descargaría el Excel") },
+        { etiqueta: "PNG", detalle: "Imagen de la gráfica", icono: "image-down" },
+      ],
+    });
+  </script>
+</body>
+</html>

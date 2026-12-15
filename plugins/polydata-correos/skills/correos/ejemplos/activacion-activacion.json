@@ -1,0 +1,19 @@
+{
+ "categoria": "activacion",
+ "evento": "activacion",
+ "asunto": "Activación del servicio ARM · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo_texto": "[módulo]",
+ "detalles": [
+  ["Paquete", "actualización con soporte, reentrenamiento [frecuencia] y monitoreo [frecuencia]"],
+  ["Monto mensual", "$ [monto] MXN + IVA"],
+  ["Fecha de inicio", "[fecha]"]
+ ],
+ "facturas": [
+  {"titulo": "Próxima factura",
+   "tarjetas": [{"etiqueta": "Se envía", "valor": "[fecha]"}, {"etiqueta": "Monto", "valor": "$ [monto] + IVA"}, {"etiqueta": "Periodo", "valor": "[días] días"}]}
+ ],
+ "cierre": "Plantilla por confirmar: Mayra aún no pasa la oficial de Activación. Esta sale de 'Facturación ARM (con ajuste)'.",
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

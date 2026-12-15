@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranking de error (WAPE)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <!-- Zoom (opcional) para la dispersión de al lado. Va DESPUÉS de dev.js. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Como en Forecaster: ranking (1 columna) junto a la dispersión (3 columnas), con los mismos colores por sucursal</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--4 pd-grid--gap-lg">
+          <div id="ranking"></div>
+          <div class="pd-span-3" id="dispersion"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Muchas sucursales con scroll propio, y sin datos del mes previo</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--4">
+          <div id="ranking-largo"></div>
+          <div id="ranking-vacio"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const sucursales = [
+      { nombre: "CDMX-01", error: 8.4 },
+      { nombre: "GDL-02", error: 12.9 },
+      { nombre: "MTY-03", error: 10.2 },
+      { nombre: "PUE-04", error: 17.6 },
+      { nombre: "QRO-05", error: 14.1 },
+    ]; // el orden define el color de cada sucursal (series-1, series-2…) en las dos gráficas
+
+    PD.rankingError("#ranking", { titulo: "Error relativo mes previo", items: sucursales });
+
+    // La dispersión de al lado usa los mismos colores por sucursal
+    let semilla = 3;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    PD.dispersion("#dispersion", {
+      alto: 420,
+      series: sucursales.map((s) => ({
+        nombre: s.nombre,
+        puntos: Array.from({ length: 30 }, () => {
+          const x = Math.round(30 + azar() * 800);
+          return { x, y: Math.round(x * (1 + (azar() - 0.5) * s.error / 25)) };
+        }),
+      })),
+    });
+
+    PD.rankingError("#ranking-largo", {
+      items: ["CDMX-01", "CDMX-Polanco", "GDL-02", "GDL-Andares", "MTY-03", "MTY-Valle", "PUE-04", "QRO-05", "MER-06", "TIJ-07", "LEON-08", "Tienda en línea"]
+        .map((nombre, i) => ({ nombre, error: 6 + ((i * 37) % 19) + 0.3 * i })),
+    });
+    PD.rankingError("#ranking-vacio", { items: [] });
+  </script>
+</body>
+</html>

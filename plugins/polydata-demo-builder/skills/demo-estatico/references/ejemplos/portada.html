@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Home completo</h2>
+      <div class="demo-lienzo" id="home"></div>
+    </section>
+  </main>
+  <script data-demo>
+    PD.portada("#home", {
+      logo: "../../img/polydataia.png",
+      subtitulo: "Modelos de IA para planear, operar y crecer.",
+      etapas: [
+        { titulo: "Planeación efectiva", eje: "planning", descripcion: "Saber qué viene y prepararse.", modulos: [
+          { titulo: "Forecaster", descripcion: "Predicción de demanda a largo plazo.", icono: "chart-line" },
+          { titulo: "Producer", descripcion: "Planeación y gestión de producción.", icono: "factory" },
+          { titulo: "Buyer", descripcion: "Programación de compras y suministros.", icono: "clipboard-list" },
+        ] },
+        { titulo: "Operación eficiente", eje: "operations", descripcion: "Tener lo justo, donde se necesita.", modulos: [
+          { titulo: "Replenisher", descripcion: "Optimización de niveles de inventario.", icono: "warehouse" },
+          { titulo: "Supplier", descripcion: "Automatización de abastecimiento.", icono: "boxes" },
+          { titulo: "Router", descripcion: "Agilización de rutas de reparto.", icono: "map-pinned" },
+        ] },
+        { titulo: "Crecimiento rentable", eje: "growth", descripcion: "Vender más y mejor.", modulos: [
+          { titulo: "Pricer", descripcion: "Maximización de rentabilidad y rotación.", icono: "badge-percent" },
+          { titulo: "Recommender", descripcion: "Venta incremental y cruzada.", icono: "arrow-up-narrow-wide", proximamente: true },
+        ] },
+      ],
+    });
+    document.getElementById("home").addEventListener("pd:enter", (e) => PD.aviso(`Demo: aquí se entraría a ${e.detail.title}`));
+  </script>
+</body>
+</html>

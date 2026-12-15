@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedido sugerido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Catálogo del cliente: todas las filas, las de fuera del mix en gris con etiqueta</h2>
+      <div class="demo-lienzo" id="pedido"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Pedido sugerido del mes: solo productos en el mix</h2>
+      <div class="demo-lienzo" id="pedido-mes"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos</h2>
+      <div class="demo-lienzo" id="pedido-vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // cantidad = predicción de compra; oportunidad = cantidad de oportunidad (o null)
+    const filas = [
+      { rank: 1, producto: "SKU-1001", enMix: true, cantidad: 240, oportunidad: 310, ultimaCompra: "2026-08-01", periodicidad: 1 },
+      { rank: 2, producto: "SKU-1015", enMix: true, cantidad: 180, oportunidad: null, ultimaCompra: "2026-07-01", periodicidad: 2 },
+      { rank: 3, producto: "SKU-1128", enMix: false, cantidad: 96, oportunidad: null, ultimaCompra: "2026-03-01", periodicidad: 6 },
+      { rank: 4, producto: "SKU-1207", enMix: true, cantidad: 1250, oportunidad: 1480, ultimaCompra: "2026-08-01", periodicidad: 1 },
+      { rank: 5, producto: "SKU-1233", enMix: true, cantidad: 64, oportunidad: null, ultimaCompra: "2026-06-01", periodicidad: 3 },
+      { rank: 6, producto: "SKU-1302", enMix: false, cantidad: 40, oportunidad: null, ultimaCompra: null, periodicidad: null },
+      { rank: 7, producto: "SKU-1411", enMix: true, cantidad: 120, oportunidad: null, ultimaCompra: "2026-05-01", periodicidad: 4 },
+      { rank: 8, producto: "SKU-1450", enMix: true, cantidad: 300, oportunidad: 360, ultimaCompra: "2026-08-01", periodicidad: 2 },
+    ];
+
+    PD.tablaPedidoSugerido("#pedido", { cliente: "DIST-0012", mes: "Septiembre 2026", filas });
+
+    PD.tablaPedidoSugerido("#pedido-mes", {
+      cliente: "DIST-0047", mes: "Septiembre 2026", filas, vista: "pedido",
+      onVista: (v) => PD.aviso(v === "pedido" ? "Demo: vista Pedido sugerido" : "Demo: vista Catálogo del cliente"),
+    });
+
+    PD.tablaPedidoSugerido("#pedido-vacio", { cliente: "DIST-0099", filas: [] });
+  </script>
+</body>
+</html>

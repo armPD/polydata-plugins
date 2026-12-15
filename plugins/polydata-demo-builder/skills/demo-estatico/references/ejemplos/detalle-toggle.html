@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle desplegable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    .demo-burbuja { max-width: 560px; padding: 12px 16px; border-radius: var(--radius-lg); background: var(--surface); font: var(--text-body); color: var(--ink); }
+    .demo-burbuja p { margin: 0; }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>ⓘ junto a la cifra de una respuesta del agente: abre cómo se calculó</h2>
+      <div class="demo-lienzo">
+        <div class="demo-burbuja">
+          <p id="respuesta">El inventario óptimo de SKU-1001 en CDMX-01 es de <b>1,426 piezas</b></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrito en HTML: el texto se vuelve el contenido del ⓘ</h2>
+      <div class="demo-lienzo" data-demo-html>
+        <p style="margin:0;font:var(--text-body)">Punto de reorden: <b>640 piezas</b>
+          <span class="pd-detalle" data-titulo="Punto de reorden">Considera un nivel de servicio del 95 % y un tiempo de entrega de 7 días desde el CEDIS.</span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.detalleToggle("#respuesta", {
+      titulo: "Cómo se calculó",
+      texto: "Con la demanda de las últimas 52 semanas, un nivel de servicio del 95 % y un tiempo de entrega de 7 días desde el CEDIS. El inventario de seguridad es de 312 piezas del total.",
+    });
+  </script>
+</body>
+</html>

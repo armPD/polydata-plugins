@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta de error</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Dentro del panel que no cargó, sin y con «Reintentar»</h2>
+      <div class="demo-lienzo">
+        <div class="pd-grid pd-grid--2">
+          <div class="pd-card">
+            <div class="pd-card__head"><h3 class="pd-card__title">Métricas del periodo</h3></div>
+            <div id="tarjeta"></div>
+          </div>
+          <div class="pd-card">
+            <div class="pd-card__head"><h3 class="pd-card__title">Reabasto sugerido</h3></div>
+            <div id="reintentar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Falla toda la página: el mismo mensaje centrado bajo el encabezado</h2>
+      <div class="demo-lienzo" style="padding:0" id="pantalla"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.tarjetaError("#tarjeta", {
+      titulo: "No se pudieron cargar las métricas",
+      mensaje: "Vuelve a intentarlo en unos minutos.",
+    });
+
+    const pintar = () => {
+      const host = document.getElementById("reintentar");
+      host.innerHTML = "";
+      PD.tarjetaError(host, {
+        titulo: "El servidor tardó demasiado",
+        mensaje: "Vuelve a intentarlo; si sigue fallando, avísanos.",
+        onReintentar: () => { PD.aviso("Demo: se volverían a pedir los datos"); pintar(); },
+      });
+    };
+    pintar();
+
+    PD.tarjetaError("#pantalla", {
+      variante: "pantalla",
+      titulo: "No se pudo cargar el Replenisher",
+      mensaje: "Revisa tu conexión y vuelve a abrir la página.",
+      onReintentar: () => PD.aviso("Demo: se recargaría la página"),
+    });
+  </script>
+</body>
+</html>

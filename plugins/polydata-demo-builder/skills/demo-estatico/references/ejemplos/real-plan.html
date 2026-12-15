@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real contra plan por mes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Porcentaje: el mes en curso solo trae el plan y dice «parcial»</h2>
+      <div class="demo-lienzo" id="cobertura"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Cifra sin tope: el real del mes en curso va incompleto y no cuenta para el promedio</h2>
+      <div class="demo-lienzo" id="visitas"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin datos para graficar</h2>
+      <div class="demo-lienzo" id="vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    PD.realPlan("#cobertura", {
+      titulo: "Cobertura de clientes por mes",
+      subtitulo: "Real (CRM) contra plan del Router · may – oct 2026",
+      nombres: { real: "Real (CRM)", plan: "Plan del Router (predicción)" },
+      meses: [
+        { etiqueta: "May", real: 61, plan: 72 },
+        { etiqueta: "Jun", real: 58, plan: 74 },
+        { etiqueta: "Jul", real: 64, plan: 76 },
+        { etiqueta: "Ago", real: 60, plan: 78 },
+        { etiqueta: "Sep", real: 66, plan: 80 },
+        { etiqueta: "Oct", real: null, plan: 82, parcial: true },
+      ],
+      formato: "pct100", maximo: 100,
+      pie: "El mes en curso es parcial: el real se completa cuando llegan las visitas del CRM.",
+    });
+
+    PD.realPlan("#visitas", {
+      titulo: "Visitas por día por mes",
+      subtitulo: "Real (CRM) contra plan del Router · may – oct 2026",
+      nombres: { real: "Real (CRM)", plan: "Plan del Router (predicción)" },
+      meses: [
+        { etiqueta: "May", real: 6.1, plan: 7.2 },
+        { etiqueta: "Jun", real: 5.8, plan: 7.4 },
+        { etiqueta: "Jul", real: 6.4, plan: 7.3 },
+        { etiqueta: "Ago", real: 6.0, plan: 7.6 },
+        { etiqueta: "Sep", real: 6.6, plan: 7.8 },
+        { etiqueta: "Oct", real: 3.1, plan: 7.9, parcial: true, nota: "Real hasta el 15 oct" },
+      ],
+      formato: "decimal",
+    });
+
+    PD.realPlan("#vacio", {
+      titulo: "Cobertura de clientes por mes", subtitulo: "Noviembre 2026",
+      meses: [], formato: "pct100", maximo: 100,
+    });
+  </script>
+</body>
+</html>

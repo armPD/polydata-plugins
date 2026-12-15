@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integración de una cifra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Cómo se integra la cantidad a comprar (cuatro bloques en 2 × 2)</h2>
+      <div class="demo-lienzo" id="compra"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Con aviso de descuadre (la cuenta dibujada no da el valor)</h2>
+      <div class="demo-lienzo" id="aviso"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En pesos, con otro formato de número</h2>
+      <div class="demo-lienzo" id="pesos"></div>
+    </section>
+  </main>
+  <script data-demo>
+    // SKU-1001 en CDMX-01: cada bloque es una operación cerrada y su resultado es el primer componente del siguiente
+    PD.integracionCifra("#compra", {
+      bloques: [
+        { titulo: "Inventario real", valor: 240, tono: "partida", pie: "Lo que hay hoy en el CEDIS" },
+        { titulo: "Punto de reorden", valor: 798, tono: "fuerte",
+          partes: [{ etiqueta: "Demanda de 2 días", valor: 456 }, { op: "+", etiqueta: "Safety stock", valor: 342 }] },
+        { titulo: "Inventario óptimo", valor: 1140, tono: "fuerte",
+          partes: [{ etiqueta: "Demanda de 3 días", valor: 684 }, { op: "+", etiqueta: "Safety stock", valor: 456 }] },
+        { titulo: "Cantidad a comprar", valor: 900, tono: "acento",
+          partes: [{ etiqueta: "Inventario óptimo", valor: 1140 }, { op: "−", etiqueta: "Inventario real", valor: 240 }] },
+      ],
+      pie: "El punto de reorden y el inventario óptimo salen de la demanda y el safety stock; la cantidad a comprar es lo que falta para llegar al óptimo.",
+    });
+
+    PD.integracionCifra("#aviso", {
+      bloques: [
+        { titulo: "Plan de abasto", valor: 1141,
+          partes: [{ etiqueta: "Pedido sugerido", valor: 900 }, { op: "+", etiqueta: "Redondeo a caja", valor: 240 }],
+          nota: "La suma da 1,140; la diferencia viene de redondear a la caja completa." },
+      ],
+    });
+
+    PD.integracionCifra("#pesos", {
+      formato: (n) => `$${(n / 1e6).toLocaleString("es-MX", { maximumFractionDigits: 1 })} M`,
+      bloques: [
+        { titulo: "Inventario real", valor: 16.8e6, tono: "partida", pie: "Promedio diario de octubre" },
+        { titulo: "Inventario óptimo", valor: 12.1e6, tono: "fuerte",
+          partes: [{ etiqueta: "Demanda esperada", valor: 9.4e6 }, { op: "+", etiqueta: "Safety stock", valor: 2.7e6 }] },
+        { titulo: "Sobreinventario", valor: 4.7e6, tono: "acento",
+          partes: [{ etiqueta: "Inventario real", valor: 16.8e6 }, { op: "−", etiqueta: "Inventario óptimo", valor: 12.1e6 }] },
+      ],
+    });
+  </script>
+</body>
+</html>

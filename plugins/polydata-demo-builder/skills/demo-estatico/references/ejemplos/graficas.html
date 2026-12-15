@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gráficas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <div class="pd-grid pd-grid--2 pd-grid--gap-lg">
+      <section class="demo-caso"><h2>Barras agrupadas: real en navy y óptima en predicción</h2><div id="barras"></div></section>
+      <section class="demo-caso"><h2>Área: ruta real contra óptima, relleno sin degradado</h2><div id="area"></div></section>
+      <section class="demo-caso"><h2>Líneas: histórico navy, predicción sky punteada y corte</h2><div id="linea"></div></section>
+      <section class="demo-caso"><h2>Barras apiladas con tope fijo del eje (maxEje) y dos tonos de predicción</h2><div id="apiladas"></div></section>
+      <section class="demo-caso"><h2>Líneas con franja (Sobra / Falta) entre real y óptimo</h2><div id="franja"></div></section>
+      <section class="demo-caso"><h2>Líneas con marcas: punto, líneas de referencia y zona sombreada (el texto va en la leyenda)</h2><div id="marcas"></div></section>
+      <section class="demo-caso"><h2>Panel completo: Exportar (PNG y CSV), pantalla completa (⛶), ⓘ del título y controles propios</h2><div id="panel"></div></section>
+      <section class="demo-caso"><h2>Sin datos: conserva el alto de la gráfica</h2><div id="vacia"></div></section>
+      <section class="demo-caso"><h2>Dona por categorías y barras horizontales con la cifra al final</h2><div class="pd-grid pd-grid--2"><div id="dona"></div><div id="barrash"></div></div></section>
+    </div>
+  </main>
+  <script data-demo>
+    PD.grafica("#barras", {
+      tipo: "barras", titulo: "Venta real contra óptima", subtitulo: "Agosto 2026 · MXN", formato: "compacto",
+      etiquetas: ["01", "02", "03", "04", "05", "06", "07"],
+      series: [
+        { nombre: "Venta real", datos: [42e3, 38e3, 51e3, 47e3, 55e3, 49e3, 60e3], papel: "real" },
+        { nombre: "Venta óptima", datos: [48e3, 45e3, 56e3, 53e3, 61e3, 57e3, 66e3], papel: "prediccion" },
+      ],
+    });
+    PD.grafica("#area", {
+      tipo: "area", titulo: "Kilómetros recorridos", subtitulo: "Semana 32 · 2026",
+      etiquetas: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+      series: [
+        { nombre: "Ruta real", datos: [410, 395, 430, 400, 450, 360, 310], papel: "real" },
+        { nombre: "Ruta óptima", datos: [320, 300, 340, 310, 360, 280, 240], papel: "prediccion" },
+      ],
+    });
+    PD.grafica("#linea", {
+      tipo: "pronostico", titulo: "Historial y predicción", subtitulo: "SKU-1001 · CDMX-01 · piezas", ejeY: "Piezas",
+      etiquetas: ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"],
+      series: [
+        { nombre: "Histórico", datos: [820, 760, 910, 880, 950, null, null, null] },
+        { nombre: "Predicción", datos: [null, null, null, null, 950, 1010, 990, 1060] },
+      ],
+      corte: { indice: 4, texto: "Corte" },
+      opciones: [{ valor: "semana", texto: "Semana" }, { valor: "mes", texto: "Mes" }],
+      onOpcion: (valor) => PD.aviso(`Demo: aquí se cargarían los datos por ${valor}`),
+      pie: "Agrupado por <strong>semana</strong>",
+    });
+    PD.grafica("#dona", {
+      tipo: "dona", titulo: "Venta por región", subtitulo: "Agosto 2026", alto: 220, formato: "compacto",
+      etiquetas: ["Norte", "Centro", "Sur"],
+      series: [{ nombre: "Venta", datos: [420000, 610000, 280000] }],
+      centro: { texto: "Total" },
+    });
+    PD.grafica("#barrash", {
+      tipo: "barras-h", titulo: "Top categorías", subtitulo: "Piezas vendidas en agosto", alto: 220,
+      etiquetas: ["Abarrotes", "Bebidas", "Lácteos"],
+      series: [{ nombre: "Piezas", datos: [1840, 1520, 980], papel: "real" }],
+    });
+    // Demanda esperada (prediccion, sky) + safety stock (prediccionFuerte, royal). maxEje fija el tope del eje:
+    // al subir el nivel de servicio solo crece el tramo de safety stock; la demanda no cambia de tamaño.
+    PD.grafica("#apiladas", {
+      tipo: "barras-h", apilada: true, alto: 220, maxEje: 8000,
+      titulo: "Inventario óptimo por categoría", subtitulo: "Nivel de servicio 95 % · piezas",
+      etiquetas: ["Analgésicos", "Antigripales", "Vitaminas"],
+      series: [
+        { nombre: "Demanda esperada", datos: [5200, 4700, 4100], papel: "prediccion" },
+        { nombre: "Safety stock", datos: [700, 650, 600], papel: "prediccionFuerte" },
+      ],
+    });
+
+    // Franja: el hueco entre real y óptimo; arriba = sobra (gris), abajo = falta (azul). Las dos series son niveles por día.
+    const dias = Array.from({ length: 30 }, (_, i) => String(i + 1).padStart(2, "0"));
+    const optimo = dias.map((_, i) => Math.round(400 + Math.sin(i / 4) * 40));
+    PD.grafica("#franja", {
+      tipo: "linea", titulo: "Inventario por día", subtitulo: "Octubre 2026 · piezas", alto: 300, etiquetas: dias,
+      series: [
+        { nombre: "Inventario real", datos: optimo.map((v, i) => Math.round(v * (1 + Math.sin(i / 2.5) * 0.18))), papel: "real" },
+        { nombre: "Inventario óptimo", datos: optimo, papel: "prediccion" },
+      ],
+      franja: { serie: 0, contra: 1, arriba: "Sobra", abajo: "Falta", ayudaArriba: "Días en que el inventario real estuvo arriba del óptimo.", ayudaAbajo: "Días en que el inventario real estuvo abajo del óptimo." },
+    });
+
+    // Marcas: x va en índice de las etiquetas (admite fracción) y y en las unidades del eje; el texto sale en la leyenda
+    const margenes = Array.from({ length: 21 }, (_, i) => `${i * 5} %`);
+    const ganancia = margenes.map((_, i) => Math.round(1000 * Math.sin((i / 20) * Math.PI * 0.95) * (1 - i / 40)));
+    PD.grafica("#marcas", {
+      tipo: "linea", titulo: "Ganancia contra margen", subtitulo: "Pesos por semana", formato: "moneda", alto: 300, etiquetas: margenes,
+      series: [{ nombre: "Ganancia esperada", datos: ganancia, papel: "prediccion" }],
+      marcas: {
+        puntos: [{ x: 8.5, y: Math.max(...ganancia), texto: "Margen óptimo: 42.5 %", tono: "prediccion" }, { x: 5, y: ganancia[5], texto: "Margen actual: 25 %", tono: "real" }],
+        lineas: [{ x: 14, texto: "P95 de la demanda", tono: "inkMuted" }],
+        zona: { desde: 16, texto: "Margen con riesgo de perder venta", tono: "error" },
+      },
+    });
+
+    // Extras del panel: archivo → PNG (fondo blanco) y CSV; expandible → ⛶; ayudaTitulo → ⓘ; acciones → controles antes de Exportar
+    const sem = Array.from({ length: 12 }, (_, i) => `Sem ${i + 1}`);
+    PD.grafica("#panel", {
+      tipo: "linea", titulo: "Ventas por semana", subtitulo: "Primer trimestre · piezas", alto: 300, etiquetas: sem,
+      series: [
+        { nombre: "Venta real", datos: sem.map((_, i) => Math.round(900 + Math.sin(i / 2) * 120)), papel: "real" },
+        { nombre: "Venta óptima", datos: sem.map((_, i) => Math.round(960 + Math.sin(i / 2) * 120)), papel: "prediccion" },
+      ],
+      archivo: "ventas-por-semana", nombreEtiquetas: "Semana", expandible: true,
+      ayudaTitulo: "La venta real de cada semana contra la que se habría logrado con el inventario óptimo.",
+      acciones: `<button type="button" class="pd-btn pd-btn--secondary pd-btn--sm" onclick="PD.aviso('Demo: aquí se aplicaría el filtro')">Filtrar</button>`,
+      exportarExtra: [{ etiqueta: "Tabla (CSV)", detalle: "Detalle por producto", onClick: () => PD.aviso("Demo: aquí se bajaría la tabla") }],
+    });
+
+    // Sin datos: sin series con datos (o sin etiquetas) se ve el estado vacío con el alto de la gráfica
+    PD.grafica("#vacia", {
+      tipo: "linea", titulo: "Inventario por día", subtitulo: "Sin movimientos en el periodo", alto: 240, etiquetas: [],
+      series: [{ nombre: "Inventario real", datos: [], papel: "real" }],
+      sinDatos: { titulo: "Sin datos para graficar", texto: "Ajusta los filtros de búsqueda" },
+    });
+  </script>
+</body>
+</html>

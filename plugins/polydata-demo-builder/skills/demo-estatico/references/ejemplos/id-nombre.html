@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ID con nombre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    /* Solo del demo: eje de barras acostadas de 180 px */
+    .demo-eje { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; column-gap: 10px; height: 40px; }
+    .demo-eje > :first-child { justify-self: end; }
+    .demo-eje__barra { display: flex; align-items: center; gap: 8px; height: 100%; border-left: 1px solid var(--border); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .demo-eje__barra i { display: block; height: 20px; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--data-forecast); }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>En pila, en una tabla (y solo el ID cuando no hay nombre)</h2>
+      <div class="demo-lienzo"><div id="tabla"></div></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En fila, en una lista de opciones · en una línea de texto</h2>
+      <div class="demo-lienzo">
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+          <div class="pd-card" style="width:340px"><div class="pd-select__list" id="opciones" role="listbox" aria-label="Producto"></div></div>
+          <div class="pd-card pd-card--pad" style="width:300px"><h3 class="pd-card__title" id="titulo-linea"></h3><p id="sub-linea" style="margin:2px 0 0;font:var(--text-caption);color:var(--ink-muted)"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En el eje de barras acostadas</h2>
+      <div class="demo-lienzo">
+        <div class="pd-card pd-card--pad"><h3 class="pd-card__title" style="margin-bottom:10px">Inventario óptimo por sucursal</h3><div id="eje"></div></div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Columna angosta: solo el ID, el nombre en el tooltip</h2>
+      <div class="demo-lienzo"><div id="angosta"></div></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Catálogo de nombres: si un ID no trae nombre, se ve solo el ID
+    const productos = { "SKU-1001": "Paracetamol 500 mg · 20 tabletas", "SKU-1004": "Ibuprofeno 400 mg · 10 tabletas", "SKU-1009": "Loratadina 10 mg · 10 tabletas" };
+    const sucursales = { "CDMX-01": "Polanco", "MTY-01": "San Pedro Valle", "GDL-02": "Providencia" };
+
+    PD.tabla("#tabla", {
+      titulo: "Inventario por sucursal",
+      buscar: false, exportar: false,
+      columnas: [
+        { key: "n", label: "#", tipo: "indice" },
+        { key: "sku", label: "Producto", alinear: "left", render: (id) => PD.idNombre(id, productos[id]) },
+        { key: "suc", label: "Sucursal", alinear: "left", render: (id) => PD.idNombre(id, sucursales[id]) },
+        { key: "real", label: "Inventario real" },
+        { key: "optimo", label: "Inventario óptimo", tipo: "prediccion" },
+      ],
+      filas: [
+        { sku: "SKU-1001", suc: "CDMX-01", real: 980, optimo: 1240 },
+        { sku: "SKU-1004", suc: "MTY-01", real: 612, optimo: 705 },
+        { sku: "SKU-1017", suc: "GDL-02", real: 344, optimo: 410 },
+      ],
+    });
+
+    // En fila: opciones de una lista (el nombre a la izquierda, el ID a la derecha)
+    document.getElementById("opciones").innerHTML = ["SKU-1001", "SKU-1004", "SKU-1009", "SKU-1017"].map((id, i) => `
+      <div class="pd-option${i === 0 ? " is-selected" : ""}" role="option" aria-selected="${i === 0}">
+        <span class="pd-check">${PD.ico("check")}</span>${PD.idNombre(id, productos[id], { forma: "fila" })}
+      </div>`).join("");
+
+    // En una línea: "Nombre (ID)" sin cambiar de fuente (títulos, tooltips, CSV)
+    document.getElementById("titulo-linea").textContent = PD.idNombre.texto("CDMX-01", sucursales["CDMX-01"]);
+    document.getElementById("sub-linea").textContent = "179 productos · Datos al 16 nov 2026";
+
+    // Eje de barras acostadas: en pila alineado a la derecha; sin nombre, solo el ID
+    const eje = [["CDMX-01", 18420, 72], ["MTY-01", 14960, 58], ["GDL-02", 10530, 41], ["PUE-03", 6880, 27]];
+    document.getElementById("eje").innerHTML = eje.map(([id, v, pct]) => `
+      <div class="demo-eje">${PD.idNombre(id, sucursales[id], { derecha: true })}
+        <span class="demo-eje__barra"><i style="width:${pct}%"></i>${PD.formato(v)}</span></div>`).join("");
+
+    // Columna angosta: solo el ID y el nombre en el tooltip
+    const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    PD.tabla("#angosta", {
+      titulo: "Ventas diarias por sucursal",
+      buscar: false, exportar: false,
+      columnas: [{ key: "suc", label: "Sucursal", render: (id) => PD.idNombre(id, sucursales[id], { forma: "id" }) },
+        ...dias.map((d) => ({ key: d, label: d }))],
+      filas: [
+        { suc: "CDMX-01", Lun: 142, Mar: 138, "Mié": 151, Jue: 149, Vie: 176, "Sáb": 201, Dom: 88 },
+        { suc: "MTY-01", Lun: 97, Mar: 102, "Mié": 99, Jue: 110, Vie: 131, "Sáb": 158, Dom: 64 },
+      ],
+    });
+    PD.icons();
+  </script>
+</body>
+</html>

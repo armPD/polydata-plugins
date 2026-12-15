@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posición en un rango</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    /* Solo del demo: el Panel que contiene la regla y la tarjeta de política (que no es un componente) */
+    .demo-pila { display: grid; gap: 12px; max-width: 860px; }
+    .demo-rango .pd-card__head { border-bottom: 0; padding-bottom: 0; }
+    .demo-rango .pd-card__body { padding: 4px 16px 14px; }
+    .demo-id { font: 600 14px/22px var(--font-mono); }
+    .demo-politica { padding: 12px 16px 14px; }
+    .demo-politica dl { margin: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+    .demo-politica dt { display: flex; align-items: center; gap: 2px; font: var(--text-body); color: var(--ink-muted); white-space: nowrap; }
+    .demo-politica dd { margin: 2px 0 0; }
+    .demo-politica .demo-cifra { font: 700 16px/20px var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .demo-politica .demo-tope dt { font: var(--text-body-strong); color: var(--ink); }
+    .demo-politica .demo-tope dt span { font: var(--text-caption); color: var(--ink-muted); margin-left: 4px; }
+    .demo-politica .demo-tope dd { font: var(--text-caption); color: var(--ink-muted); }
+    .demo-politica .demo-tope--primero { padding-left: 24px; border-left: 1px solid var(--border-soft); }
+    .demo-politica .pd-detalle__boton { width: 24px; height: 24px; }
+    .demo-politica .pd-detalle__boton svg { width: 16px; height: 16px; }
+    @media (max-width: 640px) {
+      .demo-politica dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+      .demo-politica .demo-tope--primero { padding-left: 0; border-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Dentro del rango, junto a la tarjeta de política de inventario (escrita en HTML, no es un componente)</h2>
+      <div class="demo-lienzo">
+        <div class="demo-pila">
+          <div data-demo-html>
+          <section class="pd-card demo-politica" aria-label="Política de inventario">
+            <p class="pd-label">Política de inventario</p>
+            <dl>
+              <div><dt>Lead time <span class="pd-detalle" data-titulo="Lead time">Los días que tarda en llegar un pedido desde que se pide.</span></dt><dd class="demo-cifra">7 días</dd></div>
+              <div><dt>Review period <span class="pd-detalle" data-titulo="Review period">Cada cuántos días se revisa el inventario y se hace un pedido.</span></dt><dd class="demo-cifra">14 días</dd></div>
+              <div class="demo-tope demo-tope--primero"><dt>Mínimo <span>· punto de reorden</span> <span class="pd-detalle" data-titulo="Mínimo · punto de reorden">Cuando el inventario baja de aquí, se pide. Cubre la demanda del lead time más el safety stock.</span></dt><dd>Demanda de 7 días + safety stock</dd></div>
+              <div class="demo-tope"><dt>Máximo <span>· inventario óptimo</span> <span class="pd-detalle" data-titulo="Máximo · inventario óptimo">Hasta dónde se pide. Cubre la demanda del lead time más el review period, más el safety stock.</span></dt><dd>Demanda de 21 días + safety stock</dd></div>
+            </dl>
+          </section>
+          </div>
+
+          <section class="pd-card demo-rango">
+            <div class="pd-card__head pd-card__head--split">
+              <div><h3 class="pd-card__title">Inventario de <span class="demo-id">SKU-1001</span> en <span class="demo-id">CEDIS-MTY</span></h3><p class="pd-card__conteos">Piezas · nivel de servicio 95 %</p></div>
+              <span class="pd-status pd-status--ok">Dentro del rango</span>
+            </div>
+            <div class="pd-card__body"><div id="rango-dentro"></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Debajo del mínimo (subabasto, status-error) y arriba del máximo (sobreabasto, status-warning)</h2>
+      <div class="demo-lienzo">
+        <div class="demo-pila">
+          <section class="pd-card demo-rango">
+            <div class="pd-card__head pd-card__head--split">
+              <div><h3 class="pd-card__title">Inventario de <span class="demo-id">SKU-1002</span> en <span class="demo-id">CEDIS-MTY</span></h3><p class="pd-card__conteos">Piezas · faltan 830 piezas para el mínimo</p></div>
+              <span class="pd-status pd-status--error">Debajo del mínimo</span>
+            </div>
+            <div class="pd-card__body"><div id="rango-debajo"></div></div>
+          </section>
+          <section class="pd-card demo-rango">
+            <div class="pd-card__head pd-card__head--split">
+              <div><h3 class="pd-card__title">Inventario de <span class="demo-id">SKU-1003</span> en <span class="demo-id">CEDIS-MTY</span></h3><p class="pd-card__conteos">Piezas · 790 piezas arriba del máximo</p></div>
+              <span class="pd-status pd-status--warning">Arriba del máximo</span>
+            </div>
+            <div class="pd-card__body"><div id="rango-arriba"></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Con "Después" y la regla ajustada (no empieza en 0; el pie lo dice)</h2>
+      <div class="demo-lienzo">
+        <div class="demo-pila">
+          <section class="pd-card demo-rango">
+            <div class="pd-card__head pd-card__head--split">
+              <div><h3 class="pd-card__title">Inventario de <span class="demo-id">CEDIS-MTY</span></h3><p class="pd-card__conteos">Piezas, todos los productos · después de liberar 31,500 piezas de sobreabasto</p></div>
+              <span class="pd-status pd-status--warning">Arriba del máximo</span>
+            </div>
+            <div class="pd-card__body"><div id="rango-despues"></div></div>
+            <div class="pd-card__foot">La franja es la suma de los mínimos y máximos · la regla empieza en 40,000 piezas</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Con el reparto por estatus; al cambiar de CEDIS los rombos y tramos se mueven</h2>
+      <div class="demo-lienzo">
+        <div class="demo-pila">
+          <section class="pd-card demo-rango">
+            <div class="pd-card__head pd-card__head--split">
+              <div><h3 class="pd-card__title">Inventario de <span class="demo-id" id="reparto-cedis">CEDIS-GDL</span></h3><p class="pd-card__conteos">Piezas, todos los productos · nivel de servicio 95 %</p></div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="pd-status pd-status--ok" id="reparto-estado">Dentro del rango</span><div id="reparto-selector"></div></div>
+            </div>
+            <div class="pd-card__body"><div id="rango-reparto"></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Un producto en un CEDIS: el Panel (título, Estado y pie) va escrito en la página
+    PD.posicionRango("#rango-dentro", { valor: 1640, minimo: 975, maximo: 2165, rotulo: "Hoy" });
+    PD.posicionRango("#rango-debajo", { valor: 410, minimo: 1240, maximo: 2980 });
+    PD.posicionRango("#rango-arriba", { valor: 2310, minimo: 640, maximo: 1520 });
+
+    // Todo el CEDIS: el inventario después de liberar el sobreabasto, con la regla ajustada
+    PD.posicionRango("#rango-despues", {
+      valor: 118400, minimo: 48600, maximo: 92300,
+      despues: { valor: 86900, rotulo: "Después" },
+      ajustar: true,
+    });
+
+    // Con el reparto de los productos del CEDIS por estatus
+    const porCedis = {
+      "CEDIS-GDL": {
+        valor: 52750, minimo: 36400, maximo: 68900,
+        rotuloReparto: "146 productos de CEDIS-GDL por estatus",
+        reparto: [
+          { estado: "error", n: 31 },
+          { estado: "ok", n: 97 },
+          { estado: "warning", n: 18, detalle: "4,860 piezas de más" },
+        ],
+      },
+      "CEDIS-CDMX": {
+        valor: 31200, minimo: 44800, maximo: 81500,
+        rotuloReparto: "182 productos de CEDIS-CDMX por estatus",
+        reparto: [
+          { estado: "error", n: 88 },
+          { estado: "ok", n: 71 },
+          { estado: "warning", n: 23, detalle: "2,140 piezas de más" },
+        ],
+      },
+      "CEDIS-MTY": {
+        valor: 74900, minimo: 28300, maximo: 57600,
+        rotuloReparto: "128 productos de CEDIS-MTY por estatus",
+        reparto: [
+          { estado: "error", n: 9 },
+          { estado: "ok", n: 54 },
+          { estado: "warning", n: 65, detalle: "19,750 piezas de más" },
+        ],
+      },
+    };
+    const rango = PD.posicionRango("#rango-reparto", porCedis["CEDIS-GDL"]);
+    PD.segmentado("#reparto-selector", {
+      opciones: Object.keys(porCedis).map((c) => ({ valor: c, texto: c })),
+      onCambio: (cedis) => {
+        rango.actualizar(porCedis[cedis]);
+        document.getElementById("reparto-cedis").textContent = cedis;
+        const { valor, minimo, maximo } = porCedis[cedis];
+        const [tipo, texto] = valor < minimo ? ["error", "Debajo del mínimo"] : valor > maximo ? ["warning", "Arriba del máximo"] : ["ok", "Dentro del rango"];
+        const estado = document.getElementById("reparto-estado");
+        estado.className = `pd-status pd-status--${tipo}`;
+        estado.textContent = texto;
+      },
+    });
+  </script>
+</body>
+</html>

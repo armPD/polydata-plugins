@@ -1,0 +1,12 @@
+{
+ "categoria": "cobranza",
+ "tipo": "facturas_arm",
+ "asunto": "Facturas ARM (Polydata) · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "mes": "[mes]",
+ "modulos": ["[módulo 1]", "[módulo 2]", "[módulo 3]"],
+ "cierre": "Favor de confirmar acuse de recibo, muchas gracias.",
+ "archivos": [],
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

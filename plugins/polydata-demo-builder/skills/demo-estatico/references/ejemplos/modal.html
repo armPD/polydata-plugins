@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Confirmar, mostrar un detalle y confirmar algo que se borra</h2>
+      <div class="demo-lienzo pd-row">
+        <button type="button" class="pd-btn pd-btn--primary" id="b1">Recalcular inventario</button>
+        <button type="button" class="pd-btn pd-btn--secondary" id="b2">Ver detalle de SKU-1001</button>
+        <button type="button" class="pd-btn pd-btn--danger" id="b3">Empezar de nuevo</button>
+      </div>
+    </section>
+  </main>
+  <script data-demo>
+    document.getElementById("b1").onclick = () => PD.modal({
+      titulo: "¿Recalcular el inventario óptimo?",
+      contenido: `<p>Se recalcula para las 48 sucursales con el nivel de servicio que elegiste (95 %).</p>
+        <p class="pd-modal__sec">Tarda unos minutos. Mientras, sigues viendo los resultados actuales.</p>`,
+      acciones: [
+        { texto: "Cancelar", variante: "secondary" },
+        { texto: "Recalcular", variante: "primary", icono: "refresh-cw", onClick: () => PD.aviso("Demo: inventario recalculado", { tipo: "ok" }) },
+      ],
+    });
+    document.getElementById("b2").onclick = () => PD.modal({
+      titulo: "SKU-1001 · CDMX-01",
+      contenido: `<p>Predicción: <b style="color:var(--data-forecast)">1,240</b> piezas</p>
+        <p>Inventario de seguridad: <b>186</b> piezas</p>
+        <p>Inventario óptimo: <b style="color:var(--data-forecast)">1,426</b> piezas</p>`,
+      acciones: [],
+    });
+    document.getElementById("b3").onclick = () => PD.modal({
+      titulo: "¿Empezar una conversación nueva?",
+      contenido: `<p>Se borra la conversación actual con el agente y no se puede recuperar.</p>
+        <p class="pd-modal__sec">Tus filtros y la tabla de reabasto se conservan.</p>`,
+      acciones: [
+        { texto: "Cancelar", variante: "secondary" },
+        { texto: "Empezar de nuevo", variante: "danger", onClick: () => PD.aviso("Demo: conversación borrada") },
+      ],
+    });
+  </script>
+</body>
+</html>

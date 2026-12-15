@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lo que ves</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>En columna, bajo los filtros: uno por renglón (cambia con los filtros) y 2×2 con filtros puestos</h2>
+      <div class="demo-lienzo" style="min-height:560px">
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+          <div id="columna" style="width:260px"></div>
+          <div id="columna-2x2" style="width:260px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>En el encabezado, a la derecha del título (4 conteos en el Replenisher; 3 con CEDIS y el botón de la sección)</h2>
+      <div class="demo-lienzo">
+        <div id="sec-reabasto"></div>
+        <div id="sec-cedis" style="margin-top:24px"></div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Catálogo de ejemplo: 8 categorías, 179 productos, 6 regiones y 43 sucursales
+    const categorias = ["Analgésicos", "Antigripales", "Antibióticos", "Vitaminas", "Dermatológicos", "Gastrointestinales", "Higiene", "Bebés"];
+    const regiones = ["Norte", "Noreste", "Occidente", "Centro", "Sur", "Sureste"];
+    const productos = Array.from({ length: 179 }, (_, i) => ({ id: `SKU-${1001 + i}`, cat: categorias[i % 8] }));
+    const sucursales = Array.from({ length: 43 }, (_, i) => ({ id: `SUC-${String(i + 1).padStart(2, "0")}`, reg: regiones[i % 6] }));
+
+    const conteos = (sel = {}) => {
+      const cats = sel.cat?.length ? sel.cat : categorias;
+      const regs = sel.reg?.length ? sel.reg : regiones;
+      const prods = productos.filter((p) => cats.includes(p.cat) && (!sel.prod?.length || sel.prod.includes(p.id)));
+      const sucs = sucursales.filter((s) => regs.includes(s.reg) && (!sel.suc?.length || sel.suc.includes(s.id)));
+      return [
+        { icono: "folder-tree", cifra: new Set(prods.map((p) => p.cat)).size, total: 8, palabra: ["categoría", "categorías"] },
+        { icono: "package", cifra: prods.length, total: 179, palabra: ["producto", "productos"] },
+        { icono: "map-pin", cifra: new Set(sucs.map((s) => s.reg)).size, total: 6, palabra: ["región", "regiones"] },
+        { icono: "store", cifra: sucs.length, total: 43, palabra: ["sucursal", "sucursales"] },
+      ];
+    };
+
+    const campos = [
+      { id: "cat", etiqueta: "Categoría", opciones: categorias, placeholder: "Todas las categorías", resumen: "categorías" },
+      { id: "prod", etiqueta: "Producto", opciones: productos.map((p) => p.id), placeholder: "Todos los productos", resumen: "productos" },
+      { id: "reg", etiqueta: "Región", opciones: regiones, placeholder: "Todas las regiones", resumen: "regiones" },
+      { id: "suc", etiqueta: "Sucursal", opciones: sucursales.map((s) => s.id), placeholder: "Todas las sucursales", resumen: "sucursales" },
+    ];
+
+    // Uno por renglón: va dentro de la tarjeta de filtros y se actualiza con cada filtro aplicado
+    const filtros = PD.filtros("#columna", { campos, onCambio: (estado) => lqv.actualizar(conteos(estado)) });
+    const lqv = PD.loQueVes(filtros.el, { forma: "columna", conteos: conteos() });
+
+    // 2×2: con Analgésicos y Antigripales en la región Norte
+    const puestos = { cat: ["Analgésicos", "Antigripales"], reg: ["Norte"] };
+    const filtros2 = PD.filtros("#columna-2x2", { campos: campos.map((c) => ({ ...c, seleccion: puestos[c.id] || [] })) });
+    PD.loQueVes(filtros2.el, { forma: "2x2", conteos: conteos(puestos) });
+
+    // En el encabezado: se monta en el lado derecho del título de la sección
+    const sec = PD.seccion("#sec-reabasto", { titulo: "Plan de reabasto", subtitulo: ["Nivel de servicio 95 %", "Datos al 16 nov 2026"] });
+    PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: conteos() });
+
+    const secCedis = PD.seccion("#sec-cedis", { titulo: "Abasto a CEDIS", subtitulo: "Datos al 16 nov 2026" });
+    const derecha = secCedis.querySelector("[data-derecha]");
+    PD.loQueVes(derecha, {
+      forma: "encabezado",
+      conteos: [
+        { icono: "folder-tree", cifra: 3, total: 8, palabra: ["categoría", "categorías"] },
+        { icono: "package", cifra: 64, total: 179, palabra: ["producto", "productos"] },
+        { icono: "warehouse", cifra: 3, total: 3, palabra: "CEDIS" },
+      ],
+    });
+    derecha.appendChild(PD.html(`<button type="button" class="pd-btn pd-btn--secondary">${PD.ico("download")}Exportar</button>`));
+    PD.icons();
+  </script>
+</body>
+</html>

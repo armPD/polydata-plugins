@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selector de día</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Fecha de consulta (solo días con rutas)</h2>
+      <div class="demo-lienzo pd-row" id="dia"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-dia">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Rango de fechas</h2>
+      <div class="demo-lienzo pd-row" id="rango"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink)">Demo · aplicado: <span id="salida-rango">—</span></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Vacío: al entrar sin fecha y después de «Limpiar todo» (configuración del Router)</h2>
+      <div class="demo-lienzo pd-row" id="vacio" style="align-items:flex-end">
+        <button type="button" class="pd-btn pd-btn--danger" id="limpiar"><i data-lucide="eraser"></i>Limpiar todo</button>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin restricción de días</h2>
+      <div class="demo-lienzo pd-row" id="libre"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Solo el calendario: PD.calendario()</h2>
+      <div class="demo-lienzo pd-row" id="suelto"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // El demo muestra el valor como se lee en el botón y, aparte, lo que recibe onCambio
+    const mostrar = (id, v) => {
+      const el = document.getElementById(id);
+      const visible = el.closest(".demo-caso").querySelector(".pd-semanas__valor").textContent;
+      el.innerHTML = `${visible} <span style="color:var(--ink-muted)">· onCambio recibe</span> <code>${typeof v === "string" ? v : JSON.stringify(v)}</code>`;
+    };
+    // Días con rutas calculadas en noviembre y diciembre 2026
+    const fechas = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27",
+                    "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-07", "2026-12-08",
+                    "2026-12-09", "2026-12-10", "2026-12-14", "2026-12-15", "2026-12-16"];
+
+    const dia = PD.calendarioFechas("#dia", {
+      valor: "2026-12-03",
+      disponibles: fechas,
+      onCambio: (f) => mostrar("salida-dia", f),
+    });
+    mostrar("salida-dia", dia.valor());
+
+    const rangoDias = PD.calendarioFechas("#rango", {
+      rango: true,
+      inicio: "2026-12-01",
+      fin: "2026-12-10",
+      disponibles: fechas,
+      onCambio: (v) => mostrar("salida-rango", v),
+    });
+    mostrar("salida-rango", rangoDias.valor());
+
+    const vacio = PD.calendarioFechas("#vacio", { disponibles: fechas });
+    vacio.el.parentElement.prepend(vacio.el); // selector a la izquierda y "Limpiar todo" a su derecha, alineados abajo
+    document.getElementById("limpiar").onclick = () => vacio.fijar(null);
+
+    PD.calendarioFechas("#libre", { valor: new Date() });
+
+    PD.calendario("#suelto", { disponibles: fechas, valor: "2026-12-09" });
+  </script>
+</body>
+</html>

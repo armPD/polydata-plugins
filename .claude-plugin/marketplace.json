@@ -1,0 +1,19 @@
+{
+  "name": "polydata-plugins",
+  "description": "Plugins de Claude Code de Polydata.",
+  "owner": {
+    "name": "Mayra Teresa Choxóm"
+  },
+  "plugins": [
+    {
+      "name": "polydata-correos",
+      "source": "./plugins/polydata-correos",
+      "description": "Crea como borrador en Gmail los correos de Polydata (alcance, reentrenamiento ARM, propuestas, cobranza y activación ARM) con la imagen de la marca. Nunca envía."
+    },
+    {
+      "name": "polydata-demo-builder",
+      "source": "./plugins/polydata-demo-builder",
+      "description": "Arma demos estáticas con la imagen del design system de Polydata y las pantallas del PAIS, con datos ficticios por giro."
+    }
+  ]
+}

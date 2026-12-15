@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Polydata Router · pantalla de ejemplo</title>
+<link rel="stylesheet" href="../_base/vendor/fuentes.css" />
+<link rel="stylesheet" href="../_base/polydata.css" />
+<link rel="stylesheet" href="../_base/pantalla.css" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../_base/vendor/lucide.min.js"></script>
+<script src="../_base/vendor/chart.umd.min.js"></script>
+<script src="../_base/polydata.js"></script>
+<script src="../_base/datos/farmacia.js"></script>
+</head>
+<body>
+  <!-- Pantalla de ejemplo del PAIS: Router (Routes e Impact) con datos ficticios, armada solo con la Biblioteca Polydata.
+       Para un mockup nuevo, copia esta página y cambia textos, datos y secciones.
+       En el PAIS el día, el filtro de vehículos y "Cargar rutas" son tres piezas; aquí van juntas en PD.tarjetaConfiguracion. -->
+
+  <main class="pp-pagina">
+    <!-- Routes: rutas por día -->
+    <section data-vista="routes">
+      <div id="rt-titulo"></div>
+      <div class="pp-cuerpo">
+        <aside class="pp-lado"><div id="rt-config"></div></aside>
+        <div class="pp-contenido">
+          <div id="rt-kpis"></div>
+          <section class="pd-card" id="rt-mapa-card" hidden>
+            <div class="pd-card__head"><h3 class="pd-card__title">Mapa de rutas</h3></div>
+            <div class="pd-card__body" id="rt-mapa"></div>
+          </section>
+          <div id="rt-detalle-titulo"></div>
+          <div id="rt-tarjetas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact: kilómetros con routing óptimo vs tradicional -->
+    <section data-vista="impact" hidden>
+      <div id="imp-titulo"></div>
+      <div class="pp-contenido">
+        <div id="imp-stats"></div>
+        <div id="imp-grafica"></div>
+        <div id="imp-grafica-ahorro"></div>
+        <div id="imp-tabla"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pd-footer">© Polydata 2026</footer>
+  <button class="pd-scrolltop" type="button" aria-label="Volver arriba"><i data-lucide="arrow-up"></i></button>
+
+  <script>
+    /* ---------- Datos ficticios (fijos: la página se ve igual cada vez) ---------- */
+    let semilla = 31;
+    const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    const SUCURSALES = window.GIRO.sucursales, CEDIS = window.GIRO.cedis; // de _base/datos/<giro>.js
+
+    /* Coordenadas ficticias (Valle de México), fuera del bloque de giro: 6 bodegas y 15 puntos de parada que se reparten por posición */
+    const GEO_BODEGAS = [
+      { lat: 19.5050, lon: -99.1900 }, { lat: 19.3300, lon: -99.0800 }, { lat: 19.4700, lon: -99.0300 },
+      { lat: 19.3600, lon: -99.2300 }, { lat: 19.5300, lon: -99.1000 }, { lat: 19.3000, lon: -99.1500 },
+    ];
+    const GEO_PARADAS = [
+      { lat: 19.4330, lon: -99.1960 }, { lat: 19.4040, lon: -99.1700 }, { lat: 19.4900, lon: -99.1200 },
+      { lat: 19.3470, lon: -99.1620 }, { lat: 19.4500, lon: -99.0800 }, { lat: 19.5100, lon: -99.2300 },
+      { lat: 19.3800, lon: -99.1200 }, { lat: 19.4200, lon: -99.1300 }, { lat: 19.3250, lon: -99.1850 },
+      { lat: 19.5000, lon: -99.1650 }, { lat: 19.4150, lon: -99.0500 }, { lat: 19.3650, lon: -99.2550 },
+      { lat: 19.4620, lon: -99.1450 }, { lat: 19.3900, lon: -99.0700 }, { lat: 19.3600, lon: -99.2750 },
+    ];
+
+    const nf = (v, d = 0) => v.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const sumaDe = (a) => a.reduce((s, v) => s + v, 0);
+    const km = (a, b) => {
+      const r = (g) => (g * Math.PI) / 180;
+      const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.sin(r(b.lon - a.lon) / 2) ** 2 * Math.cos(r(a.lat)) * Math.cos(r(b.lat));
+      return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h))) * 1.3; // x1.3: las calles no son línea recta
+    };
+
+    /* ---------- Plan de rutas por día: 4 vehículos, cada uno sale de un CEDIS ---------- */
+    const FECHAS = ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"];
+    const VEHICULOS = Array.from({ length: Math.min(4, Math.max(CEDIS.length, 1)) }, (_, i) => ({
+      valor: `VAN-0${i + 1}`,
+      bodega: `Bodega ${CEDIS[i % CEDIS.length][1]}`,
+      inicio: GEO_BODEGAS[i % GEO_BODEGAS.length],
+    }));
+    const planDelDia = (d) => {
+      const orden = SUCURSALES.map((_, i) => (i + d * 3) % SUCURSALES.length);
+      const nVans = Math.min(VEHICULOS.length, 3 + (d % 2));
+      const por = Math.ceil(orden.length / nVans);
+      return VEHICULOS.slice(0, nVans).map((v, vi) => {
+        const paradas = orden.slice(vi * por, (vi + 1) * por).map((k, j) => ({
+          seq: j + 1, cliente: SUCURSALES[k][1], lat: GEO_PARADAS[k % GEO_PARADAS.length].lat, lon: GEO_PARADAS[k % GEO_PARADAS.length].lon,
+        }));
+        let dist = 0, previo = v.inicio;
+        paradas.forEach((p) => { dist += km(previo, p); previo = p; });
+        if (paradas.length) dist += km(previo, v.inicio);
+        return { vanId: v.valor, bodega: v.bodega, inicio: v.inicio, distanciaKm: Math.round(dist * 100) / 100, paradas };
+      }).filter((r) => r.paradas.length);
+    };
+    const PLAN = Object.fromEntries(FECHAS.map((f, d) => [f, planDelDia(d)]));
+
+    /* ---------- Header ---------- */
+    const TABS = [
+      { key: "routes", label: "Routes", icon: "map-pinned" },
+      { key: "impact", label: "Impact", icon: "activity" },
+    ];
+    // "#impact" en la URL abre directo esa pestaña
+    const INICIAL = TABS.some((t) => t.key === location.hash.slice(1)) ? location.hash.slice(1) : "routes";
+    PD.header({
+      destino: "body",
+      modulo: "Router",
+      iconoPD: "../_base/img/IconoPD.png",
+      logo: "../_base/img/logos/router-blanco.png", // logo del módulo en blanco, en lugar del nombre
+      cliente: "../_base/img/Cliente_x.png",
+      tabs: TABS,
+      activa: INICIAL,
+      sesion: { correo: "usuario@cliente.mx" },
+      onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
+    });
+    const hechas = {};
+    function mostrar(key) {
+      document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
+      if (!hechas[key]) { hechas[key] = true; ({ routes: armarRutas, impact: armarImpacto })[key](); }
+      document.title = `Polydata Router | ${TABS.find((t) => t.key === key).label}`;
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Routes: rutas por día ---------- */
+    function armarRutas() {
+      PD.seccion("#rt-titulo", { titulo: "Rutas por día", subtitulo: ["Elige el día y los vehículos, y carga las rutas que armó el modelo."] });
+
+      const vacia = (id) => { const e = document.querySelector(id); e.innerHTML = ""; return e; };
+      const pintar = (fecha, seleccion) => {
+        const rutas = (PLAN[fecha] || []).filter((r) => seleccion.includes(r.vanId));
+        if (!rutas.length) {
+          const err = new Error(`No hay rutas para ${PD.fecha(fecha, { day: "numeric", month: "long" })}`);
+          err.detalle = "Elige otro día u otros vehículos.";
+          throw err;
+        }
+        const paradas = sumaDe(rutas.map((r) => r.paradas.length));
+        vacia("#rt-kpis");
+        PD.kpiInline("#rt-kpis", [
+          { icono: "store", valor: paradas, texto: "sucursales atendidas" },
+          { icono: "truck", valor: rutas.length, texto: "vehículos usados" },
+          { icono: "trending-up", valor: Math.round(sumaDe(rutas.map((r) => r.distanciaKm))), texto: "km totales" },
+        ]);
+        document.getElementById("rt-mapa-card").hidden = false;
+        vacia("#rt-mapa");
+        PD.mapaRutas("#rt-mapa", { rutas, centro: [-99.13, 19.42], zoom: 10 });
+        vacia("#rt-detalle-titulo");
+        PD.seccion("#rt-detalle-titulo", { titulo: "Detalle de rutas", subtitulo: [`${rutas.length} ${rutas.length === 1 ? "ruta" : "rutas"}`, fecha] });
+        vacia("#rt-tarjetas");
+        PD.tarjetasRuta("#rt-tarjetas", { rutas: rutas.map((r) => ({ vanId: r.vanId, bodega: r.bodega, distanciaKm: r.distanciaKm, paradas: r.paradas.map((p) => p.cliente) })) });
+        PD.icons();
+      };
+
+      const fechaInicial = FECHAS[FECHAS.length - 1]; // como en el PAIS: abre con el día más reciente ya cargado
+      PD.tarjetaConfiguracion("#rt-config", {
+        vehiculos: VEHICULOS.map((v) => ({ valor: v.valor, bodega: v.bodega })),
+        fechas: FECHAS, fecha: fechaInicial, requiereFecha: true, vacio: false,
+        onCargar: (seleccion, fecha) => new Promise((ok, falla) => setTimeout(() => {
+          try { pintar(fecha, seleccion); ok(); } catch (e) { falla(e); }
+        }, 800)),
+      });
+      pintar(fechaInicial, VEHICULOS.map((v) => v.valor));
+    }
+
+    /* ---------- Impact: routing óptimo vs tradicional ---------- */
+    function armarImpacto() {
+      // 30 días operativos: kilómetros con el routing tradicional y con el óptimo (entre 14 y 28 % menos)
+      const DIAS = Array.from({ length: 30 }, (_, i) => `2026-10-${String(i + 1).padStart(2, "0")}`);
+      const BASAL = DIAS.map(() => Math.round((380 + azar() * 150) * 100) / 100);
+      const IA = BASAL.map((b) => Math.round(b * (0.72 + azar() * 0.14) * 100) / 100);
+      const AHORRO = BASAL.map((b, i) => Math.round((b - IA[i]) * 100) / 100);
+      const sumaIA = sumaDe(IA), sumaBasal = sumaDe(BASAL), ahorroTotal = sumaBasal - sumaIA;
+
+      PD.seccion("#imp-titulo", { titulo: "Impacto del ruteo", subtitulo: [`${nf(DIAS.length)} días operativos`, "kilómetros recorridos"] });
+
+      PD.statsImpacto("#imp-stats", [
+        { icono: "calendar-days", titulo: "Días operativos", valor: nf(DIAS.length), unidad: "días" },
+        { icono: "zap", titulo: "Routing óptimo", valor: nf(sumaIA), unidad: "km" },
+        { icono: "route", titulo: "Routing tradicional", valor: nf(sumaBasal), unidad: "km" },
+        { icono: "trending-up", titulo: "Optimización neta", valor: nf(ahorroTotal), unidad: "km", flecha: "abajo", bueno: true },
+        { icono: "trending-up", titulo: "Optimización diaria", valor: nf(ahorroTotal / DIAS.length), unidad: "km/día", flecha: "abajo", bueno: true },
+        { icono: "trending-up", titulo: "Optimización global", valor: nf((ahorroTotal / sumaBasal) * 100, 1), unidad: "%", flecha: "abajo", bueno: true },
+      ], { layout: "3" });
+
+      PD.grafica("#imp-grafica", {
+        tipo: "linea", titulo: "Routing óptimo vs routing tradicional", subtitulo: "Kilómetros por día",
+        etiquetas: DIAS,
+        series: [
+          { nombre: "Routing óptimo", datos: IA, papel: "prediccion" },
+          { nombre: "Routing tradicional", datos: BASAL, papel: "comparacion" },
+        ],
+        ejeX: "Fecha", ejeY: "Kilómetros", nombreEtiquetas: "Fecha", archivo: "impacto_rutas_km", expandible: true,
+      });
+
+      PD.grafica("#imp-grafica-ahorro", {
+        tipo: "linea", titulo: "Optimización diaria", subtitulo: "Kilómetros que se ahorran cada día contra el routing tradicional",
+        etiquetas: DIAS, alto: 200,
+        series: [{ nombre: "Optimización diaria", datos: AHORRO, papel: "prediccion" }],
+        nombreEtiquetas: "Fecha", archivo: "impacto_rutas_optimizacion", expandible: true,
+      });
+
+      const filas = DIAS.map((f, i) => ({ fecha: f, ia: IA[i], basal: BASAL[i], pct: (AHORRO[i] / BASAL[i]) * 100 }));
+      PD.tabla("#imp-tabla", {
+        titulo: "Detalle por día", subtitulo: "Kilómetros recorridos con cada routing y qué tanto se optimiza",
+        columnas: [
+          { key: "i", label: "#", tipo: "indice" },
+          { key: "fecha", label: "Fecha" },
+          { key: "ia", label: "Routing óptimo (km)", tipo: "prediccion", alinear: "right", render: (v) => nf(v, 2) },
+          { key: "basal", label: "Routing tradicional (km)", tipo: "comparacion", alinear: "right", render: (v) => nf(v, 2) },
+          { key: "pct", label: "Optimización (%)", alinear: "right", render: (v) => `${v > 0 ? "▼" : "▲"} ${nf(Math.abs(v), 1)} %` },
+        ],
+        filas, porPagina: 10, nombreArchivo: "impacto_rutas",
+        totales: [{ etiqueta: "Días", valor: String(filas.length) }, { etiqueta: "Routing óptimo (km)", key: "ia" }, { etiqueta: "Routing tradicional (km)", key: "basal" }],
+      });
+      PD.icons();
+    }
+
+    mostrar(INICIAL);
+    PD.icons();
+  </script>
+</body>
+</html>

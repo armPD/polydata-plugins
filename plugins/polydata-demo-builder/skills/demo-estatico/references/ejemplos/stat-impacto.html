@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stat de impacto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Fila de 3 (Router)</h2>
+      <div class="demo-lienzo" id="tres"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Fila de 5 con alertas (píldora Estado, nada parpadea)</h2>
+      <div class="demo-lienzo" id="cinco"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrita en HTML</h2>
+      <div class="demo-lienzo" data-demo-html>
+        <div class="pd-stat" style="max-width:380px">
+          <div class="pd-stat__cuerpo">
+            <div class="pd-stat__icono-caja"><div class="pd-stat__icono"><i data-lucide="route"></i></div></div>
+            <p class="pd-stat__titulo">Distancia ahorrada</p>
+            <div class="pd-stat__valor-caja">
+              <span class="pd-stat__flecha">▼</span>
+              <span class="pd-stat__valor">128</span>
+              <span class="pd-stat__unidad">km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const un = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); // 1 decimal
+
+    PD.statsImpacto("#tres", [
+      { icono: "route", titulo: "Distancia ahorrada", valor: 128, unidad: "km", flecha: "abajo" },
+      { icono: "clock", titulo: "Días de operación", valor: 22, unidad: "días", color: "azul" },
+      { icono: "gauge", titulo: "Promedio diario", valor: 14.2, formato: un, unidad: "km/día" },
+    ]);
+
+    PD.statsImpacto("#cinco", [
+      { icono: "package", titulo: "Fill rate", valor: 97.4, formato: un, unidad: "%", flecha: "arriba", color: "azul" },
+      { icono: "route", titulo: "Distancia ahorrada", valor: 312, unidad: "km", flecha: "abajo", alerta: true },
+      { icono: "triangle-alert", titulo: "Venta negada", valor: 8.6, formato: un, unidad: "%", alerta: "critica" },
+      { icono: "clock", titulo: "Cobertura", valor: 3, unidad: "días", alerta: "advertencia" },
+      { icono: "truck", titulo: "Vehículos usados", valor: 6, unidad: "de 8" },
+    ], { layout: "5" });
+  </script>
+</body>
+</html>

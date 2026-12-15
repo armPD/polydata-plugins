@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de productos en alerta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+  <style>
+    /* Solo para la demo: las dos tarjetas lado a lado como en Buyer/Supplier */
+    .demo-par { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .demo-par > * { min-width: 0; }
+    .demo-hueco { display: flex; align-items: center; justify-content: center; min-height: 320px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink-muted); font: var(--text-caption); text-align: center; padding: 16px; }
+    @media (max-width: 699px) { .demo-par { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Compra (Buyer): conteo de Subabasto y lista de SKU, junto a la disponibilidad de inventario</h2>
+      <div class="demo-lienzo"><div class="demo-par"><div id="estado"></div><div id="alertas-compra"></div></div></div>
+    </section>
+    <section class="demo-caso">
+      <h2>Suministro (Supplier) con CEDIS y los dos conteos; sin productos en alerta</h2>
+      <div class="demo-lienzo"><div class="demo-par"><div id="alertas-suministro"></div><div id="alertas-vacia"></div></div></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const items = Array.from({ length: 14 }, (_, i) => ({ producto: `SKU-${1001 + i * 7}`, estatus: "Subabasto" }));
+    PD.listaAlertas("#alertas-compra", { titulo: "Productos que requieren compra", items });
+
+    const cedis = ["CDMX-01", "GDL-02", "MTY-03"];
+    PD.listaAlertas("#alertas-suministro", {
+      titulo: "Productos - CEDIS que requieren atención",
+      sobreabasto: true,
+      items: Array.from({ length: 9 }, (_, i) => ({
+        producto: `SKU-${1010 + i}`, cedis: cedis[i % 3], estatus: i % 3 === 1 ? "Sobreabasto" : "Subabasto",
+      })),
+    });
+
+    // Sin alertas
+    PD.listaAlertas("#alertas-vacia", { titulo: "Productos que requieren producción", items: [] });
+
+    // Gráfica de estado de inventario (otro componente); si no está cargado, un hueco.
+    if (PD.estadoInventario) {
+      try { PD.estadoInventario("#estado", { adecuado: 212, subabasto: 14, sobreabasto: 48 }); }
+      catch (e) { document.querySelector("#estado").innerHTML = '<div class="demo-hueco">Estado del inventario</div>'; }
+    } else {
+      document.querySelector("#estado").innerHTML = '<div class="demo-hueco">Estado del inventario<br>(PD.estadoInventario)</div>';
+    }
+  </script>
+</body>
+</html>

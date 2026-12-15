@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Cinco tipos</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <button class="pd-btn pd-btn--primary">Guardar</button>
+          <button class="pd-btn pd-btn--secondary"><i data-lucide="download"></i>Exportar</button>
+          <button class="pd-btn pd-btn--ghost"><i data-lucide="rotate-ccw"></i>Limpiar</button>
+          <button class="pd-btn pd-btn--danger"><i data-lucide="eraser"></i>Limpiar todo</button>
+          <button class="pd-btn pd-btn--link">Ver detalle</button>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Tamaños y estados</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <button class="pd-btn pd-btn--primary pd-btn--sm">Chico</button>
+          <button class="pd-btn pd-btn--primary">Normal</button>
+          <button class="pd-btn pd-btn--secondary pd-btn--icon" aria-label="Agregar" data-tooltip="Agregar"><i data-lucide="plus"></i></button>
+          <button class="pd-btn pd-btn--secondary pd-btn--sm pd-btn--icon" aria-label="Agregar" data-tooltip="Agregar"><i data-lucide="plus"></i></button>
+          <button class="pd-btn pd-btn--primary" disabled>Deshabilitado</button>
+          <button class="pd-btn pd-btn--primary is-procesando" aria-busy="true"><span class="pd-btn__spin"></span>Procesando…</button>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Las clases de antes siguen funcionando</h2>
+      <p style="margin:0 0 8px;font:var(--text-caption);color:var(--ink-muted)">cta y pill se ven como principal; outline, outline-navy y gradient como secundario; clear como terciario.</p>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <button class="pd-btn pd-btn--cta">Cargar rutas</button>
+          <button class="pd-btn pd-btn--pill">Iniciar sesión</button>
+          <button class="pd-btn pd-btn--outline-navy pd-btn--xs">Todos</button>
+          <button class="pd-btn pd-btn--gradient"><i data-lucide="warehouse"></i>Replenishment</button>
+          <button class="pd-btn pd-btn--clear"><i data-lucide="trash-2"></i>Limpiar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

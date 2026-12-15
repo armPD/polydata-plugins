@@ -1,0 +1,21 @@
+{
+ "categoria": "activacion",
+ "evento": "ajuste",
+ "asunto": "Ajuste de facturación ARM · [Cliente]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "modulo_texto": "[módulo]",
+ "comparativo": {
+  "campos": ["Paquete", "Monto mensual", "Inicio"],
+  "antes": {"Paquete": "[paquete anterior]", "Monto mensual": "$ [monto] + IVA", "Inicio": ""},
+  "ahora": {"Paquete": "[paquete actual]", "Monto mensual": "$ [monto] + IVA", "Inicio": "[fecha]"}
+ },
+ "facturas": [
+  {"titulo": "Próxima factura",
+   "tarjetas": [{"etiqueta": "Se envía", "valor": "[fecha]"}, {"etiqueta": "Monto", "valor": "$ [monto] + IVA"}],
+   "filas": [["Esquema anterior", "$ [monto] + IVA · del [fecha] al [fecha] ([días] días)"],
+             ["Nuevo esquema", "$ [monto] + IVA · del [fecha] al [fecha] ([días] días)"]]}
+ ],
+ "cierre": "Quedo a su disposición para cualquier duda o comentario.",
+ "firma": ["**Polydata** · Saludos cordiales."]
+}

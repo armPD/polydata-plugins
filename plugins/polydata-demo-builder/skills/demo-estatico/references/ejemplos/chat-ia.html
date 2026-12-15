@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Conversación con el agente: preguntas de ejemplo, Proceso y respuestas con cifras, gráfica o tabla</h2>
+      <div class="demo-lienzo" id="chat"></div>
+      <p style="margin:0;font:var(--text-caption);color:var(--ink-muted)">Demo: las respuestas son simuladas. Prueba "fill rate", "valor de inventario", "resumen", "categoría" o "2019"; "Conversaciones" abre el historial.</p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Gráficas dentro de una respuesta, con "Ampliar"</h2>
+      <div class="demo-lienzo" style="display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))" id="vizs"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    // Preguntas de ejemplo de features/replenisher/agent.tsx
+    PD.chatIA("#chat", {
+      modulo: "Replenisher",
+      avatar: "../../img/IconoPD.png",
+      sugerencias: [
+        "¿Cuáles son las 5 sucursales con mayores ingresos en los últimos 12 meses?",
+        "Ventas mensuales en lo que va del año",
+        "¿Qué 5 productos tienen mayor predicción de demanda el próximo mes?",
+        "¿Qué tiendas presentan una caída en ventas este semestre respecto al mismo semestre del año pasado?",
+      ],
+    });
+
+    const meses = ["May", "Jun", "Jul", "Ago", "Sep", "Oct"];
+    PD.vizChat("#vizs", { tipo: "barras", titulo: "Venta negada por mes", subtitulo: "Mayo a octubre 2026 · piezas",
+      etiquetas: meses, series: [{ nombre: "Piezas", datos: [2410, 2260, 2580, 2140, 1980, 2050], papel: "actual" }] });
+    PD.vizChat("#vizs", { tipo: "linea", titulo: "Inventario y punto de reorden", subtitulo: "SKU-1001 · CDMX-01 · piezas",
+      etiquetas: meses, series: [
+        { nombre: "Inventario", datos: [820, 760, 640, 910, 700, 560], papel: "actual" },
+        { nombre: "Punto de reorden", datos: [600, 600, 620, 620, 640, 640], papel: "compare" },
+      ] });
+    PD.vizChat("#vizs", { tipo: "barras-h", titulo: "Cobertura por sucursal", subtitulo: "Días de inventario · octubre 2026",
+      etiquetas: ["CDMX-01", "CDMX-07", "MTY-03", "GDL-02", "PUE-01", "QRO-04"],
+      series: [{ nombre: "Días", datos: [31, 27, 22, 18, 14, 9], papel: "actual" }] });
+    PD.vizChat("#vizs", { tipo: "dona", titulo: "Venta por canal", subtitulo: "Octubre 2026 · MXN", formato: "moneda",
+      etiquetas: ["Tienda", "E-commerce", "Mayoreo"], series: [{ nombre: "Venta", datos: [31200000, 8400000, 5100000] }] });
+  </script>
+</body>
+</html>

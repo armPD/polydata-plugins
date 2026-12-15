@@ -1,0 +1,74 @@
+{
+ "pd-buyer": {
+  "w": 194,
+  "h": 25
+ },
+ "mono-buyer": {
+  "w": 120,
+  "h": 38
+ },
+ "pd-discounter": {
+  "w": 243,
+  "h": 25
+ },
+ "mono-discounter": {
+  "w": 169,
+  "h": 38
+ },
+ "pd-forecaster": {
+  "w": 240,
+  "h": 25
+ },
+ "mono-forecaster": {
+  "w": 166,
+  "h": 38
+ },
+ "pd-pricer": {
+  "w": 197,
+  "h": 25
+ },
+ "mono-pricer": {
+  "w": 123,
+  "h": 38
+ },
+ "pd-producer": {
+  "w": 228,
+  "h": 25
+ },
+ "mono-producer": {
+  "w": 154,
+  "h": 38
+ },
+ "pd-recommender": {
+  "w": 246,
+  "h": 25
+ },
+ "mono-recommender": {
+  "w": 172,
+  "h": 38
+ },
+ "pd-replenisher": {
+  "w": 249,
+  "h": 25
+ },
+ "mono-replenisher": {
+  "w": 175,
+  "h": 38
+ },
+ "pd-router": {
+  "w": 199,
+  "h": 25
+ },
+ "mono-router": {
+  "w": 125,
+  "h": 38
+ },
+ "pd-supplier": {
+  "w": 217,
+  "h": 25
+ },
+ "mono-supplier": {
+  "w": 143,
+  "h": 38
+ }
+}

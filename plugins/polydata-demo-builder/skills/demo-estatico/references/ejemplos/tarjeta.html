@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Tarjeta con encabezado, cuerpo y pie</h2>
+      <div class="demo-lienzo">
+        <div class="pd-card" style="overflow:hidden" data-demo-html>
+          <div class="pd-card__head pd-card__head--split">
+            <h3 class="pd-card__title">Optimización de inventario<small>Todas las sucursales</small></h3>
+            <button class="pd-btn pd-btn--outline pd-btn--sm"><i data-lucide="download"></i>Exportar</button>
+          </div>
+          <div class="pd-card__body">Contenido de la tarjeta (tabla, gráfica…)</div>
+          <div class="pd-card__foot">
+            <span><strong>36</strong> registros</span>
+            <span>Total predicción: <strong class="pd-card__total--prediccion">44,013</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="demo-caso">
+      <h2>Panel grande (antes con barra lateral)</h2>
+      <div class="demo-lienzo">
+        <section class="pd-panel" data-demo-html>
+          <p class="pd-label"><span class="pd-label__icon"><i data-lucide="folder-tree"></i></span>Categoría</p>
+          <hr class="pd-divider" />
+          <div class="pd-summary">
+            <div class="pd-summary__item"><span class="pd-summary__k">Categorías seleccionadas</span><span class="pd-summary__v">Todas</span></div>
+            <div class="pd-summary__item"><span class="pd-summary__k">Productos seleccionados</span><span class="pd-summary__v">12</span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

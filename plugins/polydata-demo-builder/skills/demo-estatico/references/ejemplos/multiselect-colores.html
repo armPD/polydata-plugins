@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiselect con colores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con selección: cada opción con su color de categoría (series-1…) por orden</h2>
+      <div class="demo-lienzo" style="min-height:420px">
+        <div style="max-width:380px" id="sucursales"></div>
+        <p style="margin:12px 0 0;font:var(--text-caption);color:var(--ink-muted)">Demo · aplicado: <b id="salida">—</b></p>
+      </div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Vacío, con un token propio por opción</h2>
+      <div class="demo-lienzo" style="min-height:380px">
+        <div style="max-width:380px" id="canales"></div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const salida = document.getElementById("salida");
+    const sucursales = PD.multiselectColores("#sucursales", {
+      etiqueta: "Sucursales",
+      opciones: ["CDMX-01", "CDMX-02", "GDL-01", "GDL-02", "MTY-01", "MTY-02", "PUE-01", "QRO-01", "TIJ-01", "MER-01"],
+      valor: ["CDMX-01", "GDL-01", "MTY-01", "PUE-01", "QRO-01"],
+      onCambio: (lista) => (salida.textContent = lista.length ? lista.join(", ") : "todas"),
+    });
+    salida.textContent = sucursales.valor().join(", ") || "todas";
+
+    PD.multiselectColores("#canales", {
+      etiqueta: "Canales de venta",
+      opciones: ["Tienda física", "E-commerce", "Mayoreo", "Marketplace"],
+      colores: { "Tienda física": "series-1", "E-commerce": "series-3", "Mayoreo": "series-5", "Marketplace": "series-6" },
+    });
+  </script>
+</body>
+</html>

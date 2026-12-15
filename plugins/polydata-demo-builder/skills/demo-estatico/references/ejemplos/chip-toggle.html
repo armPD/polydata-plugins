@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chip toggle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Con JavaScript: PD.chipToggle()</h2>
+      <div class="demo-lienzo pd-row" id="js"></div>
+      <p style="margin:0;font-size:13px;color:var(--pd-text-3)">Estado: <b id="salida">—</b></p>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Escrito en HTML (apagado y prendido)</h2>
+      <div class="demo-lienzo">
+        <div class="pd-row" data-demo-html>
+          <button class="pd-chip-toggle" aria-pressed="false" data-icono="zap"
+                  data-texto="Solo con oportunidad" data-texto-activo="Mostrando solo con oportunidad">Solo con oportunidad</button>
+          <button class="pd-chip-toggle" aria-pressed="true" data-icono="zap"
+                  data-texto="Solo con oportunidad" data-texto-activo="Mostrando solo con oportunidad">Mostrando solo con oportunidad</button>
+          <button class="pd-chip-toggle pd-chip-toggle--navy" aria-pressed="false" data-icono="eye-off" data-icono-activo="eye"
+                  data-texto="Ver fuera de mix (4)" data-texto-activo="Ocultar fuera de mix (4)">Ver fuera de mix (4)</button>
+          <button class="pd-chip-toggle pd-chip-toggle--navy" aria-pressed="true" data-icono="eye-off" data-icono-activo="eye"
+                  data-texto="Ver fuera de mix (4)" data-texto-activo="Ocultar fuera de mix (4)">Ocultar fuera de mix (4)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const salida = document.getElementById("salida");
+    PD.chipToggle("#js", {
+      texto: "Solo con oportunidad",
+      textoActivo: "Mostrando solo con oportunidad",
+      icono: "zap",
+      onCambio: (on) => (salida.textContent = `Solo con oportunidad: ${on ? "prendido" : "apagado"}`),
+    });
+    PD.chipToggle("#js", {
+      variante: "navy",
+      texto: "Ver fuera de mix (7)",
+      textoActivo: "Ocultar fuera de mix (7)",
+      icono: "eye-off",
+      iconoActivo: "eye",
+      onCambio: (on) => (salida.textContent = `Fuera de mix: ${on ? "visible" : "oculto"}`),
+    });
+  </script>
+</body>
+</html>

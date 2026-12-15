@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barras con marca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Por RV: el plan como barra y el real como marca, con tres métricas, ordenados por cuánto sube con el plan</h2>
+      <div class="demo-lienzo" id="rv"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Con grupos: un rótulo cada vez que cambia el grupo, ordenados por la barra</h2>
+      <div class="demo-lienzo" id="estados"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Ningún elemento con las dos cifras</h2>
+      <div class="demo-lienzo" id="vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const fuentesRv = [
+      { nombre: "Real (CRM)", corto: "Real", papel: "real" },
+      { nombre: "Plan del Router (predicción)", corto: "Plan", papel: "prediccion" },
+    ];
+    PD.barrasMarca("#rv", {
+      titulo: "Cobertura por RV",
+      subtitulo: "Real: promedio may – oct 2026. Plan: noviembre 2026.",
+      fuentes: fuentesRv,
+      metricas: [
+        { valor: "cobertura", texto: "Cobertura", formato: "pct100", maximo: 100 },
+        { valor: "visitasDia", texto: "Visitas por día", formato: "decimal" },
+        { valor: "frecuencia", texto: "Frecuencia", formato: "pct100", maximo: 100 },
+      ],
+      filas: [
+        { id: "RV-014", nombre: "Vendedor A", valores: { cobertura: [52, 81], visitasDia: [5.2, 7.1], frecuencia: [48, 77] } },
+        { id: "RV-007", nombre: "Vendedor B", valores: { cobertura: [60, 84], visitasDia: [6.0, 7.4], frecuencia: [55, 80] } },
+        { id: "RV-022", nombre: "Vendedor C", valores: { cobertura: [66, 86], visitasDia: [6.4, 7.2], frecuencia: [61, 83] } },
+        { id: "RV-003", nombre: "Vendedor D", valores: { cobertura: [71, 85], visitasDia: [6.9, 7.6], frecuencia: [70, 82] } },
+        { id: "RV-018", nombre: "Vendedor E", valores: { cobertura: [79, 88], visitasDia: [7.3, 7.7], frecuencia: [76, 86] } },
+        { id: "RV-011", nombre: "Vendedor F", valores: { cobertura: [84, 82], visitasDia: [7.8, 7.5], frecuencia: [83, 81] } },
+      ],
+    });
+
+    PD.barrasMarca("#estados", {
+      titulo: "Visitas por estado",
+      subtitulo: "Base: visitas de octubre 2026. Óptimo: lo que calcula el modelo para noviembre.",
+      fuentes: [
+        { nombre: "Visitas base", corto: "Base", papel: "real" },
+        { nombre: "Visitas óptimas (predicción)", corto: "Óptimo", papel: "prediccion" },
+      ],
+      orden: "barra",
+      formato: "num",
+      filas: [
+        { nombre: "Nuevo León", grupo: "Norte", valores: [1840, 2210] },
+        { nombre: "Chihuahua", grupo: "Norte", valores: [1220, 1180] },
+        { nombre: "Sonora", grupo: "Norte", valores: [960, 1130] },
+        { nombre: "Jalisco", grupo: "Occidente", valores: [2050, 2380] },
+        { nombre: "Michoacán", grupo: "Occidente", valores: [880, 1010] },
+        { nombre: "Ciudad de México", grupo: "Centro", valores: [2630, 2790] },
+        { nombre: "Puebla", grupo: "Centro", valores: [1150, 1340] },
+      ],
+    });
+
+    PD.barrasMarca("#vacio", {
+      titulo: "Cobertura por RV", subtitulo: "Ningún RV tiene historia en el CRM",
+      fuentes: fuentesRv, formato: "pct100", maximo: 100,
+      filas: [{ id: "RV-030", nombre: "Vendedor G", valores: [null, 74] }],
+    });
+  </script>
+</body>
+</html>

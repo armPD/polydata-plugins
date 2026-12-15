@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientes de un producto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../polydata.css" />
+<link rel="stylesheet" href="../_demo/demo.css" />
+<script src="../lista.js"></script>
+<script src="https://unpkg.com/lucide@0.513.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_demo/demo.js"></script>
+<script src="../polydata.js"></script>
+</head>
+<body>
+  <main id="vista">
+    <section class="demo-caso">
+      <h2>Introducciones: en qué tops aparece el producto</h2>
+      <div class="demo-lienzo" id="intro"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Recompra: en mix, cantidad sugerida y "Ver fuera del mix"</h2>
+      <div class="demo-lienzo" id="recompra"></div>
+    </section>
+
+    <section class="demo-caso">
+      <h2>Sin apariciones</h2>
+      <div class="demo-lienzo" id="vacio"></div>
+    </section>
+  </main>
+
+  <script data-demo>
+    const avisar = (f) => PD.aviso(`Demo: aquí se abriría el top de ${f.cliente}`);
+
+    PD.tablaProductoClientes("#intro", {
+      producto: "SKU-1001",
+      variante: "introducciones",
+      filas: [
+        { cliente: "DIST-0012", rank: 1 },
+        { cliente: "DIST-0047", rank: 2 },
+        { cliente: "DIST-0103", rank: 3 },
+        { cliente: "DIST-0150", rank: 5 },
+        { cliente: "DIST-0221", rank: 7 },
+        { cliente: "DIST-0308", rank: 9 },
+      ],
+      onCliente: avisar,
+    });
+
+    PD.tablaProductoClientes("#recompra", {
+      producto: "SKU-1128",
+      variante: "recompra",
+      filas: [
+        { cliente: "DIST-0012", rank: 1, enMix: true, cantidad: 240, oportunidad: 310 },
+        { cliente: "DIST-0047", rank: 2, enMix: true, cantidad: 180, oportunidad: null },
+        { cliente: "DIST-0150", rank: 3, enMix: true, cantidad: 1250, oportunidad: 1480 },
+        { cliente: "DIST-0103", rank: 4, enMix: false, cantidad: 96, oportunidad: null },
+        { cliente: "DIST-0221", rank: 6, enMix: false, cantidad: 40, oportunidad: null },
+        { cliente: "DIST-0308", rank: 8, enMix: true, cantidad: 72, oportunidad: null },
+      ],
+      onCliente: avisar,
+    });
+
+    PD.tablaProductoClientes("#vacio", { producto: "SKU-1999", variante: "introducciones", filas: [] });
+  </script>
+</body>
+</html>
