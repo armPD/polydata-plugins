@@ -409,7 +409,7 @@ def ir_alcance(d):
         cols = [("que", "Qué"), ("quien", "Quién"), ("cuando", "Cuándo")]
         cols = [(k, n) for k, n in cols if any(k in r for r in d["siguientes"])]
         b.append({"t": "section", "title": d.get("titulo_siguientes", "Lo que sigue"), "color": "magenta", "children": [
-            {"t": "table", "head": [n for _, n in cols], "rows": [[r.get(k, "") for k, _ in cols] for r in d["siguientes"]]}]})
+            {"t": "table", "head": [n for _, n in cols], "rows": [[(r.get(k) or ("[fecha]" if k == "cuando" else "")) for k, _ in cols] for r in d["siguientes"]]}]})
     if d.get("adjuntos"): b.append({"t": "chips", "items": d["adjuntos"]})
     return {"ctx": f"Alcance · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
@@ -488,7 +488,7 @@ def ir_activacion(d):
             "firma": firma_de(d, ["**Polydata** · Saludos cordiales."])}
 
 # Estas categorías salen de la cuenta de ARM, no de la cuenta de quien crea el borrador (el conector no deja elegir el "De:")
-CATEGORIAS_ARM = {"reentrenamiento", "cobranza", "activacion"}
+CATEGORIAS_ARM = {"reentrenamiento"}  # solo los de reentrenamiento salen de la cuenta de ARM
 AVISO_ARM = ("Este correo sale de la cuenta de ARM. El borrador quedó en la cuenta de quien lo creó: "
              "cambia el \"De:\" a la cuenta de ARM antes de enviarlo.")
 
