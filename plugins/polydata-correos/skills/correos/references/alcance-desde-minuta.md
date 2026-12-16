@@ -26,6 +26,7 @@ _Fuente: ... Objetivo: ..._
 | Objetivo / primer párrafo | `en_breve` | Dos líneas con lo principal y lo que se necesita del cliente |
 | Cada `###` de Puntos tratados | `secciones` → "Lo que vimos", un `item` por tema con `etiqueta` | **Resumir el contenido, no copiar la conversación** |
 | `## Acuerdos` | `secciones` → "Lo que acordamos" | Un `item` por acuerdo, tal cual |
+| Números que la minuta trae escritos (un porcentaje de error como el WAPE, un plazo, una cantidad de acuerdos o de módulos) | `cifras` (hasta 3: `valor`, `etiqueta`) | **Solo si la persona eligió «Sácalas de la minuta».** Propón las 3 más importantes en el resumen y espera su visto bueno. Un valor sale tal cual lo dice la minuta; «decisiones tomadas» solo si cuentas los puntos de `## Acuerdos`. Sin números en la minuta, no pongas `cifras` y dilo en una línea |
 | Fechas y responsables de acuerdos o pendientes | `siguientes` (`que`, `quien`, `cuando`) | Solo lo que la minuta dice; sin fecha inventada |
 
 ## Qué NO pasa al correo (es para el cliente)

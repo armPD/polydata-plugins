@@ -62,7 +62,7 @@ polydata-correos/
    └─ references/             categorías y campos; alcance desde minuta; conexión con Gmail y límites
 ```
 
-Un correo = categoría × estilo. Hay 5 estilos (A Sobrio, B Banda azul marino, C Portada de módulo, D Cifras primero, E Editorial) mientras el equipo escoge.
+Un correo = categoría × estilo. Hay 6 estilos (A Sobrio, B Banda azul marino, C Portada de módulo, D Cifras primero, E Editorial, F Banda con cifras) mientras el equipo escoge.
 
 ## Cuando el equipo escoja un estilo
 

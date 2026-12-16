@@ -373,7 +373,15 @@ class EstiloE(Estilo):
         return super().footer(lineas).replace(f'bgcolor="{SUP}" style="background-color:{SUP};', 'bgcolor="#ffffff" style="background-color:#ffffff;').replace(f"border-top:1px solid {LINEA2}", f"border-top:1px solid {LINEA}")
 
 
-for _c in (Estilo, EstiloB, EstiloC, EstiloD, EstiloE):
+class EstiloF(EstiloB):
+    clave, nombre = "F", "Banda con cifras"
+    descripcion = "Híbrido de B y D: encabezado y pie azul marino con el monograma, y las cifras grandes arriba con su color de acento."
+    se_siente = "Corporativo y a la vez de tablero: la marca arriba y los resultados de un vistazo."
+    costo = "Igual que D, solo luce cuando hay cifras que destacar; sin cifras se ve como el B. Hereda el fondo oscuro de B, que es lo que más cambia en el modo oscuro de Gmail."
+    b_kpis = EstiloD.b_kpis
+
+
+for _c in (Estilo, EstiloB, EstiloC, EstiloD, EstiloE, EstiloF):
     ESTILOS[_c.clave] = _c
 
 # ---------------------------------------------------------------- categorías -> IR
@@ -729,6 +737,6 @@ if __name__ == "__main__":
     r = s.add_parser("render"); r.add_argument("datos"); r.add_argument("--categoria"); r.add_argument("--estilo"); r.add_argument("--salida"); r.add_argument("--contactos", help="ruta de correos_contactos.json (por defecto, el de la carpeta de trabajo)"); r.add_argument("--modulos", help="ruta de correos_modulos.json (siglas del cliente -> módulo; por defecto, el de la carpeta de trabajo)"); r.set_defaults(f=cmd_render)
     e = s.add_parser("ejemplo"); e.add_argument("categoria"); e.add_argument("--evento"); e.set_defaults(f=cmd_ejemplo)
     s.add_parser("estilos").set_defaults(f=cmd_estilos)
-    b = s.add_parser("bloquear"); b.add_argument("estilo", help="A..E, o 'ninguno' para quitar el bloqueo"); b.set_defaults(f=cmd_bloquear)
+    b = s.add_parser("bloquear"); b.add_argument("estilo", help="A..F, o 'ninguno' para quitar el bloqueo"); b.set_defaults(f=cmd_bloquear)
     v = s.add_parser("evaluacion"); v.add_argument("--salida", required=True); v.add_argument("--artifact", action="store_true", help="versión lista para publicar como artifact"); v.set_defaults(f=cmd_evaluacion)
     a = p.parse_args(); a.f(a)
