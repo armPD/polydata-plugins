@@ -15,7 +15,7 @@ VISTAS = [
     ("reentrenamiento", "Reentrenamiento ARM", "reentrenamiento.json", "Aviso mensual de que el módulo se reentrenó y qué cambió."),
     ("propuesta", "Propuestas", "propuesta.json", "Propuesta comercial con opciones de paquete y precio."),
     ("cobranza", "Cobranza", "cobranza.json", "Envío de facturas ARM del mes."),
-    ("activacion", "Activación ARM", "activacion-ajuste.json", "Ciclo del servicio (aquí, un ajuste de facturación)."),
+    ("activacion", "Modificaciones ARM", "activacion-ajuste.json", "Ciclo del servicio (aquí, un ajuste de facturación)."),
 ]
 
 

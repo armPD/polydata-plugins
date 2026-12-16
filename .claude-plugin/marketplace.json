@@ -8,7 +8,7 @@
     {
       "name": "polydata-correos",
       "source": "./plugins/polydata-correos",
-      "description": "Crea como borrador en Gmail los correos de Polydata (alcance, reentrenamiento ARM, propuestas, cobranza y activación ARM) con la imagen de la marca. Nunca envía."
+      "description": "Crea como borrador en Gmail los correos de Polydata (alcance, reentrenamiento ARM, propuestas, cobranza y modificaciones ARM) con la imagen de la marca. Nunca envía."
     },
     {
       "name": "polydata-demo-builder",
