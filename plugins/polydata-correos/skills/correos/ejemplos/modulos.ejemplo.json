@@ -1,5 +1,6 @@
 {
- "_ayuda": "Copia este archivo como correos_modulos.json en tu carpeta de trabajo. Cada línea es una sigla que usa el cliente y el módulo de Polydata al que corresponde (buyer, discounter, forecaster, pricer, producer, recommender, replenisher, router, supplier). Estos valores son de ejemplo.",
+ "_ayuda": "Copia este archivo como correos_modulos.json en tu carpeta de trabajo. Cada línea es una sigla que usa el cliente y el módulo de Polydata al que corresponde (buyer, discounter, forecaster, pricer, producer, recommender, replenisher, router, supplier). Si es de un módulo propio que no está entre esos 9, escribe \"personalizado:nombre\": el correo lleva el logo de Polydata y ese nombre como texto. Estos valores son de ejemplo.",
  "ABC": "replenisher",
- "XYZ": "producer"
+ "XYZ": "producer",
+ "QRS": "personalizado:qrs"
 }

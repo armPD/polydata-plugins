@@ -63,6 +63,8 @@ ANCHO = 900  # px MÁXIMOS del cuerpo del correo (se ajusta al ancho de la venta
 MARCA_UNICA = True
 MARCAS = json.loads((ASSETS / "marcas.json").read_text(encoding="utf-8"))
 
+NOMBRE_TEXTO = None  # nombre de un módulo propio (no es uno de los 9 del PAIS): sale como texto junto al logo de Polydata
+
 def img_path(key):
     if key.startswith("marca:"): return ASSETS / f"marcas/pd-{key[6:]}.png"        # logo Polydata + módulo
     if key.startswith("marcamono:"): return ASSETS / f"marcas/mono-{key[10:]}.png"  # monograma + módulo
@@ -81,6 +83,15 @@ def marca_img(slug, mono=False, escala=1.0):
     m = MARCAS[("mono-" if mono else "pd-") + slug]
     return IMG(("marcamono:" if mono else "marca:") + slug, round(m["w"] * escala), round(m["h"] * escala),
                f"polydata {slug}", "display:block;border:0")
+
+def marca_texto(mono=False, claro=False):
+    """Para un módulo propio (sin logo): logo de Polydata (o el monograma) + línea + el nombre como texto."""
+    base = IMG("monograma", 38, 38, "pd") if mono else IMG("polydata", 112, 25, "polydata")
+    linea = "#4a6090" if mono else "#d5dbe6"
+    color = TURQ if claro else VERDEAZUL
+    return tabla_pres(f'<tr><td valign="middle">{base}</td>'
+                      f'<td valign="middle" style="padding-left:12px"><div style="border-left:1px solid {linea};padding-left:12px;'
+                      f'font-size:17px;line-height:1.2;font-weight:bold;color:{color};{FONT_H}">{esc(NOMBRE_TEXTO)}</div></td></tr>')
 
 def IMG(key, w, h, alt, style="display:block;border:0"):
     return (f'<img src="{{{{img:{key}}}}}" alt="{esc(alt)}" width="{w}" height="{h}" '
@@ -143,6 +154,7 @@ class Estilo:
     def logo_header(self):
         if MARCA_UNICA and self.modulo:
             return marca_img(self.modulo)
+        if NOMBRE_TEXTO: return marca_texto()
         return IMG("polydata", 112, 25, "polydata", "display:block;border:0")
 
     def header(self, ctx):
@@ -261,7 +273,7 @@ class EstiloB(Estilo):
     costo = "El fondo oscuro es lo que más se altera en el modo oscuro de Gmail; por probar."
 
     def header(self, ctx):
-        izq = '<td align="left">' + (marca_img(self.modulo, True) if MARCA_UNICA and self.modulo else IMG("monograma", 38, 38, "pd")) + "</td>"
+        izq = '<td align="left">' + (marca_img(self.modulo, True) if MARCA_UNICA and self.modulo else marca_texto(True, True) if NOMBRE_TEXTO else IMG("monograma", 38, 38, "pd")) + "</td>"
         return (f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};padding:14px 22px;border-bottom:4px solid {TURQ}">'
                 + tabla_pres(f'<tr>{izq}<td align="right" style="font-size:12px;color:#cfd7ea">{esc(ctx)}</td></tr>', "width:100%") + '</td></tr>')
 
@@ -488,7 +500,7 @@ def a_texto(ir):
     L = [ir["ctx"], ""]
     def blk(b, nivel=0):
         t = b["t"]
-        if t == "title": L.append(plain(b["text"]) + (f" {b['modulo'].capitalize()}" if b.get("modulo") else ""));
+        if t == "title": L.append(plain(b["text"]) + (f" {b['modulo'].capitalize()}" if b.get("modulo") else f" {NOMBRE_TEXTO}" if NOMBRE_TEXTO and NOMBRE_TEXTO.lower() not in b["text"].lower() else ""));
         elif t in ("meta", "para", "note", "lead"): L.append(plain(b["text"]))
         elif t == "badge": L.append(f"[{b['text']}]")
         elif t == "greeting": L.extend(plain(x) for x in b["lines"])
@@ -598,6 +610,19 @@ def resolver_modulo(datos, ruta=None):
     return None, ("«%s» no es un módulo de Polydata y %s; el correo sale sin logo de módulo. "
                   "Dime a qué módulo corresponde (%s) y lo agrego." % (m, donde, ", ".join(sorted(MOD_INFO))))
 
+def personalizado_de(datos, ruta=None):
+    """Nombre de un módulo PROPIO (no es uno de los 9 del PAIS; sale como texto junto al logo de Polydata), si lo hay: viene en 'modulo_personalizado' o la
+    sigla de 'modulo' está en correos_modulos.json como "personalizado:nombre". Si es uno de los 9, no es personalizado."""
+    p = datos.get("modulo_personalizado")
+    if not p:
+        f = buscar_modulos(ruta); clave = str(datos.get("modulo", "")).strip().lower()
+        if f and clave:
+            reg = {k.lower(): v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+            v = str(reg.get(clave, ""))
+            if v.lower().startswith("personalizado:"): p = v.split(":", 1)[1]
+    if not p: return None
+    return None if str(p).strip().lower() in MOD_INFO else str(p).strip()
+
 def destinatarios(datos, ruta_contactos=None):
     """Devuelve (para, cc, aviso). Lo que la persona puso en 'para'/'cc' manda; 'contacto' completa lo que falte."""
     para, cc, aviso = list(datos.get("para", [])), list(datos.get("cc", [])), None
@@ -622,14 +647,20 @@ def cmd_render(a):
     cat = a.categoria or datos.get("categoria")
     if cat not in CATEGORIAS: sys.exit(f"Categoría desconocida: {cat}. Opciones: {', '.join(CATEGORIAS)}")
     est = elegir_estilo(a.estilo)
-    modulo, aviso_modulo = resolver_modulo(datos, a.modulos)
+    salida = Path(a.salida or f"correos_salida/{cat}-{datetime.now():%Y%m%d-%H%M%S}").resolve()
+    pers = personalizado_de(datos, a.modulos)
+    global NOMBRE_TEXTO
+    NOMBRE_TEXTO = pers
+    if pers:  # módulo propio (no es uno de los 9 del PAIS): sin logo de módulo, su nombre sale como texto
+        modulo, aviso_modulo = None, None
+    else:
+        modulo, aviso_modulo = resolver_modulo(datos, a.modulos)
     if "modulo" in datos:
         datos["modulo"] = modulo
         if modulo is None: datos.pop("modulo")
     firma_gmail = bool(datos.get("firma_gmail", True))  # por defecto firma la cuenta de Gmail de cada quien
     ir, htm = construir(cat, est, datos)
     claves = claves_img(htm)
-    salida = Path(a.salida or f"correos_salida/{cat}-{datetime.now():%Y%m%d-%H%M%S}").resolve()
     adj_dir = salida / "adjuntos"; adj_dir.mkdir(parents=True, exist_ok=True)
     adj = []
     for i, k in enumerate(claves):
