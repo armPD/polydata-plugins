@@ -406,7 +406,7 @@ def ir_alcance(d):
         b.append({"t": "section", "title": s["titulo"], "color": s.get("color") or _seg(["cielo", "turquesa", "magenta"], i),
                   "children": [{"t": "bullets", "items": [x if isinstance(x, dict) else {"texto": x} for x in s["items"]]}]})
     if d.get("siguientes"):
-        cols = [("que", "Qué"), ("quien", "Quién"), ("cuando", "Cuándo")]
+        cols = [("que", "Tarea"), ("quien", "Responsable"), ("cuando", "Fecha")]
         cols = [(k, n) for k, n in cols if any(k in r for r in d["siguientes"])]
         b.append({"t": "section", "title": d.get("titulo_siguientes", "Lo que sigue"), "color": "magenta", "children": [
             {"t": "table", "head": [n for _, n in cols], "rows": [[(r.get(k) or ("[fecha]" if k == "cuando" else "")) for k, _ in cols] for r in d["siguientes"]]}]})
@@ -426,7 +426,7 @@ def ir_reentrenamiento(d):
                                       {"etiqueta": "Anterior", "valor": d["anterior"]}]})
     if d.get("cambios"):
         b.append({"t": "section", "title": "Desde el último reentrenamiento", "color": "cielo", "children": [
-            {"t": "table", "head": ["Qué", "Detalle"], "rows": [[c["que"], c["detalle"]] for c in d["cambios"]]}]})
+            {"t": "table", "head": ["Tarea", "Detalle"], "rows": [[c["que"], c["detalle"]] for c in d["cambios"]]}]})
     if d.get("disclaimer"): b.append({"t": "note", "text": d["disclaimer"]})
     return {"ctx": f"ARM · {d['cliente']}", "bloques": b,
             "firma": firma_de(d, ["**Equipo Polydata ARM** · Quedamos atentos a cualquier duda o comentario."])}
