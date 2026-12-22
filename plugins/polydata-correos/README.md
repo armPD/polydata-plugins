@@ -55,24 +55,11 @@ polydata-correos/
 └─ skills/correos/
    ├─ SKILL.md                lo que Claude lee: flujo y reglas
    ├─ scripts/correos.py      arma el HTML de correo y borrador.json
-   ├─ scripts/evaluacion.py   página para que el equipo compare estilos
    ├─ assets/                 logos de Polydata y de los módulos
-   ├─ config/estilo.json      estilo bloqueado (null = todos disponibles)
+   ├─ config/estilo.json      diseño de los correos (ya elegido)
    ├─ ejemplos/               datos de ejemplo de cada categoría
    └─ references/             categorías y campos; alcance desde minuta; conexión con Gmail y límites
 ```
-
-Un correo = categoría × estilo. Hay 6 estilos (A Sobrio, B Banda azul marino, C Portada de módulo, D Cifras primero, E Editorial, F Banda con cifras) mientras el equipo escoge.
-
-## Cuando el equipo escoja un estilo
-
-```
-python skills/correos/scripts/correos.py bloquear C
-```
-
-Con eso el plugin solo genera ese estilo. Sube la versión en `.claude-plugin/plugin.json` y avisa al equipo que actualice. Para volver a evaluar: `bloquear ninguno`.
-
-Para generar la página de evaluación: `python skills/correos/scripts/correos.py evaluacion --salida evaluacion.html`.
 
 ## Pendiente
 

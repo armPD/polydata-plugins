@@ -36,11 +36,11 @@ Los logos van como **adjuntos incrustados** (`inline: true`) y el HTML los llama
 
 ## Lo que todavía no está probado
 
-- Cómo se ven en **Outlook** de escritorio y en el **modo oscuro** de Gmail y Outlook (los fondos oscuros del estilo B son el riesgo mayor).
+- Cómo se ven en **Outlook** de escritorio y en el **modo oscuro** de Gmail y Outlook.
 - Envío real a clientes con el logo de módulo (se probó enviando a la propia cuenta).
 
 ## Al enviar, Gmail reordena los adjuntos y los logos llegan cambiados
-Visto el 2026-12-15 al enviar a Outlook. Al enviar un borrador con varias imágenes incrustadas (`cid:`), Gmail reordena las partes del mensaje de forma distinta en cada envío (con los mismos archivos salieron 4 órdenes diferentes; los nombres `00-`, `01-`... ya no ayudan) y renumera los cid del HTML pero no los de las imágenes, así que cada logo cae en el lugar de otro. Con una sola imagen incrustada no hay nada que reordenar. Una copia por cada uso de un logo tampoco lo arregla (se probó). Por eso el generador deja una sola imagen incrustada por correo (logo de Polydata + línea + logo del módulo armados en un solo PNG, en `assets/marcas/`, generados con `scripts/construir_marcas.py`; en el estilo B, monograma + módulo); la marca del pie es una barrita de color. Por confirmar: que un correo con una sola imagen llegue bien a Outlook.
+Visto el 2026-12-15 al enviar a Outlook. Al enviar un borrador con varias imágenes incrustadas (`cid:`), Gmail reordena las partes del mensaje de forma distinta en cada envío (con los mismos archivos salieron 4 órdenes diferentes; los nombres `00-`, `01-`... ya no ayudan) y renumera los cid del HTML pero no los de las imágenes, así que cada logo cae en el lugar de otro. Con una sola imagen incrustada no hay nada que reordenar. Una copia por cada uso de un logo tampoco lo arregla (se probó). Por eso el generador deja una sola imagen incrustada por correo (logo de Polydata + línea + logo del módulo armados en un solo PNG, en `assets/marcas/`, generados con `scripts/construir_marcas.py`); la marca del pie es una barrita de color. Por confirmar: que un correo con una sola imagen llegue bien a Outlook.
 
 Prueba del 2026-12-15 (6 envíos de dos imágenes hechos por API): el orden de las partes cambió solo en 1 de 3 repeticiones, y ni nombres sin número, ni el módulo primero, ni JPG lo evitaron; las referencias seguían a su imagen. El cruce solo se vio al enviar desde la ventana de Gmail. Decisión: una sola imagen por correo (`MARCA_UNICA = True` en correos.py).
 

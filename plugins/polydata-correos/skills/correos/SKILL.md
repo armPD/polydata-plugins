@@ -17,16 +17,16 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 - Una pregunta a la vez, corta, y con opciones cuando se pueda (menú) en lugar de pedir que lo escriba.
 - No expliques el proceso ni repitas lo que la persona ya dijo. No narres cada paso ni cada comando.
 - Si algo está claro, hazlo sin preguntar. Pregunta solo lo que falta y no puedes inventar (destinatarios, fechas, montos).
-- **Ejemplo de cierre (así de corto):** «Listo, el borrador está en tu Gmail: [abrir borrador](liga). Es un alcance, estilo A. Faltan los destinatarios del cliente.» Sin viñetas ni explicar lo que ya dijo la persona; los avisos (cuenta de ARM, huecos) van en una línea cada uno.
+- **Ejemplo de cierre (así de corto):** «Listo, el borrador está en tu Gmail: [abrir borrador](liga). Es un alcance. Faltan los destinatarios del cliente.» Sin viñetas ni explicar lo que ya dijo la persona; los avisos (cuenta de ARM, huecos) van en una línea cada uno.
 - **Usa solo lo que la persona te cuenta o pega.** No consultes por tu cuenta su calendario, reuniones, Drive ni notas para «adivinar» de qué fue la reunión. Solo busca una minuta si la persona lo pide o elige esa opción.
-- Al terminar: máximo 3 o 4 líneas. Liga al borrador, qué categoría y estilo, qué falta. Los avisos importantes (cuenta de ARM, firma de Gmail, archivos por adjuntar) van en una línea cada uno, sin párrafos.
+- Al terminar: máximo 3 o 4 líneas. Liga al borrador, qué categoría, qué falta. Los avisos importantes (cuenta de ARM, firma de Gmail, archivos por adjuntar) van en una línea cada uno, sin párrafos.
 
 ## Cómo está armado
 
-- Un correo = **categoría** (qué dice) × **estilo** (cómo se ve).
+- Un correo = **categoría** (qué dice); su diseño ya está fijo.
 - `scripts/correos.py` arma el HTML de correo y un archivo `borrador.json` con todo lo que necesita `create_draft`. **No escribas el HTML a mano**: usa el script, porque ya resuelve cosas que Gmail rompe (ver `references/gmail.md`).
 - La ruta del script es `<carpeta base de este skill>/scripts/correos.py` (Claude la muestra al cargar el skill). Corre con `python` (solo biblioteca estándar).
-- El estilo lo fija `config/estilo.json`. Si hay un estilo bloqueado, es el único disponible y no se pregunta.
+- El diseño ya está elegido (`config/estilo.json`): no ofrezcas ni menciones estilos ni pidas escoger uno.
 
 ## Flujo
 
@@ -42,7 +42,7 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
    - Si eligió Modificaciones ARM, pregunta 3, «¿Qué evento?»: **Activación**, **Ajuste**, **Suspensión** (y «Otro» para reactivación o terminación; dilo en la descripción de la opción).
    - Si la herramienta de preguntas no existe en ese cliente, escribe la lista numerada de las 5 categorías y espera la respuesta. No sigas hasta que la persona elija.
    - **Después de la categoría, pregunta cómo lo quiere** (siempre con el menú, también en el segundo correo de la sesión; omítelo si la persona ya pegó el contenido o ya dijo "plantilla" o "arma tú el texto"): **Que lo arme Claude** (la persona cuenta o pega lo que sabe y Claude redacta el correo con esos datos) o **Solo la plantilla** (el borrador sale con los huecos `[texto]` para llenarlos ella en Gmail). Con "solo la plantilla" no pidas datos: usa `ejemplo` tal cual, deja los huecos y crea el borrador. Con "que lo arme Claude", pide solo lo que falta y no inventes datos.
-2. **Estilo.** Corre `python correos.py estilos`. Si hay uno bloqueado, úsalo. Si no hay (etapa de evaluación), usa el que la persona pida o el A (Sobrio) y dilo en una línea.
+2. **Diseño.** Ya está fijo; no preguntes ni lo menciones. Sigue al paso 3.
 3. **Datos.** Corre `python correos.py ejemplo <categoria> [--evento X]` para ver los campos, y llénalos con lo que la persona te dio. Guarda el JSON en `correos_salida/datos-<tema>.json` (en la carpeta de trabajo).
    - Si la persona pega un correo ya escrito, **conserva sus palabras**: reparte el texto en los campos sin reescribirlo ni resumirlo.
    - **No inventes datos** (montos, fechas, cifras, nombres). Una fecha o un plazo que la persona no dijo **no lo deduzcas** (ni «antes del…» ni «en una semana»): déjalo como `[fecha]` o pregúntalo. Si falta algo, pregunta; si la persona quiere una plantilla, deja el hueco como `[texto]`.
@@ -58,13 +58,13 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
    - **Propuestas:** el título es «Propuesta Polydata AI System» (sin logo de un módulo). Pregunta qué módulos se proponen y el paquete ARM de cada uno (Mensual, Quincenal…); ponlos en `modulos_propuestos` (`modulo`, `paquete`). La descripción de cada módulo sale sola del menú del PAIS; solo pon `descripcion` si la persona quiere otro texto. Un módulo que no es de los 9 del PAIS lleva `nombre` y su `descripcion` (si no la da, déjala vacía). **No inventes montos:** la tabla `opciones` solo va si la persona los da.
    - **La propuesta, ¿adjunta o en una liga?** Pregunta con el menú (`AskUserQuestion`): «¿Cómo comparten la propuesta?»: **Va adjunta (PDF)** (sigue el flujo de adjuntos de abajo y el correo lleva la etiqueta «PDF · Se adjunta la propuesta de Polydata AI System», que no se puede pulsar) o **Es una liga (Drive u OneDrive)** (pide la liga, ponla en `liga`: sale un botón que la abre). Un archivo adjunto nunca se muestra como botón, porque Gmail no deja enlazar a sus propios adjuntos. No inventes ligas.
    - **Alcance:** si hay una minuta de la reunión, arma el correo desde ella siguiendo `references/alcance-desde-minuta.md` (muestra el resumen y pide visto bueno antes de crear el borrador; la minuta es interna).
-   - **Cifras del alcance (siempre pregunta, salvo que la persona ya las haya dado o haya dicho que no hay):** con el menú (`AskUserQuestion`), «¿Hay cifras que destacar en el correo? (por ejemplo, WAPE, decisiones tomadas, plazo a la siguiente reunión)»: **No hay cifras**, **Las escribo yo** (la persona te las dice) o **Sácalas de la minuta** (solo si hay minuta; sigue `references/alcance-desde-minuta.md`). Pon hasta tres en `cifras` (`valor` y `etiqueta`). **Nunca inventes una cifra:** solo las que la persona dijo o las que la minuta trae escritas. Se ven como tarjetas grandes en los estilos D y F; en los demás salen como tarjetas sencillas. Si eligió «No hay cifras», no pongas el campo `cifras`.
+   - **Cifras del alcance (siempre pregunta, salvo que la persona ya las haya dado o haya dicho que no hay):** con el menú (`AskUserQuestion`), «¿Hay cifras que destacar en el correo? (por ejemplo, WAPE, decisiones tomadas, plazo a la siguiente reunión)»: **No hay cifras**, **Las escribo yo** (la persona te las dice) o **Sácalas de la minuta** (solo si hay minuta; sigue `references/alcance-desde-minuta.md`). Pon hasta tres en `cifras` (`valor` y `etiqueta`). **Nunca inventes una cifra:** solo las que la persona dijo o las que la minuta trae escritas. Se ven como tarjetas grandes con una línea de color arriba. Si eligió «No hay cifras», no pongas el campo `cifras`.
    - **Archivos adjuntos (pregunta cuando la persona mencione un PDF, una presentación, un Excel u otro archivo y no te haya pasado la ruta):** con el menú (`AskUserQuestion`), «¿Cómo va el archivo?»: **Te paso la ruta** (la persona escribe la ruta completa o arrastra el archivo; ponlo en `archivos`) o **Yo lo adjunto en Gmail** (no se pide la ruta; el correo sigue mencionando el adjunto en `adjuntos`). Si ya dio la ruta, o dice que no hay archivo, no preguntes. No inventes rutas ni nombres de archivo. Con «Yo lo adjunto en Gmail», en tu respuesta final agrega una línea: «Falta adjuntar <el archivo> en Gmail antes de enviar».
 4. **Genera:** `python correos.py render correos_salida/datos-<tema>.json --salida correos_salida/<tema>`. Imprime un resumen con los `huecos_sin_llenar`.
 5. **Crea el borrador:** lee `correos_salida/<tema>/borrador.json` y llama `create_draft` con **exactamente** sus campos: `to`, `cc`, `subject`, `body` (texto plano), `htmlBody`, `attachments` y, si lo trae, `includeSignature` (los trae listos, con la referencia `sha256:...:ruta`). No cambies los nombres de los adjuntos ni su orden.
    - **Si `create_draft` rechaza o bloquea la referencia `sha256:...`** (pasa en algunos Claude Code de escritorio: no se crea nada), usa en su lugar `correos_salida/<tema>/borrador-base64.json` (la ruta viene en `borrador_base64` del resumen de `render`). Trae el mismo borrador con los logos ya en base64 (versión chica, 3-4 KB). Copia el `content` **completo y sin cambiar un solo carácter**: un carácter mal deja el logo roto. Los archivos reales (PDF, Excel) no caben en base64 dentro de la llamada: si también fallan por referencia, dile a la persona que los adjunte a mano en Gmail, o que los suba a Drive y pon el enlace en el correo.
    - Destinatarios: solo los que la persona dio. Si eligió «Yo los pongo en Gmail» o no dio ninguno, dirígelo a su propia dirección (el conector lo necesita para adjuntar el logo) y dilo en una línea: «El «Para» quedó con tu dirección; cámbialo en Gmail».
-6. **Responde corto (máximo 4 líneas, sin lista de viñetas):** liga al borrador, qué categoría y estilo usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto). Una frase por idea y solo lo que la persona debe hacer.
+6. **Responde corto (máximo 4 líneas, sin lista de viñetas):** liga al borrador, qué categoría usaste, qué huecos quedan, qué falta (destinatarios, PDF adjunto). Una frase por idea y solo lo que la persona debe hacer.
    - **Si el resumen de `render` trae `aviso_remitente`** (solo los de reentrenamiento salen de la cuenta de ARM), díselo a la persona al final de tu respuesta, en una línea y en negritas: **cambia el "De:" a la cuenta de ARM antes de enviar**. No lo escribas dentro del correo.
 7. **Cambios:** pide el cambio, vuelve a correr `render` y crea un **borrador nuevo** (editar un borrador le quita los logos). El borrador anterior se borra solo si la persona lo confirma.
 
@@ -81,7 +81,3 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 - `references/gmail.md`: cómo se conecta Claude con Gmail, qué puede y qué no, y los problemas que ya se encontraron (colores que Gmail borra, adjuntos que se reordenan al enviar).
 - `ejemplos/`: datos de ejemplo de cada categoría (ficticios).
 
-## Mantenimiento (solo quien administra el plugin)
-
-- `python correos.py evaluacion --salida <archivo.html>` genera la página para que el equipo compare estilos.
-- `python correos.py bloquear C` fija el estilo oficial (A a E); `bloquear ninguno` lo libera. Tras bloquearlo, sube la versión en `.claude-plugin/plugin.json` para que se actualice al equipo.

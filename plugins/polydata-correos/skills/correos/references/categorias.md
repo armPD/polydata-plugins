@@ -10,7 +10,7 @@ Resumen de una reunión ya tenida. Lo escribe el owner de la reunión; lo manda 
 | `titulo`, `modulo`, `meta` | Título, módulo (logo) y línea "Reunión del … · Presentación adjunta" |
 | `saludo` | Líneas de saludo; **van debajo del título** |
 | `en_breve` | Dos líneas con lo principal y lo que se necesita del cliente |
-| `cifras` | Opcional, hasta 3 `{valor, etiqueta}`; solo el estilo D las destaca |
+| `cifras` | Opcional, hasta 3 `{valor, etiqueta}`; se destacan como tarjetas grandes |
 | `secciones` | Lista de `{titulo, items}`; cada item es texto o `{etiqueta, texto}` |
 | `siguientes` | Lista de `{que, quien, cuando}` (se omiten las columnas que no se usen) |
 | `adjuntos` | Etiquetas de lo adjunto: `{tag: "PDF", texto: "Presentación…"}` (solo informativo; el archivo real va en `archivos`) |
@@ -45,14 +45,3 @@ Ciclo de vida del servicio ARM. `evento`: `activacion`, `ajuste`, `suspension`, 
 
 `detalles` = filas `[campo, valor]`; `facturas` = bloques `{titulo, tarjetas[{etiqueta, valor}], filas[[campo, valor]]}`.
 
-## Estilos
-
-| Clave | Estilo | Cuándo luce |
-|---|---|---|
-| A | Sobrio | Siempre |
-| B | Banda azul marino | Siempre; riesgo en modo oscuro |
-| C | Portada de módulo | Correos de un solo módulo (usa su logo grande) |
-| D | Cifras primero | Cuando hay `cifras` que destacar |
-| E | Editorial | Correos con varias secciones |
-
-Mientras no haya un estilo bloqueado en `config/estilo.json`, cualquiera se puede pedir con `--estilo`.

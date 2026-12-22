@@ -502,7 +502,7 @@ def ir_alcance(d):
         b.append({"t": "section", "title": d.get("titulo_siguientes", "Lo que sigue"), "color": "magenta", "children": [
             {"t": "table", "head": [n for _, n in cols], "rows": [[(r.get(k) or ("[fecha]" if k == "cuando" else "")) for k, _ in cols] for r in d["siguientes"]]}]})
     if d.get("adjuntos"): b.append({"t": "chips", "items": d["adjuntos"]})
-    return {"ctx": f"Alcance · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
+    return {"ctx": d.get("ctx") or f"Alcance · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
 def ir_reentrenamiento(d):
     modulo = d.get("modulo"); b = []
