@@ -1,18 +1,31 @@
 {
  "categoria": "propuesta",
- "asunto": "Propuesta Polydata [Módulo] · [Cliente]",
+ "asunto": "Propuesta Polydata AI System · [Cliente]",
  "para": [],
  "cliente": "Cliente Ejemplo",
- "titulo": "Propuesta del módulo Polydata",
- "modulo": "pricer",
+ "titulo": "Propuesta Polydata AI System",
  "meta": "Gracias por su tiempo en la reunión de hoy.",
  "destacado": "Estamos convencidos de que Polydata AI System generará resultados significativos para [cliente].",
- "opciones": [
-  {"paquete": "Mensual", "actualizacion": "[frecuencia]", "reentrenamiento_monitoreo": "[frecuencia]", "inversion": "$ [monto] + IVA"},
-  {"paquete": "Quincenal", "actualizacion": "[frecuencia]", "reentrenamiento_monitoreo": "[frecuencia]", "inversion": "$ [monto] + IVA"}
- ],
- "boton": "Propuesta en PDF adjunta",
  "nota": "Requisitos técnicos para la implementación en la última lámina.",
  "archivos": [],
- "firma": ["**[Nombre]** · Polydata"]
+ "firma": [
+  "**[Nombre]** · Polydata"
+ ],
+ "modulos_propuestos": [
+  {
+   "modulo": "replenisher",
+   "paquete": "Paquete ARM Mensual"
+  },
+  {
+   "modulo": "supplier",
+   "paquete": "Paquete ARM Quincenal"
+  }
+ ],
+ "adjuntos": [
+  {
+   "tag": "PDF",
+   "texto": "Se adjunta la propuesta de Polydata AI System"
+  }
+ ],
+ "_ayuda_liga": "Si la propuesta está en una liga (Drive, OneDrive), agrega \"liga\": \"https://...\" (y opcionalmente \"boton\": \"Ver la propuesta\"): sale un botón que la abre en lugar de la etiqueta de adjunto."
 }

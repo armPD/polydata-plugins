@@ -32,13 +32,23 @@ EJEMPLOS = SKILL / "ejemplos"
 # ---------------------------------------------------------------- identidad
 NAVY, CIELO, TURQ, MAG = "#0d2350", "#458cff", "#47ddd2", "#ff005a"
 REY, VERDEAZUL, CARMESI = "#1755e0", "#009c9c", "#cc0040"
+AQUA = TURQ  # turquesa fuerte (#47ddd2) para barras y cuadritos de acento en las propuestas; el equipo lo prefirió al aqua suave de la "y" del logo (#87dacf)
 GRIS, LINEA, LINEA2, SUP, GRIS_CLARO = "#5b6478", "#d5dbe6", "#e3e7ef", "#f4f6fa", "#a9b1c1"
 COLORES = {"cielo": CIELO, "turquesa": TURQ, "magenta": MAG, "rey": REY,
-           "verdeazul": VERDEAZUL, "navy": NAVY, "gris": GRIS_CLARO, "carmesi": CARMESI}
+           "verdeazul": VERDEAZUL, "aqua": AQUA, "navy": NAVY, "gris": GRIS_CLARO, "carmesi": CARMESI}
 EJE = {  # color por eje de cada módulo (identidad Polydata)
     "forecaster": "cielo", "buyer": "cielo", "producer": "cielo",
     "replenisher": "turquesa", "supplier": "turquesa", "router": "turquesa",
     "pricer": "magenta", "recommender": "magenta", "discounter": "magenta"}
+MOD_DESC = {  # descripción corta de cada módulo: la misma que muestra el menú del PAIS
+    "forecaster": "Predicción de demanda a largo plazo.",
+    "producer": "Planeación y gestión de producción.",
+    "buyer": "Programación de compras y suministros.",
+    "replenisher": "Optimización de niveles de inventario.",
+    "supplier": "Automatización de abastecimiento.",
+    "router": "Agilización de rutas de reparto.",
+    "pricer": "Maximización de rentabilidad y rotación.",
+    "recommender": "Aceleración comercial con venta incremental y cruzada."}
 EVENTOS = {  # etiqueta, fondo, texto
     "activacion": ("Activación", TURQ, NAVY), "ajuste": ("Ajuste", CIELO, "#ffffff"),
     "suspension": ("Suspensión", GRIS_CLARO, NAVY), "reactivacion": ("Reactivación", VERDEAZUL, "#ffffff"),
@@ -215,6 +225,74 @@ class Estilo:
                      for i in b["items"])
         return f'<ul style="margin:0;padding-left:20px">{li}</ul>'
 
+    def b_modulos(self, b):
+        """Módulos propuestos, como en el menú del PAIS: una fila por módulo con su nombre y descripción
+        y la barra del color de su eje. Dónde va el paquete ARM depende de `formato` (ver FORMATOS_MODULOS)."""
+        f = b.get("formato", "abajo"); filas = []
+        for m in b["items"]:
+            c = col(m.get("color")); ct = VERDEAZUL if c == TURQ else c
+            nom = f'<div style="font-size:16px;font-weight:bold;color:{ct};{FONT_H}">{esc(m["nombre"])}</div>'
+            ds = f'<div style="font-size:13px;color:{GRIS};margin-top:2px">{rich(m["descripcion"])}</div>' if m.get("descripcion") else ""
+            pq = m.get("paquete", ""); der = ""; arriba = ""; abajo = ""; paq = ""
+            if f == "abajo" and pq:      # nombre, luego el paquete y al final la descripción
+                paq = f'<div style="font-size:13px;color:{NAVY};margin-top:3px"><b>{esc(pq)}</b></div>'
+            elif f == "etiqueta" and pq:  # «Paquete: ARM Mensual» con línea fina arriba
+                abajo = (f'<div style="font-size:13px;color:{NAVY};margin-top:8px;padding-top:6px;border-top:1px solid {LINEA2}">'
+                         f'<span style="color:{GRIS}">Paquete</span> &nbsp;<b>{esc(pq.replace("Paquete ", ""))}</b></div>')
+            elif f == "derecha" and pq:   # texto a la derecha, sin recuadro
+                der = (f'<td align="right" valign="middle" style="padding:8px 14px 8px 6px;font-size:13px;color:{NAVY};white-space:nowrap">'
+                       f'<b>{esc(pq)}</b></td>')
+            elif f == "sobretitulo" and pq:  # pequeño y en mayúsculas arriba del nombre
+                arriba = f'<div style="font-size:11px;letter-spacing:.06em;color:{GRIS};margin-bottom:2px">{esc(pq.upper())}</div>'
+            elif f == "bloque" and pq:    # franja de color tenue con el paquete, a todo lo ancho de la fila
+                abajo = (f'<div style="margin-top:8px;background-color:{SUP};padding:5px 10px;font-size:13px;color:{NAVY};'
+                         f'border-left:3px solid {c}"><b>{esc(pq)}</b></div>')
+            cont = f'{arriba}{nom}{paq}{ds}{abajo}'
+            fr = b.get("fila", "menu")
+            if fr == "franja":   # barra de color a la izquierda, en un recuadro
+                fila = (f'<tr><td bgcolor="{c}" width="5" style="background-color:{c};width:5px;font-size:0;line-height:0">&nbsp;</td>'
+                        f'<td valign="middle" style="padding:10px 14px">{cont}</td>{der}</tr>')
+                filas.append(tabla_pres(fila, f"width:100%;border:1px solid {LINEA2};border-radius:8px;border-collapse:separate;overflow:hidden") + sp(8))
+            elif fr == "lista":  # sin recuadro: filas separadas por una línea fina
+                fila = f'<tr><td valign="middle" style="padding:10px 2px;border-bottom:1px solid {LINEA2}">{cont}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, "width:100%"))
+            elif fr == "caja":   # recuadro fino, sin barra
+                fila = f'<tr><td valign="middle" style="padding:10px 14px">{cont}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, f"width:100%;border:1px solid {LINEA};border-radius:8px;border-collapse:separate") + sp(8))
+            elif fr == "fondo":  # fondo gris claro, sin borde ni barra
+                fila = f'<tr><td bgcolor="{SUP}" valign="middle" style="background-color:{SUP};padding:10px 14px;border-radius:8px">{cont}</td>{der.replace("padding:8px 14px 8px 6px", "padding:8px 14px 8px 6px;background-color:" + SUP)}</tr>'
+                filas.append(tabla_pres(fila, "width:100%;border-collapse:separate") + sp(8))
+            elif fr == "menu":     # como el menú del PAIS: fondo tenue del color del eje y nombre en azul marino
+                h = c.lstrip("#"); t = SUP if b.get("gris") else "#" + "".join(f"{round(int(h[k:k+2], 16) * 0.13 + 255 * 0.87):02x}" for k in (0, 2, 4))  # gris: mismo fondo que el destacado
+                nomn = nom if b.get("gris") else nom.replace(f"color:{ct}", f"color:{NAVY}", 1)  # con fondo gris el nombre lleva el color de su eje
+                rad = "12px 0 0 12px" if der else "12px"
+                izq = f'<td bgcolor="{t}" valign="middle" style="background-color:{t};padding:14px 18px;border-radius:{rad}">{arriba}{nomn}{paq}{ds}{abajo}</td>'
+                dd = der.replace("<td ", f'<td bgcolor="{t}" ', 1).replace("padding:8px 14px 8px 6px", f"padding:8px 18px 8px 6px;background-color:{t};border-radius:0 12px 12px 0") if der else ""
+                filas.append(tabla_pres(f"<tr>{izq}{dd}</tr>", "width:100%;border-collapse:separate") + sp(10))
+            elif fr == "inicial":  # cuadrito con la inicial en el color del eje, como el ícono del menú del PAIS
+                ini = (f'<td width="46" valign="top" style="width:46px;padding:10px 0 10px 2px"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate">'
+                       f'<tr><td width="34" height="34" align="center" valign="middle" bgcolor="{c}" style="width:34px;height:34px;background-color:{c};border-radius:8px;'
+                       f'color:#ffffff;font-size:17px;font-weight:bold;{FONT_H}"><font color="#ffffff">{esc(m["nombre"][:1].upper())}</font></td></tr></table></td>')
+                fila = f'<tr>{ini}<td valign="middle" style="padding:10px 6px 10px 6px;border-bottom:1px solid {LINEA2}">{cont}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, "width:100%"))
+            elif fr == "numero":   # 01, 02… grande en el color del eje
+                num = (f'<td width="46" valign="top" style="width:46px;padding:9px 0 10px 2px;font-size:22px;font-weight:bold;color:{ct};{FONT_H}">{len(filas) + 1:02d}</td>')
+                fila = f'<tr>{num}<td valign="top" style="padding:10px 6px 10px 6px;border-bottom:1px solid {LINEA2}">{cont}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, "width:100%"))
+            elif fr == "tarjeta":  # fondo gris claro con línea de color arriba, como las cifras del estilo D
+                fila = (f'<tr><td bgcolor="{SUP}" valign="top" style="background-color:{SUP};border-top:4px solid {c};padding:10px 14px">{cont}</td>{der}</tr>')
+                filas.append(tabla_pres(fila, "width:100%;border-collapse:separate") + sp(8))
+            elif fr == "subrayado":  # línea corta de color bajo el nombre
+                raya = f'<div style="width:34px;height:3px;line-height:3px;font-size:0;background-color:{c};margin:5px 0 4px">&nbsp;</div>'
+                cont2 = f'{arriba}{nom}{raya}{paq}{ds}{abajo}'
+                fila = f'<tr><td valign="middle" style="padding:10px 2px;border-bottom:1px solid {LINEA2}">{cont2}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, "width:100%"))
+            elif fr == "punto":  # solo un punto de color antes del nombre
+                nom2 = nom.replace('<div style="', f'<div style="', 1).replace(">" + esc(m["nombre"]) + "<", f'><span style="color:{c}">&#9679;</span>&nbsp;{esc(m["nombre"])}<')
+                fila = f'<tr><td valign="middle" style="padding:10px 2px;border-bottom:1px solid {LINEA2}">{arriba}{nom2}{paq}{ds}{abajo}</td>{der}</tr>'
+                filas.append(tabla_pres(fila, "width:100%"))
+        return "".join(filas)
+
     def th(self, txt, der):
         a = ' align="right"' if der else ""
         return (f'<td{a} bgcolor="{NAVY}" style="background-color:{NAVY};color:#ffffff;padding:7px 10px;font-weight:bold">'
@@ -258,9 +336,14 @@ class Estilo:
         return out
 
     def b_button(self, b):
+        txt = esc(b["text"])
+        if b.get("url"):   # botón de verdad: abre la liga (Drive, OneDrive…)
+            txt = (f'<a href="{html.escape(b["url"], quote=True)}" style="color:#ffffff;text-decoration:none;display:inline-block">'
+                   f'<font color="#ffffff">{txt}</font></a>')
+        else:
+            txt = f'<font color="#ffffff">{txt}</font>'
         return tabla_pres(f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};color:#ffffff;font-size:13px;font-weight:bold;'
-                          f'padding:9px 18px;border-radius:8px"><font color="#ffffff">{esc(b["text"])}</font></td></tr>',
-                          "margin-top:14px")
+                          f'padding:9px 18px;border-radius:8px">{txt}</td></tr>', "margin-top:14px")
 
     def b_note(self, b):
         return f'<div style="font-size:12px;color:{GRIS};font-style:italic;margin-top:10px">{rich(b["text"])}</div>'
@@ -440,10 +523,18 @@ def ir_reentrenamiento(d):
             "firma": firma_de(d, ["**Equipo Polydata ARM** · Quedamos atentos a cualquier duda o comentario."])}
 
 def ir_propuesta(d):
-    modulo = d.get("modulo"); eje = _eje_color(modulo, "magenta"); b = []
-    b.append({"t": "title", "text": d.get("titulo", "Propuesta del módulo Polydata"), "modulo": modulo})
+    modulo = d.get("modulo"); eje = "aqua"; b = []  # barras y cuadritos siempre en turquesa fuerte (pedido del equipo, 2026-12-22)
+    b.append({"t": "title", "text": d.get("titulo", "Propuesta Polydata AI System"), "modulo": modulo})
+    if d.get("saludo"): b.append({"t": "greeting", "lines": d["saludo"] if isinstance(d["saludo"], list) else [d["saludo"]]})
     b.append({"t": "meta", "text": d.get("meta", "Gracias por su tiempo en la reunión de hoy.")})
     if d.get("destacado"): b.append({"t": "lead", "text": d["destacado"], "color": eje})
+    if d.get("modulos_propuestos"):
+        items = []
+        for m in d["modulos_propuestos"]:
+            clave = str(m.get("modulo", "")).lower()
+            items.append({"nombre": m.get("nombre") or clave.capitalize(), "color": _eje_color(clave, "turquesa"),
+                          "paquete": m.get("paquete", ""), "descripcion": m.get("descripcion") or MOD_DESC.get(clave, "")})
+        b.append({"t": "section", "title": "Módulos propuestos", "color": eje, "children": [{"t": "modulos", "items": items, "formato": d.get("modulos_formato", "etiqueta"), "fila": d.get("modulos_fila", "menu"), "gris": d.get("modulos_gris", False)}]})
     if d.get("modulos_incluidos"):
         b.append({"t": "section", "title": "Módulos incluidos", "color": eje, "children": [
             {"t": "bullets", "items": [x if isinstance(x, dict) else {"texto": x} for x in d["modulos_incluidos"]]}]})
@@ -451,7 +542,10 @@ def ir_propuesta(d):
         b.append({"t": "section", "title": "Opciones de paquete ARM", "color": eje, "children": [
             {"t": "table", "head": ["Paquete", "Actualización", "Reentrenamiento y monitoreo", "Inversión mensual"],
              "right": [3], "rows": [[o["paquete"], o["actualizacion"], o["reentrenamiento_monitoreo"], o["inversion"]] for o in d["opciones"]]}]})
-    b.append({"t": "button", "text": d.get("boton", "Propuesta en PDF adjunta")})
+    if d.get("liga"):   # la propuesta está en una liga (Drive, OneDrive…): botón que la abre
+        b.append({"t": "button", "text": d.get("boton", "Ver la propuesta"), "url": d["liga"]})
+    else:               # la propuesta va adjunta: etiqueta de adjunto (no parece botón)
+        b.append({"t": "chips", "items": d.get("adjuntos") or [{"tag": "PDF", "texto": "Se adjunta la propuesta de Polydata AI System"}]})
     if d.get("nota"): b.append({"t": "note", "text": d["nota"]})
     return {"ctx": f"Propuesta · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
@@ -517,14 +611,21 @@ def a_texto(ir):
             for x in b["children"]: blk(x)
         elif t == "bullets":
             for i in b["items"]: L.append("- " + (i["etiqueta"] + ": " if i.get("etiqueta") else "") + plain(i["texto"]))
+        elif t == "modulos":
+            for m in b["items"]:
+                L.append(m["nombre"])
+                if m.get("paquete"): L.append(m["paquete"])
+                if m.get("descripcion"): L.append(plain(m["descripcion"]))
+                L.append("")
         elif t == "table":
             if b.get("head"): L.append(" / ".join(x for x in b["head"] if x))
             for r in b["rows"]: L.append(" / ".join(plain(x) for x in r))
         elif t in ("cards", "kpis"):
             L.append(" / ".join(f"{i['etiqueta']}: {plain(i['valor'])}" for i in b["items"]))
         elif t == "chips":
-            for i in b["items"]: L.append(f"Adjunto: {plain(i['texto'])} ({i['tag']})")
-        elif t == "button": L.append(b["text"])
+            for i in b["items"]:
+                t = plain(i["texto"]); L.append((t if t.lower().startswith("se adjunta") else f"Adjunto: {t}") + f" ({i['tag']})")
+        elif t == "button": L.append(b["text"] + (f": {b['url']}" if b.get("url") else ""))
         L.append("")
     for b in ir["bloques"]: blk(b)
     L.extend(plain(x) for x in ir["firma"])
