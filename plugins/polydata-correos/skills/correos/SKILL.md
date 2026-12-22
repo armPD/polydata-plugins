@@ -26,7 +26,7 @@ Convierte lo que la persona cuenta (o pega) en un correo con la imagen de Polyda
 - Un correo = **categoría** (qué dice); su diseño ya está fijo.
 - `scripts/correos.py` arma el HTML de correo y un archivo `borrador.json` con todo lo que necesita `create_draft`. **No escribas el HTML a mano**: usa el script, porque ya resuelve cosas que Gmail rompe (ver `references/gmail.md`).
 - La ruta del script es `<carpeta base de este skill>/scripts/correos.py` (Claude la muestra al cargar el skill). Corre con `python` (solo biblioteca estándar).
-- El diseño ya está elegido (`config/estilo.json`): no ofrezcas ni menciones estilos ni pidas escoger uno.
+- El diseño es único y ya está elegido: no ofrezcas ni menciones estilos ni pidas escoger uno.
 
 ## Flujo
 

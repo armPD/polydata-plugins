@@ -56,7 +56,6 @@ polydata-correos/
    ├─ SKILL.md                lo que Claude lee: flujo y reglas
    ├─ scripts/correos.py      arma el HTML de correo y borrador.json
    ├─ assets/                 logos de Polydata y de los módulos
-   ├─ config/estilo.json      diseño de los correos (ya elegido)
    ├─ ejemplos/               datos de ejemplo de cada categoría
    └─ references/             categorías y campos; alcance desde minuta; conexión con Gmail y límites
 ```

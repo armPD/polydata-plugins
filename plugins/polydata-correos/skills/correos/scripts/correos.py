@@ -6,12 +6,9 @@ Solo usa la biblioteca estándar de Python.
 Subcomandos
   render      datos.json -> borrador.json (para create_draft) + vista.html + adjuntos/
   ejemplo     imprime los datos de ejemplo de una categoría
-  estilos     muestra los estilos disponibles y si hay uno bloqueado
-  bloquear    fija el estilo oficial (lo usa quien mantiene el plugin)
-  evaluacion  genera la página para que el equipo evalúe los estilos
 
-Un correo = categoría (qué dice) x estilo (cómo se ve). Las categorías arman una lista
-de bloques neutra (IR) y cada estilo sabe dibujar esos bloques en HTML de correo.
+Un correo = categoría (qué dice) con el diseño fijo de Polydata. Las categorías arman una lista
+de bloques neutra (IR) y la clase Estilo dibuja esos bloques en HTML de correo.
 """
 import argparse, base64, hashlib, html, json, os, re, shutil, sys, time
 from datetime import datetime
@@ -26,7 +23,6 @@ for _s in (sys.stdout, sys.stderr):  # que los acentos salgan bien en la consola
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 ASSETS = SKILL / "assets"
-CONFIG = SKILL / "config" / "estilo.json"
 EJEMPLOS = SKILL / "ejemplos"
 
 # ---------------------------------------------------------------- identidad
@@ -55,7 +51,6 @@ EVENTOS = {  # etiqueta, fondo, texto
     "terminacion": ("Terminación", CARMESI, "#ffffff")}
 FONT_H = "font-family:Bahnschrift,'Segoe UI',Arial,sans-serif"
 FONT_B = "font-family:'Segoe UI',Arial,sans-serif"
-ESTILOS = {}  # se llena al final: "A" -> clase
 
 # ---------------------------------------------------------------- utilidades
 def esc(t): return html.escape(str(t), quote=False)
@@ -131,13 +126,10 @@ def tabla_pres(inner, style=""):
     return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="{style}">'
             f'{inner}</table>')
 
-# ---------------------------------------------------------------- estilos
+# ---------------------------------------------------------------- diseño
 class Estilo:
-    """Estilo A · Sobrio. Los demás estilos lo heredan y cambian lo que les toca."""
-    clave, nombre = "A", "Sobrio"
-    descripcion = "Encabezado blanco con el logo y una línea turquesa. Lo más cercano a lo que ya se manda."
-    se_siente = "Ordenado y formal."
-    costo = "El más fácil de mantener y el que mejor aguanta Outlook y el modo oscuro."
+    """Diseño de los correos de Polydata."""
+    clave, nombre = "D", "Polydata"
     titulo_px = 21
 
     def __init__(self):
@@ -168,10 +160,10 @@ class Estilo:
         return IMG("polydata", 112, 25, "polydata", "display:block;border:0")
 
     def header(self, ctx):
-        return (f'<tr><td style="padding:14px 22px;border-bottom:3px solid {TURQ}">'
+        return (f'<tr><td style="padding:10px 22px;border-bottom:1px solid {LINEA2}">'
                 + tabla_pres(f'<tr><td align="left">{self.logo_header()}</td>'
-                             f'<td align="right" style="font-size:12px;color:{GRIS}">{esc(ctx)}</td></tr>',
-                             "width:100%") + '</td></tr>')
+                             f'<td align="right" style="font-size:12px;color:{GRIS}">{esc(ctx)}</td></tr>', "width:100%") + '</td></tr>')
+
 
     def footer(self, lineas):
         txt = "<br>".join(rich(l) for l in lineas)
@@ -279,7 +271,7 @@ class Estilo:
                 num = (f'<td width="46" valign="top" style="width:46px;padding:9px 0 10px 2px;font-size:22px;font-weight:bold;color:{ct};{FONT_H}">{len(filas) + 1:02d}</td>')
                 fila = f'<tr>{num}<td valign="top" style="padding:10px 6px 10px 6px;border-bottom:1px solid {LINEA2}">{cont}</td>{der}</tr>'
                 filas.append(tabla_pres(fila, "width:100%"))
-            elif fr == "tarjeta":  # fondo gris claro con línea de color arriba, como las cifras del estilo D
+            elif fr == "tarjeta":  # fondo gris claro con línea de color arriba, como las cifras
                 fila = (f'<tr><td bgcolor="{SUP}" valign="top" style="background-color:{SUP};border-top:4px solid {c};padding:10px 14px">{cont}</td>{der}</tr>')
                 filas.append(tabla_pres(fila, "width:100%;border-collapse:separate") + sp(8))
             elif fr == "subrayado":  # línea corta de color bajo el nombre
@@ -325,7 +317,11 @@ class Estilo:
         return tabla_pres(f"<tr>{tds}</tr>", "width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px") + sp(20)
 
     def b_kpis(self, b):
-        return self.b_cards({"items": [{"etiqueta": i["etiqueta"], "valor": i["valor"]} for i in b["items"]]})
+        n = len(b["items"]); w = 100 // n; colores = [CIELO, TURQ, MAG]
+        tds = "".join(f'<td width="{w}%" bgcolor="{SUP}" valign="top" style="background-color:{SUP};border-top:4px solid {colores[k % 3]};padding:10px 12px">'
+                      f'<div style="font-size:26px;line-height:1.1;font-weight:bold;color:{NAVY};{FONT_H}">{rich(i["valor"])}</div>'
+                      f'<div style="font-size:12px;color:{GRIS}">{esc(i["etiqueta"])}</div></td>' for k, i in enumerate(b["items"]))
+        return tabla_pres(f"<tr>{tds}</tr>", "width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px") + sp(20)
 
     def b_chips(self, b):
         out = ""
@@ -349,123 +345,7 @@ class Estilo:
         return f'<div style="font-size:12px;color:{GRIS};font-style:italic;margin-top:10px">{rich(b["text"])}</div>'
 
 
-class EstiloB(Estilo):
-    clave, nombre = "B", "Banda azul marino"
-    descripcion = "Encabezado y pie azul marino con el monograma \"pd\" a color."
-    se_siente = "Más marca, más corporativo."
-    costo = "El fondo oscuro es lo que más se altera en el modo oscuro de Gmail; por probar."
-
-    def header(self, ctx):
-        izq = '<td align="left">' + (marca_img(self.modulo, True) if MARCA_UNICA and self.modulo else marca_texto(True, True) if NOMBRE_TEXTO else IMG("monograma", 38, 38, "pd")) + "</td>"
-        return (f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};padding:14px 22px;border-bottom:4px solid {TURQ}">'
-                + tabla_pres(f'<tr>{izq}<td align="right" style="font-size:12px;color:#cfd7ea">{esc(ctx)}</td></tr>', "width:100%") + '</td></tr>')
-
-    def footer(self, lineas):
-        txt = "<br>".join(rich(l).replace("<b>", '<b style="color:#ffffff">') for l in lineas)
-        return (f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};padding:12px 22px;font-size:12px;color:#b9c3d9">'
-                + tabla_pres(f'<tr>{marca_pie()}'
-                             f'<td style="font-size:12px;color:#b9c3d9">{txt}</td></tr>') + '</td></tr>')
-
-
-class EstiloC(Estilo):
-    clave, nombre = "C", "Portada de módulo"
-    descripcion = "Bloque grande arriba con el nombre del módulo (imagen turquesa) y el título; luego el detalle."
-    se_siente = "Como la portada de una presentación."
-    costo = "Solo luce cuando el correo es de un módulo; sin módulo queda un bloque con el título."
-    titulo_px = 28
-
-    def header(self, ctx):
-        if MARCA_UNICA and self.modulo:  # la marca va en la portada
-            return (f'<tr><td style="padding:12px 22px;border-bottom:1px solid {LINEA2};font-size:12px;color:{GRIS}">{esc(ctx)}</td></tr>')
-        return super().header(ctx).replace(f"border-bottom:3px solid {TURQ}", f"border-bottom:1px solid {LINEA2}")
-
-    def hero(self, bloques, ir):
-        t = next((b for b in bloques if b["t"] == "title"), None)
-        if not t:
-            return "", bloques
-        resto = [b for b in bloques if b is not t]
-        m = next((b for b in resto if b["t"] == "meta"), None)
-        if m:
-            resto.remove(m)
-        modulo = t.get("modulo")
-        c = COLORES[EJE.get(modulo, "turquesa")] if modulo else TURQ
-        if not modulo: marca = ""
-        elif MARCA_UNICA: marca = marca_img(modulo, escala=1.25) + '<div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>'
-        else: marca = mod_img(modulo, 24, "display:block;border:0") + '<div style="height:10px;line-height:10px;font-size:0">&nbsp;</div>'
-        meta = f'<div style="font-size:13px;color:{GRIS};margin-top:8px">{rich(m["text"])}</div>' if m else ""
-        titulo = (f'<div style="font-size:28px;line-height:1.1;font-weight:bold;color:{NAVY};{FONT_H}">{rich(t["text"])}</div>')
-        fila = (f'<tr><td style="padding:0">' + tabla_pres(
-            f'<tr><td bgcolor="{c}" width="6" style="background-color:{c};width:6px;font-size:0;line-height:0">&nbsp;</td>'
-            f'<td bgcolor="{SUP}" style="background-color:{SUP};padding:22px">{marca}{titulo}{meta}</td></tr>', "width:100%") + '</td></tr>')
-        return fila, resto
-
-    def pad_cuerpo(self): return "16px 22px 20px"
-
-
-class EstiloD(Estilo):
-    clave, nombre = "D", "Cifras primero"
-    descripcion = "Hasta tres números grandes arriba, cada uno con su color de acento."
-    se_siente = "Tablero: los resultados de un vistazo."
-    costo = "Solo funciona cuando hay cifras que destacar (WAPE, venta negada, ahorro); sin cifras se ve como el A."
-
-    def header(self, ctx):
-        return (f'<tr><td style="padding:10px 22px;border-bottom:1px solid {LINEA2}">'
-                + tabla_pres(f'<tr><td align="left">{self.logo_header()}</td>'
-                             f'<td align="right" style="font-size:12px;color:{GRIS}">{esc(ctx)}</td></tr>', "width:100%") + '</td></tr>')
-
-    def b_kpis(self, b):
-        n = len(b["items"]); w = 100 // n; colores = [CIELO, TURQ, MAG]
-        tds = "".join(f'<td width="{w}%" bgcolor="{SUP}" valign="top" style="background-color:{SUP};border-top:4px solid {colores[k % 3]};padding:10px 12px">'
-                      f'<div style="font-size:26px;line-height:1.1;font-weight:bold;color:{NAVY};{FONT_H}">{rich(i["valor"])}</div>'
-                      f'<div style="font-size:12px;color:{GRIS}">{esc(i["etiqueta"])}</div></td>' for k, i in enumerate(b["items"]))
-        return tabla_pres(f"<tr>{tds}</tr>", "width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px") + sp(20)
-
-
-class EstiloE(Estilo):
-    clave, nombre = "E", "Editorial"
-    descripcion = "Casi sin cajas: título grande, secciones numeradas en los colores de acento y líneas finas."
-    se_siente = "Limpio y moderno, más cercano a un documento."
-    costo = "Menos ayuda visual; el correo se apoya en el texto y en la numeración."
-    titulo_px = 27
-
-    def header(self, ctx):
-        return super().header(ctx).replace(f"border-bottom:3px solid {TURQ}", f"border-bottom:1px solid {LINEA}")
-
-    def pad_cuerpo(self): return "26px 26px 20px"
-
-    def b_section(self, b):
-        self.n_sec += 1
-        c = col(b.get("color"))
-        hijos = "".join(self.bloque(x) for x in b["children"])
-        return sp(10) + tabla_pres(f'<tr><td valign="top" width="40" style="width:40px;padding-top:2px;font-size:18px;font-weight:bold;color:{c};{FONT_H}">{self.n_sec:02d}</td>'
-                          f'<td valign="top"><div style="font-size:15px;font-weight:bold;color:{NAVY};{FONT_H};margin-bottom:4px">{rich(b["title"])}</div>{hijos}</td></tr>',
-                          "width:100%;") + sp(8)
-
-    def th(self, txt, der):
-        a = ' align="right"' if der else ""
-        return (f'<td{a} style="color:{NAVY};padding:7px 10px 7px 0;font-weight:bold;border-bottom:2px solid {NAVY}">{esc(txt) or "&nbsp;"}</td>')
-
-    def td(self, txt, der, negrita, primera):
-        a = ' align="right"' if der else ""
-        w = "font-weight:bold;" if negrita else ""
-        return f'<td{a} style="padding:7px 10px 7px 0;border-bottom:1px solid {LINEA2};{w}">{rich(txt) or "&nbsp;"}</td>'
-
-    def tabla_borde(self): return ""
-
-    def footer(self, lineas):
-        return super().footer(lineas).replace(f'bgcolor="{SUP}" style="background-color:{SUP};', 'bgcolor="#ffffff" style="background-color:#ffffff;').replace(f"border-top:1px solid {LINEA2}", f"border-top:1px solid {LINEA}")
-
-
-class EstiloF(EstiloB):
-    clave, nombre = "F", "Banda con cifras"
-    descripcion = "Híbrido de B y D: encabezado y pie azul marino con el monograma, y las cifras grandes arriba con su color de acento."
-    se_siente = "Corporativo y a la vez de tablero: la marca arriba y los resultados de un vistazo."
-    costo = "Igual que D, solo luce cuando hay cifras que destacar; sin cifras se ve como el B. Hereda el fondo oscuro de B, que es lo que más cambia en el modo oscuro de Gmail."
-    b_kpis = EstiloD.b_kpis
-
-
-for _c in (Estilo, EstiloB, EstiloC, EstiloD, EstiloE, EstiloF):
-    ESTILOS[_c.clave] = _c
+ESTILOS = {"D": Estilo}
 
 # ---------------------------------------------------------------- categorías -> IR
 def _seg(seq, i): return seq[i % len(seq)]
@@ -667,23 +547,9 @@ def huecos(ir):
     """Textos pendientes de llenar: lo que quedó entre corchetes, p. ej. [fecha]."""
     return sorted({h for t in _textos(ir) for h in re.findall(r"\[[^\]\[]{1,60}\]", t)})
 
-def leer_config():
-    try:
-        return json.loads(CONFIG.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {"estilo_activo": None, "estilo_por_defecto": "A"}
-
-def elegir_estilo(pedido):
-    cfg = leer_config(); act = cfg.get("estilo_activo")
-    if act:
-        if pedido and pedido.upper() != act:
-            sys.exit(f"Este plugin está limitado al estilo {act} ({ESTILOS[act].nombre}). No se pueden generar otros estilos.")
-        return act
-    return (pedido or cfg.get("estilo_por_defecto", "A")).upper()
-
 def construir(categoria, estilo, datos):
     ir = CATEGORIAS[categoria](datos)
-    est = ESTILOS[estilo]()
+    est = Estilo()
     return ir, est.documento(ir)
 
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -755,7 +621,7 @@ def cmd_render(a):
     datos = json.loads(Path(a.datos).read_text(encoding="utf-8"))
     cat = a.categoria or datos.get("categoria")
     if cat not in CATEGORIAS: sys.exit(f"Categoría desconocida: {cat}. Opciones: {', '.join(CATEGORIAS)}")
-    est = elegir_estilo(a.estilo)
+    est = "D"
     salida = Path(a.salida or f"correos_salida/{cat}-{datetime.now():%Y%m%d-%H%M%S}").resolve()
     pers = personalizado_de(datos, a.modulos)
     global NOMBRE_TEXTO
@@ -813,31 +679,9 @@ def cmd_ejemplo(a):
     p = EJEMPLOS / f"{a.categoria}{'-' + a.evento if a.evento else ''}.json"
     print(p.read_text(encoding="utf-8"))
 
-def cmd_estilos(a):
-    act = leer_config().get("estilo_activo")
-    print("Estilo bloqueado:", act or "ninguno (todos disponibles)")
-    for k, c in ESTILOS.items():
-        print(f"  {k} · {c.nombre}: {c.descripcion}")
-
-def cmd_bloquear(a):
-    est = None if a.estilo.lower() in ("ninguno", "none", "-") else a.estilo.upper()
-    if est and est not in ESTILOS: sys.exit(f"Estilo desconocido: {est}")
-    cfg = leer_config(); cfg["estilo_activo"] = est
-    CONFIG.parent.mkdir(exist_ok=True)
-    CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("Estilo bloqueado:", est or "ninguno")
-
-def cmd_evaluacion(a):
-    sys.path.insert(0, str(HERE))
-    import evaluacion
-    evaluacion.generar(Path(a.salida), artifact=a.artifact)
-
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    r = s.add_parser("render"); r.add_argument("datos"); r.add_argument("--categoria"); r.add_argument("--estilo"); r.add_argument("--salida"); r.add_argument("--contactos", help="ruta de correos_contactos.json (por defecto, el de la carpeta de trabajo)"); r.add_argument("--modulos", help="ruta de correos_modulos.json (siglas del cliente -> módulo; por defecto, el de la carpeta de trabajo)"); r.set_defaults(f=cmd_render)
+    r = s.add_parser("render"); r.add_argument("datos"); r.add_argument("--categoria"); r.add_argument("--salida"); r.add_argument("--contactos", help="ruta de correos_contactos.json (por defecto, el de la carpeta de trabajo)"); r.add_argument("--modulos", help="ruta de correos_modulos.json (siglas del cliente -> módulo; por defecto, el de la carpeta de trabajo)"); r.set_defaults(f=cmd_render)
     e = s.add_parser("ejemplo"); e.add_argument("categoria"); e.add_argument("--evento"); e.set_defaults(f=cmd_ejemplo)
-    s.add_parser("estilos").set_defaults(f=cmd_estilos)
-    b = s.add_parser("bloquear"); b.add_argument("estilo", help="A..F, o 'ninguno' para quitar el bloqueo"); b.set_defaults(f=cmd_bloquear)
-    v = s.add_parser("evaluacion"); v.add_argument("--salida", required=True); v.add_argument("--artifact", action="store_true", help="versión lista para publicar como artifact"); v.set_defaults(f=cmd_evaluacion)
     a = p.parse_args(); a.f(a)
