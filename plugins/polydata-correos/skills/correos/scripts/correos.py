@@ -384,6 +384,21 @@ def ir_alcance(d):
     if d.get("adjuntos"): b.append({"t": "chips", "items": d["adjuntos"]})
     return {"ctx": d.get("ctx") or f"Alcance · {d['cliente']}", "bloques": b, "firma": firma_de(d)}
 
+def ir_aviso(d):
+    """Aviso o comunicado: a un cliente o al equipo. Título, un destacado con lo principal y secciones con viñetas."""
+    b = [{"t": "title", "text": d["titulo"], "modulo": d.get("modulo")}]
+    if d.get("meta"): b.append({"t": "meta", "text": d["meta"]})
+    if d.get("saludo"): b.append({"t": "greeting", "lines": d["saludo"] if isinstance(d["saludo"], list) else [d["saludo"]]})
+    if d.get("destacado"): b.append({"t": "lead", "text": d["destacado"], "color": "turquesa"})
+    for i, s in enumerate(d.get("secciones", [])):
+        b.append({"t": "section", "title": s["titulo"], "color": s.get("color") or "turquesa",
+                  "children": [{"t": "bullets", "items": [x if isinstance(x, dict) else {"texto": x} for x in s["items"]]}]})
+    if d.get("liga"): b.append({"t": "button", "text": d.get("boton", "Ver más"), "url": d["liga"]})
+    elif d.get("adjuntos"): b.append({"t": "chips", "items": d["adjuntos"]})
+    if d.get("nota"): b.append({"t": "note", "text": d["nota"]})
+    ctx = d.get("ctx") or (f"Aviso · {d['cliente']}" if d.get("cliente") else "Aviso")
+    return {"ctx": ctx, "bloques": b, "firma": firma_de(d)}
+
 def ir_reentrenamiento(d):
     modulo = d.get("modulo"); b = []
     b.append({"t": "badge", "text": d.get("estado", "Completado"), "color": "verdeazul"})
@@ -475,7 +490,7 @@ AVISO_ARM = ("Este correo sale de la cuenta de ARM. El borrador quedó en la cue
              "cambia el \"De:\" a la cuenta de ARM antes de enviarlo.")
 
 CATEGORIAS = {"alcance": ir_alcance, "reentrenamiento": ir_reentrenamiento, "propuesta": ir_propuesta,
-              "cobranza": ir_cobranza, "activacion": ir_activacion}
+              "cobranza": ir_cobranza, "activacion": ir_activacion, "aviso": ir_aviso}
 
 # ---------------------------------------------------------------- salidas
 def a_texto(ir):

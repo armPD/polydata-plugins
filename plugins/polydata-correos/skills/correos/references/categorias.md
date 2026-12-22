@@ -45,3 +45,7 @@ Ciclo de vida del servicio ARM. `evento`: `activacion`, `ajuste`, `suspension`, 
 
 `detalles` = filas `[campo, valor]`; `facturas` = bloques `{titulo, tarjetas[{etiqueta, valor}], filas[[campo, valor]]}`.
 
+## aviso
+Comunicado a un cliente o al equipo: una novedad, un cambio o algo que se pide.
+
+Campos: `titulo`, `meta` (opcional), `saludo`, `destacado` (lo principal, en una o dos líneas), `secciones` (lista de `{titulo, items}`; cada item es texto o `{etiqueta, texto}`), `liga` y `boton` (si hay una liga que abrir), `adjuntos` (etiqueta de lo adjunto), `nota`, `ctx` (texto del encabezado a la derecha; por defecto «Aviso · cliente» o «Aviso»). No inventes fechas ni datos: lo que falte va como `[texto]`.

@@ -1,0 +1,31 @@
+{
+ "categoria": "aviso",
+ "asunto": "[Asunto del aviso]",
+ "para": [],
+ "cliente": "Cliente Ejemplo",
+ "titulo": "[Título del aviso]",
+ "meta": "[Fecha o contexto, opcional]",
+ "saludo": [
+  "Hola."
+ ],
+ "destacado": "[Lo principal del aviso, en una o dos líneas.]",
+ "secciones": [
+  {
+   "titulo": "[Qué cambia]",
+   "items": [
+    "[punto 1]",
+    "[punto 2]"
+   ]
+  },
+  {
+   "titulo": "[Qué necesitamos de ustedes]",
+   "items": [
+    "[punto 1]"
+   ]
+  }
+ ],
+ "nota": "[Nota o aclaración, opcional]",
+ "firma": [
+  "Quedamos atentos a dudas o comentarios."
+ ]
+}

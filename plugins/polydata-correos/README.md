@@ -2,7 +2,7 @@
 
 Plugin de Claude para crear, **como borrador en Gmail**, los correos de Polydata con la imagen de la marca. Nunca envía: la persona revisa y envía.
 
-Cubre las cinco categorías que se mandan hoy: **alcance**, **reentrenamiento ARM**, **propuestas**, **cobranza** y **modificaciones ARM** (activación, ajuste, suspensión, reactivación, terminación).
+Cubre las seis categorías que se mandan hoy: **alcance**, **reentrenamiento ARM**, **propuestas**, **cobranza**, **modificaciones ARM** (activación, ajuste, suspensión, reactivación, terminación) y **avisos** (comunicados a un cliente o al equipo).
 
 ## Qué necesitas
 
