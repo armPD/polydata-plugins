@@ -1,6 +1,6 @@
 # Plugins de Polydata
 
-Un solo marketplace de Claude Code con los plugins de Polydata.
+Un solo marketplace de Claude (app de escritorio y Claude Code) con los plugins de Polydata.
 
 | Plugin | Para qué sirve |
 |---|---|
@@ -9,20 +9,29 @@ Un solo marketplace de Claude Code con los plugins de Polydata.
 
 ## Instalación
 
-Una vez, en Claude Code:
+El repo es privado: hace falta haber aceptado la invitación a la organización en GitHub y tener la sesión de GitHub iniciada en tu computadora.
+
+**En la app de escritorio de Claude** (lo más común):
+
+1. Ajustes → **Plugins** → **Añadir** → **Añadir marketplace**.
+2. Escribe `armPD/polydata-plugins` y pulsa **Sincronizar**.
+3. En la lista aparecen los plugins del repo. En el que necesites (por ejemplo, **Polydata correos**) pulsa **Añadir a este ordenador**.
+4. Reinicia Claude.
+
+Si escribes `/plugin marketplace add armPD/polydata-plugins` en la app, te abre esa misma ventana de "Añadir marketplace".
+
+**En Claude Code (terminal):** una vez,
 
 ```
 /plugin marketplace add armPD/polydata-plugins
 ```
 
-Luego instala los que necesites:
+y luego los plugins que necesites:
 
 ```
 /plugin install polydata-correos@polydata-plugins
 /plugin install polydata-demo-builder@polydata-plugins
 ```
-
-El repo es privado: hace falta tener acceso a la organización en GitHub.
 
 ## Actualizar
 

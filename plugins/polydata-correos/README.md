@@ -12,7 +12,9 @@ Cubre las seis categorías que se mandan hoy: **alcance**, **reentrenamiento ARM
 
 ## Instalar
 
-En Claude Code:
+**App de escritorio:** Ajustes → Plugins → Añadir → Añadir marketplace → escribe `armPD/polydata-plugins` → **Sincronizar**. Luego, en **Polydata correos**, pulsa **Añadir a este ordenador** y reinicia Claude. (Hace falta tener acceso al repo en GitHub; el paso a paso completo está en el README de la raíz.)
+
+**Claude Code (terminal):**
 
 ```
 /plugin marketplace add armPD/polydata-plugins
