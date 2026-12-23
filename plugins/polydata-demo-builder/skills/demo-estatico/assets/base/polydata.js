@@ -1,5 +1,5 @@
 /* Polydata — componentes/polydata.js
-   Versión 1.0.0 · fuente 47603873
+   Versión 1.1.0 · fuente d56b8535
    Generado por herramientas/empaquetar.py desde fuente/. No editar a mano. */
 
 /* ===== Base (componentes/_base) ===== */
@@ -8207,4 +8207,4 @@
   };
 })();
 
-window.PD = window.PD || {}; window.PD.version = "1.0.0"; window.PD.fuente = "47603873"; /*PD-VERSION*/
+window.PD = window.PD || {}; window.PD.version = "1.1.0"; window.PD.fuente = "d56b8535"; /*PD-VERSION*/

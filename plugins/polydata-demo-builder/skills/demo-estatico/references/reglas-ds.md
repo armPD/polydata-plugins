@@ -27,12 +27,12 @@ Todo lo que sigue hasta "Presentaciones" es de diseño web.
 - Color por eje: `axis-planning` (Forecaster, Buyer, Producer), `axis-operations` (Replenisher, Supplier, Router) y `axis-growth` (Pricer, Recommender). Color por fase: `phase-config`, `phase-impl` y `phase-ops`.
 - Series de gráficas en el orden `series-1` a `series-8`; `series-7` (gris) se reserva para histórico o base.
 - Cada cifra lleva el color de su papel, igual en tablas y gráficas: dato duro (real, histórico) en `data-actual` / `data-actual-line` (navy); predicción, que es todo lo que calcula el modelo (pronóstico, óptimo, recomendado), en `data-forecast` (royal) con línea punteada `data-forecast-line` (sky); comparación (diferencia contra el real, año anterior: lo que no sale del modelo) en `data-compare` (gris, neutro) con línea `data-compare-line`. Los papeles van antes que el orden de series.
-- No uses `ai-system-green` en la interfaz, salvo que lo que se construye sea un producto de Polydata AI System. Si no queda claro, pregunta antes de usarlo.
+- El verde ya no se usa en ningún recurso de marca (desde diciembre de 2026). El logotipo de AI System y los nombres de módulo van en blanco sobre fondo oscuro (`navy`, `turquoise`) y en `turquoise` sobre fondo blanco.
 
 ## Tipografía
 
-- En la interfaz, títulos y botones en `font-display` (Space Grotesk, de Google Fonts) y texto y números de tablas en `font-text` (fuente del sistema). No las cambies por otra familia ni uses DIN Pro en la interfaz.
-- DIN Pro Bold (`presentation-title`) y Avenir Next LT Pro (`presentation-text`) son las tipografías de las presentaciones, no de la web. Andante Display Bold Italic es solo para el título de una lámina dedicada a un módulo de AI System, y solo cuando se pida expresamente.
+- En la interfaz, títulos y botones en `font-display` (Space Grotesk, de Google Fonts) y texto y números de tablas en `font-text` (fuente del sistema). No las cambies por otra familia ni uses Bahnschrift en la interfaz.
+- Bahnschrift en negritas (`presentation-title`; sustituye a DIN Pro Bold, que ya no se usa) y Avenir Next LT Pro (`presentation-text`) son las tipografías de las presentaciones, no de la web. Andante Display Bold Italic es solo para el título de una lámina dedicada a un módulo de AI System, y solo cuando se pida expresamente.
 - Identificadores (SKU, ID de cliente, número de fila, escenario) en `font-mono` (JetBrains Mono, de Google Fonts) con los estilos `id` e `id-strong`. Las cifras y los KPIs no van en mono: van en `font-text` con cifras tabulares.
 - Texto base en `body` (14 px). Nunca uses menos de 12 px (`caption`), incluidas tablas, encabezados de tabla, paginadores, etiquetas, leyendas y gráficas.
 - Peso máximo 700 en títulos, etiquetas y cifras; no uses 800 ni 900.
@@ -102,11 +102,11 @@ No dejes copias de componentes dentro del front.
 
 Todas las presentaciones de Polydata usan la plantilla Tema_Propuestas (PowerPoint, 13.33 × 7.5 in). En estas guías una lámina mide 960 × 540 px y 1 pt = 1 px. Las reglas de la web (Space Grotesk, fuente del sistema, 14 px de texto base, bordes en lugar de sombras) no aplican aquí.
 
-- **Tipografía**: títulos en `ppt-title` (DIN Pro Bold, 54 pt, `ink`) y todo lo demás en la familia `presentation-text` (Avenir Next LT Pro): `ppt-text` 16 pt para subtítulos, `ppt-body` 14 pt dentro de tarjetas, `ppt-card-title` 16 pt en negritas, `ppt-label` para etiquetas en mayúsculas. Nunca menos de 12 pt.
+- **Tipografía**: títulos en `ppt-title` (Bahnschrift en negritas, 54 pt, `ink`) y todo lo demás en la familia `presentation-text` (Avenir Next LT Pro): `ppt-text` 16 pt para subtítulos, `ppt-body` 14 pt dentro de tarjetas, `ppt-card-title` 16 pt en negritas, `ppt-label` para etiquetas en mayúsculas. Nunca menos de 12 pt.
 - **Estructura de la lámina** (`LaminaContenido`): título arriba a la izquierda, motivo de cuadros arriba a la derecha, subtítulo, contenido en tarjetas y pie `navy` con el monograma. Margen de `ppt-margin` y separación de `ppt-gap`.
 - **Tarjetas**: blancas, con esquinas `ppt-radius` y sombra `card-shadow`, sin borde (`Tarjeta`). Lo que entrega la solución va en una tarjeta destacada `navy`. Cifras en `Cifra`, datos de contexto en `TiraDato`.
 - **Procesos**: pasos con círculo `navy` unidos por una línea `ppt-step-line`, y fases con el color de su fase (`PasoNumerado`).
-- **Casos de éxito**: píldoras verdes con el nombre del módulo en blanco (`ChipModulo`), entrada con el sector (`EtiquetaSeccion`), resultados en `Cifra`.
-- **Color**: los mismos tokens de la web. Texto, títulos y pie en `navy`; etiquetas de sección en `royal`; énfasis en `accent-text`. `magenta`, `turquoise` y `sky` no van como texto pequeño. `ai-system-green` solo en las píldoras de módulo y en logos de AI System.
+- **Casos de éxito**: píldoras `turquoise` con el nombre del módulo en blanco (`ChipModulo`), entrada con el sector (`EtiquetaSeccion`), resultados en `Cifra`.
+- **Color**: los mismos tokens de la web. Texto, títulos y pie en `navy`; etiquetas de sección en `royal`; énfasis en `accent-text`. `magenta`, `turquoise` y `sky` no van como texto pequeño. El logotipo de AI System va en `turquoise` sobre fondo blanco; el nombre del módulo en la píldora `ChipModulo` va en blanco sobre `turquoise`.
 - Andante Display Bold Italic es solo para el título de una lámina dedicada a un módulo de AI System, y solo cuando se pida expresamente.
 - Usa los logotipos y el motivo de `assets/Logos` y `assets/Plantilla` tal cual.

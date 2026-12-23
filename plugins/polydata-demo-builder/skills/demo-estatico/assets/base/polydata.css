@@ -1,5 +1,5 @@
 /* Polydata — componentes/polydata.css
-   Versión 1.0.0 · fuente 47603873
+   Versión 1.1.0 · fuente d56b8535
    Generado por herramientas/empaquetar.py desde fuente/. No editar a mano. */
 
 /* ===== Tokens del design system (componentes/_tokens) ===== */
@@ -14,7 +14,6 @@
   --raspberry: #ff4d78;
   --crimson: #cc0040;
   --mint: #92ebe6;
-  --ai-system-green: #8dd844;
   --white: #ffffff;
   --surface: #f4f6fa;
   --border: #d5dbe6;
@@ -93,7 +92,7 @@
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-presentation-title: "DINPro", sans-serif;
+  --font-presentation-title: "Bahnschrift", system-ui, sans-serif;
   --font-presentation-text: "Avenir Next LT Pro", system-ui, sans-serif;
   --text-title-page: 700 28px/34px var(--font-display);
   --text-title-section: 700 24px/30px var(--font-display);
@@ -350,7 +349,7 @@ body, :root {
   --pd-surface-2: var(--surface);
   --pd-border: var(--border);
   --pd-border-soft: var(--border-soft);
-  --pd-green: var(--ai-system-green);
+  --pd-green: var(--turquoise);
   --pd-status-optimal: var(--status-ok);
   /* C · cubiertos con la paleta del DS */
   --pd-navy-light: var(--navy);

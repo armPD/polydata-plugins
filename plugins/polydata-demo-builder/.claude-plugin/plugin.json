@@ -1,6 +1,6 @@
 {
   "name": "polydata-demo-builder",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Plugin de Claude Code para armar demos estáticas con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork, Home), con datos ficticios por giro.",
   "author": {
     "name": "Mayra Teresa Choxóm"

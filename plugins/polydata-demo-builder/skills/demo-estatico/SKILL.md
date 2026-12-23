@@ -63,11 +63,10 @@ Quien ve la demo va a hacer clic en todo. Un botón que solo dice «Demo: aquí 
 Están en `demos/_base/img/logos/` (`<nombre>-<color>.png`, ya recortados). La lista completa y cuándo usar cada uno: `references/logos.md`. Lo esencial:
 
 - **Encabezado de la pantalla** (`PD.header`): el monograma de Polydata a color (`iconoPD`), el logo del cliente en blanco (`cliente`) y el **logo del módulo en blanco** con `logo: "../_base/img/logos/<modulo>-blanco.png"` (`modulo` queda como texto alternativo). Las plantillas ya lo traen.
-- **Colores:** `-blanco` sobre fondo navy (el encabezado), `-azul` sobre fondo blanco o gris claro, `-verde` solo en portadas o piezas de AI System, nunca dentro de una pantalla de producto.
+- **Colores:** `-blanco` sobre fondo oscuro (el encabezado navy) y `-turquesa` sobre fondo blanco. El verde y el azul ya no existen.
 - **Marca completa:** `pd-ai-system-blanco.png` (sobre navy) y `pd-ai-system-fondo-blanco.png` (sobre blanco).
-- Se usan tal cual: no se redibujan, no se estiran y no se les cambia el color. Si falta uno (por ejemplo `cowork-azul`), dilo; no lo inventes.
+- Se usan tal cual: no se redibujan, no se estiran y no se les cambia el color. Si falta uno (por ejemplo `cowork-turquesa`), dilo; no lo inventes.
 - Para otro módulo en una demo copiada, solo cambia el nombre del archivo del `logo` y el `modulo`.
-- Aviso: el `replenisher_verde.png` del OneDrive de ENTREGAS dice "replensiher" (error de ortografía). Aquí se usa la versión correcta; si alguien trae el original de allá, que no lo use.
 
 ## Lo que no se hace
 
