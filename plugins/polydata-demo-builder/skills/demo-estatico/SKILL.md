@@ -1,9 +1,11 @@
 ---
 name: demo-estatico
-description: Arma y edita demos estáticas (un HTML por demo, con datos ficticios) con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork, Home) para mostrar a clientes y prospectos. Úsalo siempre que alguien de la unidad comercial pida una demo, un mockup, una maqueta o "enseñar cómo se vería" el PAIS o un módulo, o quiera cambiar una demo que ya existe (otro cliente, otros datos, otro texto, otra gráfica, otra pestaña), aunque no diga "design system".
+description: Arma y edita demos estáticas (un HTML por demo, con datos ficticios) con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork, Home) para mostrar a clientes y prospectos. Úsalo siempre que alguien de la unidad comercial pida una demo, un mockup, una maqueta o "enseñar cómo se vería" el PAIS o un módulo, o quiera cambiar una demo que ya existe (otro cliente, otros datos, otro texto, otra gráfica, otra pestaña), aunque no diga "design system". También cuando mencionen "polydata-demo-builder", "demo-estatico", "demos de Polydata", "maqueta del PAIS", "demo para <cliente>" o abran una carpeta que tenga `demos/_base`.
 ---
 
 # Demo estática con la imagen de Polydata
+
+**Avisa siempre que lo usas.** Abre cada respuesta en la que uses este skill con una línea: «Usando el plugin Polydata Demo Builder (skill demo-estatico)». Si la persona pidió una demo y no ves este skill disponible, dilo en lugar de improvisar: puede que el plugin no esté instalado en esta carpeta (ver README, "Si no lo reconoce").
 
 Una demo es **una carpeta** `demos/<nombre>/` con un `index.html` que se abre con doble clic en el navegador. Usa la **Biblioteca Polydata** (`demos/_base/polydata.css` y `polydata.js`, API `PD.*`), es decir, los mismos componentes y reglas del PAIS. Los datos son ficticios y fijos: la demo se ve igual cada vez.
 
@@ -14,6 +16,10 @@ Una demo es **una carpeta** `demos/<nombre>/` con un `index.html` que se abre co
 3. **Parte de una plantilla**, no de una hoja en blanco. Las pantallas ya vienen armadas.
 4. **Una conversación por demo.** Si piden otra para otro cliente, créala con `nueva-demo.ps1` (o duplica la carpeta) en lugar de transformar la anterior.
 5. No re-expliques el estilo: ya está en la biblioteca. Las reglas completas están en `references/reglas-ds.md`; léelas solo ante una duda de diseño o si piden algo que no está en un componente.
+
+## Reglas fijas (no hace falta que la persona las repita)
+
+Al crear la primera demo, `nueva-demo.ps1` deja un `CLAUDE.md` en la carpeta de trabajo con estas reglas; si no existe, créalo con `assets/plantilla-claude.md`. Resumen: explicar en español y sin tecnicismos; datos siempre ficticios; no leer `.env` ni credenciales; no usar git ni subir nada; copia `index.bak.html` antes de cambiar una demo existente; preguntar antes de cambios grandes (pantalla o componente nuevo, otro giro); decir con honestidad qué existe y qué no en el PAIS. Si la persona pide algo que contradice estas reglas, avísale en lugar de hacerlo.
 
 ## Al empezar
 
@@ -37,7 +43,20 @@ Una demo es **una carpeta** `demos/<nombre>/` con un `index.html` que se abre co
 - **Otros datos:** los números salen de esos arreglos y de una semilla fija. Si necesitas cifras concretas del cliente, pídelas; no las inventes para que parezcan reales.
 - **Pestañas:** el arreglo `TABS` y una función `armarX()` por pestaña.
 - **Un componente nuevo** (otra gráfica, un KPI, un mapa): busca en `references/catalogo.md`, mira el ejemplo del componente y agrégalo con la API `PD.*`. Si no está en el catálogo, constrúyelo con las reglas de `references/reglas-ds.md` (solo tokens `var(--…)`, nada de hex).
-- Las acciones (filtros, filas) en la demo avisan con `PD.aviso("Demo: …")`; no hay backend. Si piden que algo "funcione", simúlalo con datos locales.
+
+## Que todo reaccione (prioridad: la demo se toca, no solo se mira)
+
+Quien ve la demo va a hacer clic en todo. Un botón que solo dice «Demo: aquí se haría…» se siente roto. Por eso:
+
+- **Ya funcionan solos** (los da `_base/demo-interactiva.js`, que `nueva-demo.ps1` enlaza): *Descargar Excel/PDF/CSV* baja un CSV con las tablas visibles e *Imprimir* abre la impresión (también guarda PDF). No los reescribas.
+- **Las 10 plantillas ya vienen reactivas** (desde 0.3.0): los filtros filtran y repintan la pestaña (cada pestaña con los suyos), "Limpiar" y el estado sin datos funcionan, el nivel de servicio recalcula, Agrupar / Medir / Mostrar reagrupan, hacer clic en una fila, "Ver todos" o una barra fija el filtro, y en Cowork se recomienda, envía y aprueba de verdad. Home abre `../<módulo>/index.html`: si la persona quiere navegar entre demos, nómbralas como el módulo (`replenisher`, `supplier`…) o cambia el arreglo `MODULOS` de Home a los nombres reales (míralos en `demos/INDEX.md`).
+- **Lo que agregues tú** (un componente nuevo, una pestaña nueva) también debe reaccionar. Sigue el patrón de las plantillas: `F` (filtros por pestaña), `repintar(key)`, y funciones `sucF()/prodF()/catF()` para filtrar. Con `grep -n "repintar\|const F = " index.html` lo encuentras. Recetas:
+  - **Filtros** (`onCambio` de `PD.filtros`): guarda lo elegido en `F[pestaña]` y llama `repintar(pestaña)`.
+  - **Deslizadores y recalcular** (`onChange`): guarda el valor, multiplica las cifras por un factor simple y repinta.
+  - **Agrupar / Mostrar / Medir:** reagrupa el mismo arreglo y vuelve a pintar solo ese componente (vacía su contenedor y llámalo otra vez).
+  - **Filas, «Ver todos», clic en barra:** `FILT.<pestaña>.fijar("suc", [id])` para filtrar la página a ese elemento.
+- Solo usa `PD.aviso("Demo: …")` para lo que de verdad no se pueda simular, y dilo en la respuesta para que la persona decida.
+- Antes de entregar, **recorre las pestañas**: haz clic en cada control y confirma que algo cambia. Si algo todavía solo avisa, hazlo reaccionar antes de entregar.
 
 ## Logos de Polydata AI System
 
@@ -71,6 +90,8 @@ Lo más simple: comprimir `demos/<nombre>` junto con `demos/_base` en un zip. Pa
 | `references/logos.md` | Qué logo de Polydata AI System usar y dónde. Léelo al elegir o cambiar un logo. |
 | `assets/plantillas/` | `replenisher.html`, `supplier.html`: pantallas de partida. |
 | `assets/base/` | Biblioteca que `nueva-demo.ps1` copia a `demos/_base`. |
+| `assets/extras/demo-interactiva.js` | Capa que hace funcionar descargar e imprimir. La copia `nueva-demo.ps1`. |
+| `assets/plantilla-claude.md` | Reglas fijas que `nueva-demo.ps1` deja como `CLAUDE.md` en la carpeta de trabajo. |
 | `assets/datos/` | Un archivo por giro (`farmacia.js`, `abarrotes.js`…); se copia a `demos/_base/datos`. |
 | `scripts/actualizar_desde_repo.py` | Para quien mantiene el plugin: trae lo último del repo `polydata-design-system`. |
 

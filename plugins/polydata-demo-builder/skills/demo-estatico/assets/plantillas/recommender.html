@@ -125,7 +125,7 @@
     });
     const hechas = {};
     function mostrar(key) {
-      document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
+      document.querySelectorAll("section[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key)); // solo las secciones: la tabla del pedido sugerido también usa data-vista en sus botones
       if (!hechas[key]) { hechas[key] = true; ({ cross: armarCross, up: armarUp, impact: armarImpact })[key](); }
       document.title = `Polydata Recommender | ${TABS.find((t) => t.key === key).label}`;
       window.scrollTo(0, 0);
@@ -193,7 +193,7 @@
     function armarUp() {
       PD.seccion("#up-titulo", { titulo: "Upselling", subtitulo: ["Qué productos volver a ofrecerle a cada cliente y en qué cantidad"] });
       const st = { cliente: [], producto: [] };
-      let soloOport = false;
+      let soloOport = false, vistaPedido = "catalogo";
       const usados = [...new Set(UPSELL.flatMap((c) => c.top3))];
       let lqv = null;
       const filtros = PD.filtros("#up-filtros", {
@@ -237,8 +237,8 @@
         if (m === "cliente") {
           const c = UPSELL.find((x) => x.id === st.cliente[0]);
           PD.tablaPedidoSugerido("#up-detalle", {
-            cliente: c.id, mes: MES_ANALISIS, filas: c.filas, vista: "catalogo",
-            onVista: (v) => PD.aviso(v === "pedido" ? "Demo: aquí se vería solo el pedido sugerido del mes" : "Demo: aquí se vería el catálogo completo del cliente"),
+            cliente: c.id, mes: MES_ANALISIS, filas: c.filas, vista: vistaPedido,
+            onVista: (v) => { vistaPedido = v; }, // la tabla ya cambia sola entre pedido sugerido y catálogo
           });
         } else if (m === "producto") {
           PD.tablaProductoClientes("#up-detalle", {

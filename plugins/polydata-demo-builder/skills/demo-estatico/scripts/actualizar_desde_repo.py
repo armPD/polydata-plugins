@@ -99,6 +99,8 @@ for nombre in pantallas:
     h = h.replace("<title>Polydata", "<title>Demo Polydata", 1)
     h = con_giro(nombre, h) if nombre in ("replenisher", "supplier") else giro_generico(nombre, h)
     h = sin_internet(h)
+    # Home: entrar a un módulo abre la demo de ese módulo en la carpeta de demos (../<módulo>/index.html)
+    h = h.replace("`../pantalla-${carpeta}/demo.html`", "`../${carpeta}/index.html`")
     (plantillas / f"{nombre}.html").write_text(h, encoding="utf-8")
 
 # 3. Ejemplos por componente (solo para leer a demanda)

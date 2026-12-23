@@ -60,7 +60,14 @@
         ] },
       ],
     });
-    document.getElementById("home").addEventListener("pd:enter", (e) => PD.aviso(`Demo: aquí se entraría al módulo ${e.detail.title}`));
+    /* Entrar a un módulo abre la pantalla de ejemplo de ese módulo (en una carpeta de demos, la demo del mismo nombre). */
+    const MODULOS = { Forecaster: "forecaster", Producer: "producer", Buyer: "buyer", Replenisher: "replenisher", Supplier: "supplier", Router: "router", Pricer: "discounter", Recommender: "recommender" };
+    const rutaModulo = (carpeta) => `../${carpeta}/index.html`;
+    document.getElementById("home").addEventListener("pd:enter", (e) => {
+      const carpeta = MODULOS[e.detail.title];
+      if (carpeta) location.href = rutaModulo(carpeta);
+      else PD.aviso(`El módulo ${e.detail.title} no tiene pantalla de ejemplo`);
+    });
 
     document.title = "Polydata AI System";
     PD.icons();

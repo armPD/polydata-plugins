@@ -116,7 +116,7 @@
 
     /* Política: lead time 2 meses, review period 1 mes (como en el PAIS) */
     const LEAD = 2, REVIEW = 1, NIVEL = 0.95;
-    const Z = PD.z(NIVEL);
+    let Z = PD.z(NIVEL);
     const CORTE = "30 nov 2026";
 
     /* Meses: el índice 0 es dic 2024; 0–23 son histórico (dic 2024 – nov 2026) y 24–35 predicción (dic 2026 – nov 2027) */
@@ -151,8 +151,19 @@
       return { ...p, ssL, ssLR, reorder, optimo, estatus, comprar, exceso, real$, falta$, sobra$,
         min$: reorder * p.costo, max$: optimo * p.costo, despues$: real$ + falta$ - sobra$, cambio$: falta$ - sobra$, prod: `${p.id} ${p.nombre}` };
     };
-    const FILAS = BASE.map((p) => calc(p, Z));
+    let FILAS = BASE.map((p) => calc(p, Z));
     const cuenta = (e) => FILAS.filter((f) => f.estatus === e).length;
+
+    /* ---------- Interacción: filtros y nivel de servicio repintan la pestaña con datos locales ---------- */
+    const F = {}, NV = {}, FILT = {}, LQV = {};   // por pestaña: filtros elegidos, nivel de servicio, panel de filtros y "Lo que ves"
+    let FA = {}, NC = NIVEL;                       // filtros y nivel de la pestaña que se pinta
+    let SELB = BASE;                               // productos que pasan los filtros
+    const elige = (id) => FA[id] || [];
+    const pn = () => `${(NC * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
+    const vacio = (destino, texto) => { document.querySelector(destino).innerHTML = `<div class="pd-card" style="padding:var(--space-6);text-align:center;color:var(--ink-muted)">${texto || "Con estos filtros no hay datos. Cambia o limpia los filtros."}</div>`; };
+    const unaVez = (destino, fn) => { if (!document.querySelector(destino).children.length) return fn(); };
+    const vistaDe = (destino) => document.querySelector(destino).closest("[data-vista]").dataset.vista;
+    const vivos = () => [{ ...conteos[0], cifra: new Set(SELB.map((p) => p.cat)).size }, { ...conteos[1], cifra: SELB.length }];
 
     /* ---------- Piezas compartidas ---------- */
     const campos = () => [
@@ -163,12 +174,16 @@
       { icono: "folder-tree", cifra: CATEGORIAS.length, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
       { icono: "package", cifra: PRODUCTOS.length, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
     ];
-    const filtros = (destino) => PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: () => PD.aviso("Demo: aquí se aplicarían los filtros") });
-    const nivel = (destino, { unidad, efecto, tecleable = false }) => PD.deslizadorNivelServicio(destino, {
+    const filtros = (destino) => {
+      const key = vistaDe(destino);
+      if (document.querySelector(destino).children.length) return FILT[key];
+      return (FILT[key] = PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: (v) => { F[key] = v; repintar(key); } }));
+    };
+    const nivel = (destino, { unidad, efecto, tecleable = false }) => unaVez(destino, () => PD.deslizadorNivelServicio(destino, {
       enColumna: true, tecleable, unidad, valor: NIVEL, recomendado: NIVEL, min: 0.01,
       ayuda: (n) => { const p = `${(n * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`; return `Con ${p}, el inventario cubre la demanda en ${p} de los ciclos de compra. ${efecto}`; },
-      onChange: () => PD.aviso("Demo: aquí se recalcularía el plan"),
-    });
+      onChange: (v) => { const key = vistaDe(destino); NV[key] = v; repintar(key); },
+    }));
     /* Tarjeta de política de inventario (lead time y review period, en meses) */
     const politica = (destino) => PD.montar(destino, PD.html(`
       <section class="pd-card" aria-label="Política de inventario">
@@ -202,7 +217,7 @@
     /* Cómo se integra la cantidad a comprar de un producto (Procurement) */
     function verIntegracion(p) {
       const hay = p.comprar > 0;
-      const m = PD.modal({ titulo: "Cómo se integra la cantidad a comprar", contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${PD.esc(p.id)} · ${PD.esc(p.nombre)} · nivel de servicio 95 % (z = ${Z.toFixed(3)}) · unidades</p>`, ancho: 720 });
+      const m = PD.modal({ titulo: "Cómo se integra la cantidad a comprar", contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${PD.esc(p.id)} · ${PD.esc(p.nombre)} · nivel de servicio ${pn()} (z = ${Z.toFixed(3)}) · unidades</p>`, ancho: 720 });
       PD.integracionCifra(m.cuerpo, {
         formato: (n) => num(n),
         bloques: [
@@ -222,9 +237,9 @@
 
     /* Panel de un producto en Impact (vista Política): su regla mínimo–máximo y cómo se mueve con el nivel de servicio */
     function verPolitica(p) {
-      const m = PD.modal({ titulo: `${p.id} · ${p.nombre}`, contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${PD.esc(p.cat)} · nivel de servicio 95 % · unidades</p>`, ancho: 720 });
+      const m = PD.modal({ titulo: `${p.id} · ${p.nombre}`, contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${PD.esc(p.cat)} · nivel de servicio ${pn()} · unidades</p>`, ancho: 720 });
       const parte = () => { const d = PD.html(`<div style="margin-bottom:16px"></div>`); m.cuerpo.appendChild(d); return d; };
-      const sigma = p.ssLR / Z;
+      const sigma = p.sigma * Math.sqrt(LEAD + REVIEW);
       PD.kpis(parte(), [
         { icono: "trending-up", etiqueta: "Demanda esperada · 3 meses", valor: p.predLR, sub: "unidades" },
         { icono: "arrow-left-right", etiqueta: "Rango probable · P5 a P95", valor: `${num(Math.max(0, p.predLR - 1.645 * sigma))} – ${num(p.predLR + 1.645 * sigma)}`, sub: "unidades" },
@@ -269,9 +284,23 @@
       onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
     });
     const hechas = {};
+    const ARMAR = { procurement: armarProcurement, prediction: armarPrediccion, impact: armarImpacto, agent: armarAgente };
+    const alPestana = (key) => { FA = F[key] || {}; NC = NV[key] ?? NIVEL; recalcula(); };
+    /** Vuelve a pintar una pestaña con sus filtros y su nivel (los filtros, el deslizador y la política no se rehacen). */
+    function repintar(key) {
+      alPestana(key);
+      if (LQV[key]) LQV[key].actualizar(vivos());
+      if (key === "prediction") return repintarPrediccion();
+      document.querySelector(`[data-vista="${key}"]`).querySelectorAll("[id]").forEach((el) => {
+        if (!el.closest('[id$="-filtros"],[id$="-nivel"],[id$="-politica"]')) el.innerHTML = "";
+      });
+      ARMAR[key]();
+      PD.icons();
+    }
     function mostrar(key) {
       document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
-      if (!hechas[key]) { hechas[key] = true; ({ procurement: armarProcurement, prediction: armarPrediccion, impact: armarImpacto, agent: armarAgente })[key](); }
+      alPestana(key);
+      if (!hechas[key]) { hechas[key] = true; ARMAR[key](); }
       document.title = `Polydata Buyer | ${TABS.find((t) => t.key === key).label}`;
       window.scrollTo(0, 0);
     }
@@ -280,10 +309,12 @@
     function armarProcurement() {
       const sec = PD.seccion("#pr-titulo", { titulo: "Recomendaciones de compra" });
       PD.fechaTitulo("#pr-fecha", { rotulo: "Recomendación para", valor: "dic 2026 – feb 2027", detalle: `inventario al ${CORTE}` });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: vivos() });
       filtros("#pr-filtros");
       nivel("#pr-nivel", { unidad: "unidades", tecleable: true, efecto: "Elevarlo sube el mínimo y el máximo de cada producto." });
-      politica("#pr-politica");
+      unaVez("#pr-politica", () => politica("#pr-politica"));
+      document.getElementById("pr-tabla-detalle").hidden = false; document.getElementById("pr-tabla-grupo").hidden = true;
+      if (!FILAS.length) { vacio("#pr-lista"); return; }
 
       PD.kpis("#pr-estatus", [
         { icono: "circle-check", etiqueta: "Adecuado", valor: cuenta("Adecuado"), progreso: { num: cuenta("Adecuado"), den: FILAS.length, etiqueta: "Productos" } },
@@ -331,7 +362,7 @@
           hijos: (g) => g.hijos.slice().sort((a, b) => b.comprar - a.comprar).map((f) => ({ grupo: `${f.id} · ${f.nombre}`, productos: 1, real: f.real, comprar: f.comprar, subabasto: f.estatus === "Subabasto" ? 1 : 0 })),
           etiqueta: (g) => `Ver productos de ${g.grupo}`,
           titulo: (g) => `Productos de ${g.grupo}`,
-          onVerTodos: (g) => PD.aviso(`Demo: aquí se filtraría la página a ${g.grupo}`),
+          onVerTodos: (g) => FILT.procurement.fijar("cat", [g.grupo]),
           plural: "productos",
         },
         totales: [{ etiqueta: "Inventario real", key: "real" }, { etiqueta: "Cantidad a comprar", key: "comprar" }],
@@ -372,7 +403,7 @@
         ? { id: g.k, nombre: g.nombre, falta: lado(g, "sub"), sobra: lado(g, "sobre") }
         : { id: g.k, nombre: g.nombre, ...lado(g, campoDe(medir)) }));
       const unoVarios = porCat ? "categoría" : "producto";
-      const nivelTxt = "nivel de servicio 95 %";
+      const nivelTxt = `nivel de servicio ${pn()}`;
       PD.listaRanking(cont, {
         titulo: `${ambos ? "Subabasto y sobreabasto" : medir === "sub" ? "Subabasto" : "Sobreabasto"} por ${unoVarios}`,
         subtitulo: ambos ? `Unidades a comprar y unidades en exceso por ${unoVarios}, en la misma escala · ${nivelTxt}` : `${medir === "sub" ? "Unidades a comprar" : "Unidades en exceso"} por ${unoVarios} · ${nivelTxt}`,
@@ -385,26 +416,26 @@
         grupos: porCat ? "categorías" : "productos", femenino: porCat, visibles: 10, detalleAlAbrir: porCat,
         ...(ambos ? { espejo: { rotuloFalta: "Subabasto", rotuloSobra: "Sobreabasto", rotuloHijosFalta: "Productos con más unidades a comprar", rotuloHijosSobra: "Productos con más unidades en exceso", orden: "falta" } } : {}),
         items,
-        onHijo: (h) => PD.aviso(`Demo: la página se filtraría al producto ${h.id}`),
+        onHijo: (h, item) => { if (porCat) FILT.procurement.fijar("cat", [item.id]); FILT.procurement.fijar("prod", [h.id]); },
       });
     }
 
     /* "Dónde está el inventario real": cada producto contra su mínimo y su máximo */
     function verDistribucion() {
-      const m = PD.modal({ titulo: "Dónde está el inventario real", contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">Cada punto es un producto, contra su mínimo y máximo · nivel de servicio 95 % · unidades</p>`, ancho: 720 });
+      const m = PD.modal({ titulo: "Dónde está el inventario real", contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">Cada punto es un producto, contra su mínimo y máximo · nivel de servicio ${pn()} · unidades</p>`, ancho: 720 });
       PD.distribucionPolitica(m.cuerpo, {
         columna: "Categoría", esId: false, unidad: "uds.",
         grupos: porCategoria(FILAS).sort((a, b) => suma(b.items.map((f) => f.comprar)) - suma(a.items.map((f) => f.comprar)))
           .map(({ cat, items }) => ({ id: cat, combinaciones: items.map((f) => ({ id: `${f.id} · ${f.nombre}`, valor: f.real, minimo: f.reorder, maximo: f.optimo })) })),
-        alClicGrupo: (id) => PD.aviso(`Demo: la página se filtraría a ${id}`),
+        alClicGrupo: (id) => { m.cerrar(); FILT.procurement.fijar("cat", [id]); },
       });
       m.cuerpo.appendChild(PD.html(`<p class="pd-chart__sub">De más a menos unidades por comprar · al mover el nivel de servicio cambian el mínimo y el máximo de cada producto · clic en una categoría para filtrar</p>`));
     }
 
     /* ---------- Long-Term Prediction ---------- */
-    const HT = Array.from({ length: 24 }, (_, m) => suma(HIST.map((h) => h[m])));
-    const PT = Array.from({ length: 12 }, (_, k) => suma(PRED.map((p) => p[k])));
-    const STD = Array.from({ length: 12 }, (_, k) => suma(BASE.map((p) => 0.15 * PRED[p.i][k])));
+    let HT = Array.from({ length: 24 }, (_, m) => suma(HIST.map((h) => h[m])));
+    let PT = Array.from({ length: 12 }, (_, k) => suma(PRED.map((p) => p[k])));
+    let STD = Array.from({ length: 12 }, (_, k) => suma(BASE.map((p) => 0.15 * PRED[p.i][k])));
     const banda = (n) => {
       const z = PD.z(n);
       return { bandaInferior: PT.map((v, k) => Math.max(0, Math.round(v - z * STD[k]))), bandaSuperior: PT.map((v, k) => Math.round(v + z * STD[k])) };
@@ -414,7 +445,7 @@
     const ICONO_ZONA = { urgente: "circle-alert", comprar: "shopping-cart", cubierto: "circle-check" };
 
     /* Meses de inventario sin comprar nada: contra la demanda esperada, mes a mes */
-    const COBERTURA = BASE.map((p) => {
+    const coberturaDe = (bs) => bs.map((p) => {
       let acum = 0, mesAgota = null, meses = Infinity;
       for (let k = 0; k < 12 && mesAgota === null; k++) {
         if (p.real < acum + PRED[p.i][k]) { mesAgota = k; meses = k + (p.real - acum) / PRED[p.i][k]; }
@@ -423,11 +454,24 @@
       const zona = meses < LEAD ? "urgente" : meses < LEAD + REVIEW ? "comprar" : "cubierto";
       return { ...p, meses, mesAgota, zona, prod: `${p.id} ${p.nombre}` };
     });
+    let COBERTURA = coberturaDe(BASE);
     const mesesTxt = (m) => (m === Infinity ? "Más de 12 meses" : `${pct1(m)} meses`);
 
     /* Simulación de inventario: la compra que recomienda la política, mes a mes (sobre el total de productos) */
-    const INV_HOY = suma(BASE.map((p) => p.real));
-    const FACTOR = suma(BASE.map((p) => p.real * p.costo)) / INV_HOY; // costo promedio ponderado
+    let INV_HOY = suma(BASE.map((p) => p.real));
+    let FACTOR = suma(BASE.map((p) => p.real * p.costo)) / INV_HOY; // costo promedio ponderado
+    /** Recalcula los datos con los filtros y el nivel de la pestaña (FA y NC ya puestos) */
+    function recalcula() {
+      SELB = BASE.filter((p) => (!elige("cat").length || elige("cat").includes(p.cat)) && (!elige("prod").length || elige("prod").includes(p.id)));
+      Z = PD.z(NC);
+      FILAS = SELB.map((p) => calc(p, Z));
+      HT = Array.from({ length: 24 }, (_, m) => suma(SELB.map((p) => HIST[p.i][m])));
+      PT = Array.from({ length: 12 }, (_, k) => suma(SELB.map((p) => PRED[p.i][k])));
+      STD = Array.from({ length: 12 }, (_, k) => suma(SELB.map((p) => 0.15 * PRED[p.i][k])));
+      COBERTURA = coberturaDe(SELB);
+      INV_HOY = suma(SELB.map((p) => p.real));
+      FACTOR = INV_HOY ? suma(SELB.map((p) => p.real * p.costo)) / INV_HOY : 1;
+    }
     function simular(z) {
       const dem = (k) => PT[k % 12];
       const pide = [], filas = [];
@@ -447,31 +491,48 @@
       return filas;
     }
 
+    /* Título de Long-Term Prediction según la vista (Demanda, Meses de inventario, Simulación) */
+    let LPV = "demanda";
+    const TITULOS = {
+      demanda: () => ["Predicción de demanda", "Próximos 12 meses · unidades · intervalo de confianza 95 %"],
+      cobertura: () => ["Meses de inventario", `${COBERTURA.length} productos · inventario actual contra la demanda esperada, en ausencia de compras · ciclo de compra de ${LEAD + REVIEW} meses`],
+      simulacion: () => ["Simulación de inventario", `${COBERTURA.length} productos · próximos 12 meses · nivel de servicio ${pn()}`],
+    };
+    const pintarTitulo = () => {
+      const [tit, sub] = TITULOS[LPV]();
+      document.getElementById("lp-titulo").innerHTML = "";
+      const s = PD.seccion("#lp-titulo", { titulo: tit, subtitulo: sub });
+      LQV.prediction = PD.loQueVes(s.querySelector("[data-derecha]"), { forma: "encabezado", conteos: vivos() });
+    };
+    const ARMAR_LP = { demanda: () => armarDemanda(), cobertura: () => armarCobertura(), simulacion: () => armarSimulacion() };
+    const LEAFS_LP = ["lp-kpis", "lp-grafica", "lp-tabla", "lc-kpis", "lc-botones", "lc-mapa", "ls-cuerpo"];
+    function repintarPrediccion() {
+      LEAFS_LP.forEach((id) => { document.getElementById(id).innerHTML = ""; });
+      hechas["lp-cobertura"] = LPV === "cobertura"; hechas["lp-simulacion"] = LPV === "simulacion";
+      pintarTitulo();
+      ARMAR_LP[LPV]();
+      PD.icons();
+    }
     function armarPrediccion() {
-      const pintarTitulo = (tit, sub) => {
-        document.getElementById("lp-titulo").innerHTML = "";
-        const s = PD.seccion("#lp-titulo", { titulo: tit, subtitulo: sub });
-        PD.loQueVes(s.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
-      };
-      const TITULOS = {
-        demanda: ["Predicción de demanda", "Próximos 12 meses · unidades · intervalo de confianza 95 %"],
-        cobertura: ["Meses de inventario", `${COBERTURA.length} productos · inventario actual contra la demanda esperada, en ausencia de compras · ciclo de compra de ${LEAD + REVIEW} meses`],
-        simulacion: ["Simulación de inventario", `${COBERTURA.length} productos · próximos 12 meses · nivel de servicio 95 %`],
-      };
-      pintarTitulo(...TITULOS.demanda);
+      pintarTitulo();
       PD.segmentado("#lp-ver", {
         opciones: [{ valor: "demanda", texto: "Demanda" }, { valor: "cobertura", texto: "Meses de inventario" }, { valor: "simulacion", texto: "Simulación" }],
         activa: "demanda",
         onCambio: (v) => {
+          LPV = v;
           ["demanda", "cobertura", "simulacion"].forEach((s) => (document.getElementById(`lp-${s}`).hidden = s !== v));
-          pintarTitulo(...TITULOS[v]);
+          pintarTitulo();
           if (!hechas[`lp-${v}`]) { hechas[`lp-${v}`] = true; ({ cobertura: armarCobertura, simulacion: armarSimulacion })[v]?.(); }
         },
       });
       filtros("#lp-filtros");
-      politica("#lp-politica");
+      unaVez("#lp-politica", () => politica("#lp-politica"));
+      armarDemanda();
+    }
 
-      /* Demanda: cuatro KPIs, la gráfica con intervalo de confianza y el detalle mensual */
+    /* Demanda: cuatro KPIs, la gráfica con intervalo de confianza y el detalle mensual */
+    function armarDemanda() {
+      if (!SELB.length) { vacio("#lp-grafica"); return; }
       const dif = (a, b) => ((a - b) / b) * 100;
       const ult12 = suma(HT.slice(-12)), prev12 = suma(HT.slice(0, 12)), prox12 = suma(PT);
       const ultL = suma(HT.slice(-LEAD)), prevL = suma(HT.slice(-2 * LEAD, -LEAD)), proxL = suma(PT.slice(0, LEAD));
@@ -516,6 +577,7 @@
     }
 
     function armarCobertura() {
+      if (!SELB.length) { vacio("#lc-mapa"); return; }
       const porZona = (z) => COBERTURA.filter((c) => c.zona === z);
       PD.kpis("#lc-kpis", ZONAS.map((z) => ({ icono: ICONO_ZONA[z], etiqueta: TEXTO_ZONA[z], valor: porZona(z).length, progreso: { num: porZona(z).length, den: COBERTURA.length, etiqueta: "Productos" } })), { columnas: 3 });
       const botones = PD.html(`<div style="display:flex;gap:8px;flex-wrap:wrap"></div>`);
@@ -595,7 +657,8 @@
     const simEstado = { pesos: false };
     function armarSimulacion() {
       nivel("#ls-nivel", { unidad: "unidades", tecleable: true, efecto: "Elevarlo incrementa el mínimo y el máximo de cada mes, y con ellos el plan de compra; no modifica la gráfica de demanda." });
-      controles("#ls-unidad", [{ rotulo: "Ver en", opciones: [{ valor: "unidades", texto: "Unidades" }, { valor: "pesos", texto: "Pesos" }], activa: "unidades", onCambio: (v) => { simEstado.pesos = v === "pesos"; pintarSimulacion(); } }]);
+      unaVez("#ls-unidad", () => controles("#ls-unidad", [{ rotulo: "Ver en", opciones: [{ valor: "unidades", texto: "Unidades" }, { valor: "pesos", texto: "Pesos" }], activa: simEstado.pesos ? "pesos" : "unidades", onCambio: (v) => { simEstado.pesos = v === "pesos"; pintarSimulacion(); } }]));
+      if (!SELB.length) { vacio("#ls-cuerpo"); return; }
       pintarSimulacion();
     }
     function pintarSimulacion() {
@@ -618,7 +681,7 @@
       ], { columnas: 2 });
       const etiquetas = plan.map((r) => r.mes);
       PD.grafica(parte(), {
-        tipo: "linea", titulo: "Inventario proyectado", subtitulo: `Bajo la política de compra recomendada · nivel de servicio 95 % · ${unidadTxt}`,
+        tipo: "linea", titulo: "Inventario proyectado", subtitulo: `Bajo la política de compra recomendada · nivel de servicio ${pn()} · ${unidadTxt}`,
         etiquetas, formato: simEstado.pesos ? "moneda" : "num", expandible: true, archivo: "inventario_proyectado_buyer", nombreEtiquetas: "Mes",
         series: [
           { nombre: "Inventario proyectado", datos: plan.map((r) => Math.round(r.final)), papel: "prediccion" },
@@ -637,7 +700,7 @@
         pie: `Una orden se recibe ${LEAD} meses después, así que la compra de un mes se refleja dos columnas más a la derecha. El faltante de los primeros ${LEAD} meses ya no es evitable.`,
       });
       PD.tabla(parte(), {
-        titulo: "Plan de compra mes a mes", subtitulo: `Bajo la política de compra recomendada, con nivel de servicio 95 % · ${COBERTURA.length} productos · ${unidadTxt}`,
+        titulo: "Plan de compra mes a mes", subtitulo: `Bajo la política de compra recomendada, con nivel de servicio ${pn()} · ${COBERTURA.length} productos · ${unidadTxt}`,
         columnas: [
           { key: "mes", label: "Mes", tipo: "fuerte" },
           { key: "inicial", label: "Inventario inicial", render: (v) => cifra(v / f) },
@@ -657,12 +720,14 @@
 
     /* ---------- Impact ---------- */
     function armarImpacto() {
-      const sec = PD.seccion("#im-titulo", { titulo: "Impacto en inventario", subtitulo: ["Nivel de servicio 95 %", "pesos a costo"] });
+      const sec = PD.seccion("#im-titulo", { titulo: "Impacto en inventario", subtitulo: [`Nivel de servicio ${pn()}`, "pesos a costo"] });
       PD.fechaTitulo("#im-fecha", { rotulo: "Inventario al", valor: CORTE });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: vivos() });
       filtros("#im-filtros");
       nivel("#im-nivel", { unidad: "pesos", efecto: "Elevarlo incrementa el plan de compra y reduce el sobreabasto liberable." });
-      politica("#im-politica");
+      unaVez("#im-politica", () => politica("#im-politica"));
+      document.getElementById("im-tabla-grupo").hidden = false; document.getElementById("im-tabla-detalle").hidden = true;
+      if (!FILAS.length) { vacio("#im-tabla-grupo"); return; }
 
       const T = { hoy: suma(FILAS.map((f) => f.real$)), falta: suma(FILAS.map((f) => f.falta$)), sobra: suma(FILAS.map((f) => f.sobra$)), min: suma(FILAS.map((f) => f.min$)), max: suma(FILAS.map((f) => f.max$)) };
       T.despues = T.hoy + T.falta - T.sobra;
@@ -676,7 +741,7 @@
       ], { columnas: 4 });
 
       const demanda = Math.round(suma(FILAS.map((f) => f.predLR)));
-      document.getElementById("im-frase").innerHTML = `El inventario actual cuesta <b>${mxn(T.hoy)}</b>. Comprando lo que falta (<b>+${mxn(T.falta)}</b>) y suspendiendo la compra del sobreabasto (<b>−${mxn(T.sobra)}</b>), costaría <b>${mxn(T.despues)}</b> (${signo(cambio)}${mxn(Math.abs(cambio))}, ${pctSigno((cambio / T.hoy) * 100)}) y seguiría cubriendo la demanda esperada de los próximos ${LEAD + REVIEW} meses (<b>${num(demanda)} unidades</b>) en el 95 % de los casos.`;
+      document.getElementById("im-frase").innerHTML = `El inventario actual cuesta <b>${mxn(T.hoy)}</b>. Comprando lo que falta (<b>+${mxn(T.falta)}</b>) y suspendiendo la compra del sobreabasto (<b>−${mxn(T.sobra)}</b>), costaría <b>${mxn(T.despues)}</b> (${signo(cambio)}${mxn(Math.abs(cambio))}, ${pctSigno((cambio / T.hoy) * 100)}) y seguiría cubriendo la demanda esperada de los próximos ${LEAD + REVIEW} meses (<b>${num(demanda)} unidades</b>) en el ${pn()} de los casos.`;
       PD.posicionRango("#im-rango", { valor: T.hoy, minimo: T.min, maximo: T.max, rotulo: "Hoy", despues: { valor: T.despues, rotulo: "Con la política" }, ajustar: true, formato: millones });
 
       /* Tablas: por categoría (abre sus productos) y por producto; "Mostrar" acota por estatus */
@@ -699,19 +764,19 @@
       const totales = [{ etiqueta: "Hoy", key: "real$", formato: "moneda" }, { etiqueta: "Plan de compra", key: "falta$", formato: "moneda" }, { etiqueta: "Liberable", key: "sobra$", formato: "moneda" }, { etiqueta: "Al aplicar la política", key: "despues$", formato: "moneda" }];
       const agrupada = PD.tabla("#im-tabla-grupo", {
         titulo: "Inversión y liberación por categoría",
-        subtitulo: "Nivel de servicio 95 % · pesos a costo · hoy + plan de compra − sobreabasto liberado = al aplicar la política",
+        subtitulo: `Nivel de servicio ${pn()} · pesos a costo · hoy + plan de compra − sobreabasto liberado = al aplicar la política`,
         columnas: [{ key: "i", label: "#", tipo: "indice" }, { key: "grupo", label: "Categoría", tipo: "fuerte" }, { key: "productos", label: "Productos" }, ...colsMontos],
         filas: grupos(), porPagina: 10, totales,
         desglose: {
           columna: "grupo", maximo: 10,
           hijos: (g) => g.hijos.slice().sort((a, b) => a.cambio$ - b.cambio$).map(hijoDe),
           etiqueta: (g) => `Ver productos de ${g.grupo}`, titulo: (g) => `Productos de ${g.grupo}`,
-          onVerTodos: (g) => PD.aviso(`Demo: aquí se filtraría la página a ${g.grupo}`), plural: "productos",
+          onVerTodos: (g) => FILT.impact.fijar("cat", [g.grupo]), plural: "productos",
         },
       });
       const detalle = PD.tabla("#im-tabla-detalle", {
         titulo: "Inversión y liberación por producto",
-        subtitulo: "Nivel de servicio 95 % · pesos a costo · clic en un renglón para ver su política contra el nivel de servicio",
+        subtitulo: `Nivel de servicio ${pn()} · pesos a costo · clic en un renglón para ver su política contra el nivel de servicio`,
         columnas: [
           { key: "i", label: "#", tipo: "indice" },
           { key: "prod", label: "Producto", render: (v, f) => PD.idNombre(f.id, f.nombre, { forma: "pila" }) },

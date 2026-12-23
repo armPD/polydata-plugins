@@ -5,6 +5,8 @@ Uso:  nueva-demo.ps1 -Nombre "farmacia-x-replenisher" [-Plantilla replenisher|su
 - Crea <Carpeta>\<Nombre>\index.html desde la plantilla.
 - Giro: datos ficticios (categorías, sucursales, productos). Por omisión: farmacia para replenisher, abarrotes para supplier.
   "otro" copia farmacia a <Nombre>\datos.js para que se reescriba con el giro pedido.
+- Copia la capa de interactividad (demo-interactiva.js: descargar e imprimir funcionan) y la enlaza en la demo.
+- Crea CLAUDE.md en la carpeta de trabajo (padre de <Carpeta>) si no existe, con las reglas fijas del plugin.
 - Anota la demo en <Carpeta>\INDEX.md.
 Imprime la ruta del index.html.
 #>
@@ -23,6 +25,13 @@ $Carpeta = (Resolve-Path $Carpeta).Path
 $base = Join-Path $Carpeta "_base"
 if (-not (Test-Path $base)) { Copy-Item (Join-Path $skill "assets\base") $base -Recurse }
 if (-not (Test-Path (Join-Path $base "datos"))) { Copy-Item (Join-Path $skill "assets\datos") (Join-Path $base "datos") -Recurse }
+
+if (-not (Test-Path (Join-Path $base "demo-interactiva.js"))) { Copy-Item (Join-Path $skill "assets\extras\demo-interactiva.js") $base }
+
+# Reglas fijas en la carpeta de trabajo, para no volver a explicarlas en cada demo ni en cada conversación.
+$trabajo = Split-Path -Parent $Carpeta
+$claudeMd = Join-Path $trabajo "CLAUDE.md"
+if (-not (Test-Path $claudeMd)) { Copy-Item (Join-Path $skill "assets\plantilla-claude.md") $claudeMd }
 
 $destino = Join-Path $Carpeta $Nombre
 if (Test-Path $destino) { throw "Ya existe la demo '$Nombre'. Elige otro nombre o duplica la carpeta a mano." }
@@ -73,6 +82,12 @@ if ($Plantilla -eq "vacia") {
     }
   }
   [IO.File]::WriteAllText($index, $html, (New-Object Text.UTF8Encoding($false)))
+}
+
+$contenido = [IO.File]::ReadAllText($index, [Text.Encoding]::UTF8)
+if ($contenido -notmatch "demo-interactiva\.js") {
+  $contenido = $contenido -replace '(<script src="\.\./_base/polydata\.js"></script>)', ('$1' + "`n  " + '<script src="../_base/demo-interactiva.js"></script>')
+  [IO.File]::WriteAllText($index, $contenido, (New-Object Text.UTF8Encoding($false)))
 }
 
 $lista = Join-Path $Carpeta "INDEX.md"

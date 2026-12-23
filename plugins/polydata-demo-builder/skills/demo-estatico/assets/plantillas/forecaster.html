@@ -80,7 +80,32 @@
       { icono: "package", cifra: PRODUCTOS.length, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
       { icono: "store", cifra: SUCURSALES.length, total: SUCURSALES.length, palabra: ["sucursal", "sucursales"] },
     ];
-    const filtros = (destino) => PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: () => PD.aviso("Demo: aquí se aplicarían los filtros") });
+
+    /* ---------- Interacción: los filtros y los controles repintan la pestaña con datos locales ---------- */
+    const F = {};            // filtros elegidos, por pestaña
+    const SEM = {};          // semilla con la que se pintó cada pestaña (se reusa al repintar)
+    const FILT = {};         // panel de filtros de cada pestaña
+    let FA = {};             // filtros de la pestaña que se está pintando
+    let NIVEL = "95";        // intervalo de confianza elegido
+    const elige = (id) => FA[id] || [];
+    const sucF = () => SUCURSALES.filter(([id]) => !elige("suc").length || elige("suc").includes(id));
+    const prodF = () => PRODUCTOS.filter((p) => !elige("prod").length || elige("prod").includes(p));
+    const sinDatos = () => !sucF().length || !prodF().length;
+    const escala = () => (sucF().length / SUCURSALES.length) * (prodF().length / PRODUCTOS.length);
+    const vacio = (destino, texto) => { document.querySelector(destino).innerHTML = `<div class="pd-card" style="padding:var(--space-6);text-align:center;color:var(--ink-muted)">${texto || "Con estos filtros no hay datos. Cambia o limpia los filtros."}</div>`; };
+    const conteosVivos = () => conteos.map((c, i) => ({ ...c, cifra: [prodF().length, sucF().length][i] }));
+    const queVes = () => {
+      const p = elige("prod").length, s = elige("suc").length;
+      return `${p ? `${p} de ${PRODUCTOS.length} productos` : "Todos los productos"} · ${s ? `${s} de ${SUCURSALES.length} sucursales` : "Todas las sucursales"}`;
+    };
+    /** Filtros en la columna izquierda. Filtran de verdad: repintan la pestaña. */
+    const filtros = (destino) => {
+      const cont = document.querySelector(destino), key = cont.closest("[data-vista]").dataset.vista;
+      if (cont.children.length) return FILT[key];
+      const f = PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: (v) => { F[key] = v; repintar(key); } });
+      FILT[key] = f;
+      return f;
+    };
 
     /* ---------- Header ---------- */
     const TABS = [
@@ -101,9 +126,19 @@
       onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
     });
     const hechas = {};
+    const ARMAR = { forecast: armarForecast, impact: armarImpacto };
+    /** Vuelve a pintar una pestaña con sus filtros (el panel de filtros se queda como está). */
+    function repintar(key) {
+      document.querySelector(`[data-vista="${key}"]`).querySelectorAll("[id]").forEach((el) => {
+        if (!el.closest('[id$="-filtros"]') && !el.querySelector("[id]")) el.innerHTML = ""; // solo los contenedores del final
+      });
+      semilla = SEM[key]; FA = F[key] || {};
+      ARMAR[key]();
+      PD.icons();
+    }
     function mostrar(key) {
       document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
-      if (!hechas[key]) { hechas[key] = true; ({ forecast: armarForecast, impact: armarImpacto })[key](); }
+      if (!hechas[key]) { hechas[key] = true; SEM[key] = semilla; FA = F[key] || {}; ARMAR[key](); }
       document.title = `Polydata Forecaster | ${TABS.find((t) => t.key === key).label}`;
       window.scrollTo(0, 0);
     }
@@ -111,10 +146,17 @@
     /* ---------- Forecast ---------- */
     function armarForecast() {
       const sec = PD.seccion("#fc-titulo", { titulo: "Predicción de ventas a 12 meses", subtitulo: ["Histórico hasta dic 2025", "predicción de ene a dic 2026", "piezas"] });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: conteosVivos() });
       filtros("#fc-filtros");
+      if (sinDatos()) { vacio("#fc-grafica"); return; }
 
-      const ult12 = suma(HIST.slice(-12)), prev12 = suma(HIST.slice(0, 12)), prox12 = suma(PRED);
+      const esc = escala(); // los filtros mueven las cifras
+      const HISTF = HIST.map((v) => Math.round(v * esc)), PREDF = PRED.map((v) => Math.round(v * esc));
+      const bandaF = (nivel) => ({
+        bandaInferior: PREDF.map((v, i) => Math.round(v * (1 - factorBanda(nivel) * (0.7 + i * 0.03)))),
+        bandaSuperior: PREDF.map((v, i) => Math.round(v * (1 + factorBanda(nivel) * (0.7 + i * 0.03)))),
+      });
+      const ult12 = suma(HISTF.slice(-12)), prev12 = suma(HISTF.slice(0, 12)), prox12 = suma(PREDF);
       const dif = (a, b) => ((a - b) / b) * 100;
       PD.kpis("#fc-kpis", [
         { icono: "calendar-days", etiqueta: "Histórico · últimos 12 meses", valor: ult12, sub: `piezas vendidas · ${pct1(dif(ult12, prev12))} % más que los 12 meses previos` },
@@ -122,25 +164,25 @@
       ], { columnas: 2 });
 
       const g = PD.graficaPronostico("#fc-grafica", {
-        titulo: "Proyección temporal", subtitulo: "Todos los productos · Todas las sucursales · piezas",
-        etiquetas: ETIQUETAS, historico: HIST, prediccion: PRED, ...banda(0.95),
-        nombres: { historico: "Histórico", prediccion: "Predicción", banda: "Intervalo de confianza 95 %" },
+        titulo: "Proyección temporal", subtitulo: `${queVes()} · piezas`,
+        etiquetas: ETIQUETAS, historico: HISTF, prediccion: PREDF, ...bandaF(Number(NIVEL) / 100),
+        nombres: { historico: "Histórico", prediccion: "Predicción", banda: `Intervalo de confianza ${NIVEL} %` },
         ejeX: "Mes", ejeY: "Piezas", desdeCero: true, pantallaCompleta: true,
         granularidad: {
           opciones: [75, 80, 85, 90, 95, 99].map((n) => ({ valor: String(n), texto: `${n} %` })),
-          activa: "95",
-          onCambio: (v, ctrl) => (ctrl || g).actualizar({ ...banda(Number(v) / 100), nombres: { historico: "Histórico", prediccion: "Predicción", banda: `Intervalo de confianza ${v} %` }, granularidad: { activa: v } }),
+          activa: NIVEL,
+          onCambio: (v, ctrl) => { NIVEL = v; (ctrl || g).actualizar({ ...bandaF(Number(v) / 100), nombres: { historico: "Histórico", prediccion: "Predicción", banda: `Intervalo de confianza ${v} %` }, granularidad: { activa: v } }); },
         },
-        pie: "Intervalo de confianza: <strong>95 %</strong>",
+        pie: `Intervalo de confianza: <strong>${NIVEL} %</strong>`,
       });
 
-      const filas = PRED.map((v, i) => {
-        const base = HIST[i + 12];
-        const f = banda(0.95);
+      const filas = PREDF.map((v, i) => {
+        const base = HISTF[i + 12];
+        const f = bandaF(Number(NIVEL) / 100);
         return { mes: MES(i + 24), pred: v, inf: f.bandaInferior[i], sup: f.bandaSuperior[i], crec: dif(v, base) };
       });
       PD.tabla("#fc-tabla", {
-        titulo: "Detalle mensual de predicción", subtitulo: "Intervalo de confianza 95 %",
+        titulo: "Detalle mensual de predicción", subtitulo: `Intervalo de confianza ${NIVEL} %`,
         columnas: [
           { key: "i", label: "#", tipo: "indice" },
           { key: "mes", label: "Mes (A/M)", tipo: "fuerte" },
@@ -157,17 +199,21 @@
     /* ---------- Impact: precisión del modelo ---------- */
     function armarImpacto() {
       const sec = PD.seccion("#imp-titulo", { titulo: "Precisión del modelo", subtitulo: ["Qué tanto se acercó la predicción a la venta real, por producto y sucursal"] });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: conteosVivos() });
       filtros("#imp-filtros");
 
       // Un punto por producto × sucursal: venta observada contra predicción; cada sucursal con su sesgo y su ruido
       const perfil = SUCURSALES.map((_, i) => ({ sesgo: 0.94 + azar() * 0.14, ruido: 0.12 + azar() * 0.22 }));
-      const combos = [];
+      const todos = [];
       SUCURSALES.forEach(([sid, snombre], si) => PRODUCTOS.forEach((p, pi) => {
         const obs = Math.round(60 + azar() * 900 * (1 - pi * 0.04));
         const pred = Math.max(0, Math.round(obs * perfil[si].sesgo + (azar() - 0.5) * perfil[si].ruido * obs));
-        combos.push({ sid, snombre, p, obs, pred, err: Math.abs(pred - obs) });
+        todos.push({ sid, snombre, p, obs, pred, err: Math.abs(pred - obs) });
       }));
+      if (sinDatos()) { vacio("#imp-kpis"); document.querySelector("#imp-medio").style.display = "none"; return; }
+      document.querySelector("#imp-medio").style.display = "grid";
+      const idsS = new Set(sucF().map(([id]) => id)), setP = new Set(prodF());
+      const combos = todos.filter((c) => idsS.has(c.sid) && setP.has(c.p));
       const wape = (cs) => (suma(cs.map((c) => c.err)) / suma(cs.map((c) => c.obs))) * 100;
       const error = wape(combos);
       PD.kpis("#imp-kpis", [
@@ -178,7 +224,7 @@
       PD.listaRanking("#imp-ranking", {
         titulo: "Error relativo mes previo", subtitulo: "Por sucursal (WAPE)",
         estado: "falta", visibles: 8, grupos: "sucursales", femenino: true,
-        items: SUCURSALES.map(([sid, nombre]) => {
+        items: sucF().map(([sid, nombre]) => {
           const e = wape(combos.filter((c) => c.sid === sid));
           return { id: sid, nombre, valor: `${pct1(e)} %`, cifra: e };
         }).sort((a, b) => b.cifra - a.cifra),
@@ -186,7 +232,7 @@
 
       PD.dispersion("#imp-dispersion", {
         titulo: "Gráfico de dispersión", alto: 420,
-        series: SUCURSALES.map(([sid]) => ({ nombre: sid, puntos: combos.filter((c) => c.sid === sid).map((c) => ({ x: c.obs, y: c.pred })) })),
+        series: sucF().map(([sid]) => ({ nombre: sid, puntos: combos.filter((c) => c.sid === sid).map((c) => ({ x: c.obs, y: c.pred })) })),
         tendencia: true,
       });
 

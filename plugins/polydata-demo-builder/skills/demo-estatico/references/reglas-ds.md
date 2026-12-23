@@ -54,6 +54,26 @@ Todo lo que sigue hasta "Presentaciones" es de diseño web.
 
 Para armar una página web, usa los componentes en código de [Biblioteca Polydata](https://claude.ai/artifact/PNFEPJ8hQ3Hw1irtu8vaBL) (`polydata.css` y `polydata.js`, API `PD.*`): cada uno ya cumple estas reglas. Las previews de aquí son la referencia visual; si un componente no está en la biblioteca, constrúyelo con estas reglas. Si algo no coincide, mandan estas reglas.
 
+El código real está en esos dos archivos, no en las previews: no reescribas los componentes a partir de ellas. Si no puedes abrir la biblioteca, clona el repo [polydata-design-system](https://github.com/PolyDataOrg/polydata-design-system) y usa `biblioteca/componentes/polydata.css` y `biblioteca/componentes/polydata.js`; cada componente trae su `demo.html` en `biblioteca/componentes/<nombre>/`.
+
+Si al armar el front te falta algo o necesitas cambiarlo, no lo resuelvas dentro del front. Sigue este orden:
+
+1. Verifica que puedes ver y clonar el repo. Si no puedes, detente y avisa a quien mantiene el repo: no improvises el componente en el front.
+2. Revisa el catálogo de la biblioteca y la lista de componentes de [CONTRIBUIR.md](https://github.com/PolyDataOrg/polydata-design-system/blob/main/CONTRIBUIR.md) para confirmar que de verdad no existe.
+3. Si es una forma o variante de algo que ya existe, amplía ese componente; si es nuevo, créalo. Lo que contradiga estas reglas (degradados, sombras, pulsos, tamaños menores a 12 px) no entra.
+4. Desarrolla el cambio en una rama nueva, nunca directo en `main`, en `biblioteca/fuente/`, con su README, `preview.html` y `demo.html`; el formato está en CONTRIBUIR.md. Empaqueta con `empaquetar.py`.
+5. Abre un pull request hacia `main` que explique qué falta y por qué. Quien mantiene el repo lo revisa, hace el merge y publica.
+6. Cuando el cambio esté en `main` y publicado, continúa con el front usando el componente ya publicado.
+
+**Si no puedes esperar a que se apruebe el PR**, no pares el desarrollo:
+
+- Deja el PR abierto y sigue con el front usando `polydata.css` y `polydata.js` de tu rama, no una copia del componente. Márcalo en el código con un comentario `PROVISIONAL: PR <número>` donde cargues esos archivos, para que se pueda encontrar y quitar.
+- Anota en el PR, o en la nota de entrega del front, qué parte del front depende de ese PR.
+- GitHub avisa por correo a quien abrió el PR cuando se hace merge. Cuando llegue ese aviso, pide al agente: "revisa si el PR <número> ya se mergeó". Si ya está en `main` y publicado, cambia los archivos de la rama por los publicados y quita los comentarios `PROVISIONAL`. Si el PR cambió durante la revisión, comprueba que el front siga funcionando con la versión final.
+- Si el PR se rechaza o se pide otro enfoque, ajusta el front a lo que se decida; la rama provisional no se queda como definitiva.
+
+No dejes copias de componentes dentro del front.
+
 - Botón principal en `navy` relleno; secundario blanco con borde `border`. En hover el principal pasa a `navy-hover` y el secundario a `hover-bg` con borde `hover-border` (`Boton`).
 - Chip: píldora blanca con borde gris; el activo va en `navy` relleno (`Chip`).
 - Tabla: la estructura de las tablas del PAIS (tarjeta con título, buscador y CSV; orden por columna; totales y paginador), con encabezado `navy` y texto blanco, recuadro con borde suave y esquinas redondeadas (también las del encabezado) y nada menor de 12 px (`Tabla`).

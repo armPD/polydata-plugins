@@ -117,9 +117,26 @@
     });
 
     /* ---------- Filtros ---------- */
-    const aplicar = () => PD.aviso("Demo: aquí se aplicarían los filtros");
-    const filtros = (destino, campos) => PD.filtros(destino, { campos, enColumna: true, onCambio: aplicar });
     const nombresUnicos = NOMBRES.slice();
+
+    /* ---------- Interacción: los filtros repintan la pestaña con datos locales ---------- */
+    const F = {};            // filtros elegidos, por pestaña
+    const SEM = {};          // semilla con la que se pintó cada pestaña (se reusa al repintar)
+    const FILT = {};         // panel de filtros de cada pestaña
+    let FA = {};             // filtros de la pestaña que se está pintando
+    const elige = (id) => FA[id] || [];
+    const pasa = (id, valor) => !elige(id).length || elige(id).includes(valor);
+    const planF = () => PLAN.filter((p) => pasa("prod", p.producto) && pasa("cat", p.categoria));
+    const resF = () => RESULTADOS.filter((r) => pasa("prod", r.producto) && pasa("cat", r.categoria) && pasa("mes", r.cohorte) && pasa("clase", r.estado));
+    const vacio = (destino, texto) => { document.querySelector(destino).innerHTML = `<div class="pd-card" style="padding:var(--space-6);text-align:center;color:var(--ink-muted)">${texto || "Con estos filtros no hay datos. Cambia o limpia los filtros."}</div>`; };
+    /** Filtros en la columna izquierda. Filtran de verdad: repintan la pestaña. */
+    const filtros = (destino, campos) => {
+      const cont = document.querySelector(destino), key = cont.closest("[data-vista]").dataset.vista;
+      if (cont.children.length) return FILT[key];
+      const f = PD.filtros(destino, { campos, enColumna: true, onCambio: (v) => { F[key] = v; repintar(key); } });
+      FILT[key] = f;
+      return f;
+    };
 
     /* ---------- Header ---------- */
     const TABS = [
@@ -140,19 +157,31 @@
       onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
     });
     const hechas = {};
+    const ARMAR = { pricer: armarPricer, impact: armarImpact };
+    /** Vuelve a pintar una pestaña con sus filtros (el panel de filtros se queda como está). */
+    function repintar(key) {
+      document.querySelector(`[data-vista="${key}"]`).querySelectorAll("[id]").forEach((el) => {
+        if (!el.closest('[id$="-filtros"]') && !el.querySelector("[id]")) el.innerHTML = "";
+      });
+      semilla = SEM[key]; FA = F[key] || {};
+      ARMAR[key]();
+      PD.icons();
+    }
     function mostrar(key) {
       document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
-      if (!hechas[key]) { hechas[key] = true; ({ pricer: armarPricer, impact: armarImpact })[key](); }
+      if (!hechas[key]) { hechas[key] = true; SEM[key] = semilla; FA = F[key] || {}; ARMAR[key](); }
       document.title = `Polydata Discounter | ${TABS.find((t) => t.key === key).label}`;
       window.scrollTo(0, 0);
     }
 
     /* ---------- Pricer: plan de descuentos ---------- */
     function armarPricer() {
-      const sec = PD.seccion("#pr-titulo", { titulo: "Plan de descuentos", subtitulo: ["Descuento y venta esperada de cada producto durante su ciclo de seis meses"] });
+      const PL = planF(); // el plan que dejan los filtros
+      const mes = elige("mes")[0];
+      const sec = PD.seccion("#pr-titulo", { titulo: "Plan de descuentos", subtitulo: [mes ? `Mes de ${mes}` : "Descuento y venta esperada de cada producto durante su ciclo de seis meses"] });
       PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: [
-        { icono: "box", cifra: PLAN.length, total: PLAN.length, palabra: ["producto", "productos"] },
-        { icono: "layers", cifra: new Set(PLAN.map((p) => p.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
+        { icono: "box", cifra: PL.length, total: PLAN.length, palabra: ["producto", "productos"] },
+        { icono: "layers", cifra: new Set(PL.map((p) => p.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
       ] });
       filtros("#pr-filtros", [
         { id: "mes", etiqueta: "Mes", icono: "calendar-days", opciones: ["Ene 2026", "Dic 2025", "Nov 2025"], placeholder: "Elige un mes", resumen: "meses" },
@@ -160,17 +189,18 @@
         { id: "cat", etiqueta: "Categoría", icono: "layers", opciones: CATEGORIAS, placeholder: "Todas las categorías", resumen: "categorías" },
       ]);
 
-      const invActual = suma(PLAN.map((p) => p.invActual));
-      const invFinal = suma(PLAN.map((p) => p.invFinal));
-      const liq = suma(PLAN.map((p) => p.liquidacion)) / PLAN.length;
+      if (!PL.length) { vacio("#pr-tabla"); return; }
+      const invActual = suma(PL.map((p) => p.invActual));
+      const invFinal = suma(PL.map((p) => p.invFinal));
+      const liq = suma(PL.map((p) => p.liquidacion)) / PL.length;
       PD.kpis("#pr-kpis", [
-        { icono: "package", etiqueta: "Productos activos", valor: PLAN.length },
+        { icono: "package", etiqueta: "Productos activos", valor: PL.length },
         { icono: "warehouse", etiqueta: "Inventario actual", valor: invActual, sub: "piezas" },
         { icono: "warehouse", etiqueta: "Inventario final esperado", valor: invFinal, sub: "piezas que se espera que queden al terminar el ciclo" },
         { icono: "trending-up", etiqueta: "Liquidación promedio esperada", valor: `${pct2(liq)} %`, sub: "del inventario inicial que se espera vender" },
       ], { columnas: 4 });
 
-      PD.tablaDescuentos("#pr-tabla", { titulo: "Gestión de descuentos", filas: PLAN });
+      PD.tablaDescuentos("#pr-tabla", { titulo: "Gestión de descuentos", filas: PL });
       PD.notaInfo("#pr-supuestos", { titulo: "Suposiciones del modelo", puntos: [
         "Los productos tienen un ciclo de vida de 6 meses.",
         "Los primeros dos meses no se aplican descuentos.",
@@ -179,11 +209,11 @@
 
     /* ---------- Impact: qué tan bien liquidó cada producto ---------- */
     function armarImpact() {
-      const n = RESULTADOS.length;
+      const RS = resF(), n = RS.length; // los resultados que dejan los filtros
       const sec = PD.seccion("#imp-titulo", { titulo: "Impacto del plan de descuentos", subtitulo: ["Qué tan bien liquidó el inventario cada producto y cuánto descuento costó"] });
       PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: [
-        { icono: "package", cifra: n, total: n, palabra: ["producto", "productos"] },
-        { icono: "layers", cifra: new Set(RESULTADOS.map((r) => r.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
+        { icono: "package", cifra: n, total: RESULTADOS.length, palabra: ["producto", "productos"] },
+        { icono: "layers", cifra: new Set(RS.map((r) => r.categoria)).size, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
       ] });
       filtros("#imp-filtros", [
         { id: "mes", etiqueta: "Mes", icono: "calendar-days", opciones: COHORTES, placeholder: "Todos los meses", resumen: "meses" },
@@ -192,12 +222,13 @@
         { id: "prod", etiqueta: "Producto", icono: "box", opciones: nombresUnicos, placeholder: "Todos los productos", resumen: "productos" },
       ]);
 
-      const firs = RESULTADOS.map((r) => r.fir).sort((a, b) => a - b);
+      if (!n) { vacio("#imp-kpis"); return; }
+      const firs = RS.map((r) => r.fir).sort((a, b) => a - b);
       const mediana = n % 2 ? firs[(n - 1) / 2] : (firs[n / 2 - 1] + firs[n / 2]) / 2;
       const firProm = suma(firs) / n;
-      const exitosos = RESULTADOS.filter((r) => r.fir < 0.05).length;
-      const ingresos = suma(RESULTADOS.map((r) => r.ingresos));
-      const descProm = suma(RESULTADOS.map((r) => r.descuento)) / n;
+      const exitosos = RS.filter((r) => r.fir < 0.05).length;
+      const ingresos = suma(RS.map((r) => r.ingresos));
+      const descProm = suma(RS.map((r) => r.descuento)) / n;
       PD.kpis("#imp-kpis", [
         { icono: "dollar-sign", etiqueta: "Ingresos totales", valor: `$${nf(ingresos)}`, sub: "MXN" },
         { icono: "package", etiqueta: "Inventario final promedio", valor: `${pct2(firProm * 100)} %`, sub: `Mediana: ${pct2(mediana * 100)} %` },
@@ -206,7 +237,7 @@
       ], { columnas: 4 });
 
       const conteo = Object.entries(CLASES)
-        .map(([k, c]) => ({ texto: c.texto, n: RESULTADOS.filter((r) => r.clase === k).length }))
+        .map(([k, c]) => ({ texto: c.texto, n: RS.filter((r) => r.clase === k).length }))
         .sort((a, b) => b.n - a.n);
       PD.listaRanking("#imp-ranking", {
         titulo: "Distribución por clasificación",
@@ -216,7 +247,7 @@
       });
       PD.notaInfo("#imp-clases", { titulo: "Cómo se clasifica cada producto", puntos: Object.values(CLASES).map((c) => `${c.texto}: ${c.desc}`) });
 
-      const filas = RESULTADOS.map((r) => ({
+      const filas = RS.map((r) => ({
         producto: r.producto, cohorte: r.cohorte, categoria: r.categoria, estado: r.estado,
         inv: r.invInicial, invFinal: r.invFinal, venta: r.venta, ing: r.ingresos, desc: r.descuento,
       }));

@@ -75,25 +75,54 @@
       const estatus = real < min ? "Subabasto" : real > max ? "Sobreabasto" : "Adecuado";
       COMBOS.push({ p, cid, min, max, real, estatus, sum: real < min ? max - real : 0, exceso: Math.max(0, real - max), costo: 18 + Math.round(azar() * 60) });
     }));
-    const cuenta = (e) => COMBOS.filter((c) => c.estatus === e).length;
+
+    /* ---------- Interacción: filtros y controles repintan la pestaña con datos locales ---------- */
+    const F = {};            // filtros elegidos, por pestaña
+    const FILT = {};         // el panel de filtros de cada pestaña
+    const NV = {};           // nivel de servicio elegido en cada pestaña ({ v, z })
+    let FA = {};             // filtros de la pestaña que se está pintando
+    let NA = { v: 0.95, z: 1.645 }; // nivel de la pestaña que se pinta (95 %)
+    let MED = "sub", AGR = "cedis", VERPOR = "cat", VER = "lista"; // controles de Supply
+    const elige = (id) => FA[id] || [];
+    const unaVez = (destino, fn) => { if (!document.querySelector(destino).children.length) return fn(); };
+    const vacio = (destino, texto) => { document.querySelector(destino).innerHTML = `<div class="pd-card" style="padding:var(--space-6);text-align:center;color:var(--ink-muted)">${texto || "Con estos filtros no hay datos. Cambia o limpia los filtros."}</div>`; };
+    /** Combinaciones que pasan los filtros; el nivel de servicio mueve el mínimo y el máximo (con 95 % quedan como están). */
+    const vivos = () => COMBOS.filter((c) => (!elige("cat").length || elige("cat").includes(c.p.cat)) && (!elige("prod").length || elige("prod").includes(c.p.id)) && (!elige("cedis").length || elige("cedis").includes(c.cid)))
+      .map((c) => {
+        const k = NA.z / 1.645;
+        if (k === 1) return c;
+        const min = Math.round(c.min * k), max = Math.round(c.max * k);
+        return { ...c, min, max, estatus: c.real < min ? "Subabasto" : c.real > max ? "Sobreabasto" : "Adecuado", sum: c.real < min ? max - c.real : 0, exceso: Math.max(0, c.real - max) };
+      });
+    const cuenta = (e) => vivos().filter((c) => c.estatus === e).length;
+    const cedisF = () => CEDIS.filter(([id]) => !elige("cedis").length || elige("cedis").includes(id));
+    const prodF = () => PRODUCTOS.filter((p) => (!elige("prod").length || elige("prod").includes(p.id)) && (!elige("cat").length || elige("cat").includes(p.cat)));
+    const catF = () => CATEGORIAS.filter((c) => prodF().some((p) => p.cat === c));
+    const pctNivel = () => `${(NA.v * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
+    const vivosConteos = () => conteos.map((c, i) => ({ ...c, cifra: [catF().length, prodF().length, cedisF().length][i] }));
 
     const campos = () => [
       { id: "cat", etiqueta: "Categoría", icono: "folder-tree", opciones: CATEGORIAS, placeholder: "Todas las categorías", resumen: "categorías" },
       { id: "prod", etiqueta: "Producto", icono: "package", opciones: PRODUCTOS.map((p) => ({ valor: p.id, detalle: p.nombre })), placeholder: "Todos los productos", resumen: "productos" },
       { id: "cedis", etiqueta: "CEDIS", icono: "warehouse", opciones: CEDIS.map(([id, n]) => ({ valor: id, detalle: n })), placeholder: "Todos los CEDIS", resumen: "CEDIS" },
     ];
-    const filtros = (destino) => PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: () => PD.aviso("Demo: aquí se aplicarían los filtros") });
+    /** Filtran de verdad: repintan la pestaña. El panel se crea una vez por pestaña. */
+    const filtros = (destino) => {
+      const cont = document.querySelector(destino), key = cont.closest("[data-vista]").dataset.vista;
+      if (cont.children.length) return FILT[key];
+      return (FILT[key] = PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: (v) => { F[key] = v; repintar(key); } }));
+    };
     const conteos = [
       { icono: "folder-tree", cifra: CATEGORIAS.length, total: CATEGORIAS.length, palabra: ["categoría", "categorías"] },
       { icono: "package", cifra: PRODUCTOS.length, total: PRODUCTOS.length, palabra: ["producto", "productos"] },
       { icono: "warehouse", cifra: CEDIS.length, total: CEDIS.length, palabra: "CEDIS" },
     ];
     /* Nivel de servicio en la columna (desde 1 %): en Supply se teclea y habla de unidades; en Impact, de pesos */
-    const nivel = (destino, { unidad, efecto, tecleable = false }) => PD.deslizadorNivelServicio(destino, {
+    const nivel = (destino, { unidad, efecto, tecleable = false }) => unaVez(destino, () => PD.deslizadorNivelServicio(destino, {
       enColumna: true, tecleable, unidad, valor: 0.95, recomendado: 0.95,
       ayuda: (n) => { const p = `${(n * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`; return `Con ${p}, el inventario alcanza para la demanda en ${p} de los resurtidos. Subirlo sube el mínimo y el máximo${efecto}`; },
-      onChange: () => PD.aviso("Demo: aquí se recalcularía el plan"),
-    });
+      onChange: (v, z) => { const key = document.querySelector(destino).closest("[data-vista]").dataset.vista; NV[key] = { v, z }; repintar(key); },
+    }));
 
     /* ---------- Header ---------- */
     const TABS = [
@@ -114,9 +143,19 @@
       onTab: (key) => { history.replaceState(null, "", `#${key}`); mostrar(key); },
     });
     const hechas = {};
+    const ARMAR = { supply: armarSupply, impact: armarImpacto };
+    /** Vuelve a pintar una pestaña con sus filtros y su nivel de servicio (los filtros y el deslizador se quedan como están). */
+    function repintar(key) {
+      document.querySelector(`[data-vista="${key}"]`).querySelectorAll("[id]").forEach((el) => {
+        if (!el.closest('[id$="-filtros"],[id$="-nivel"]')) el.innerHTML = "";
+      });
+      FA = F[key] || {}; NA = NV[key] || { v: 0.95, z: 1.645 };
+      ARMAR[key]();
+      PD.icons();
+    }
     function mostrar(key) {
       document.querySelectorAll("[data-vista]").forEach((s) => (s.hidden = s.dataset.vista !== key));
-      if (!hechas[key]) { hechas[key] = true; ({ supply: armarSupply, impact: armarImpacto })[key](); }
+      if (!hechas[key]) { hechas[key] = true; FA = F[key] || {}; NA = NV[key] || { v: 0.95, z: 1.645 }; ARMAR[key](); }
       document.title = `Polydata Supplier | ${TABS.find((t) => t.key === key).label}`;
       window.scrollTo(0, 0);
     }
@@ -127,15 +166,17 @@
       const fecha = PD.html('<div style="margin-top:8px"></div>'); sec.after(fecha);
       PD.fechaTitulo(fecha, { rotulo: "Recomendación para", valor: "17–23 nov 2026", detalle: "inventario al 16 nov 2026" });
       const derecha = sec.querySelector("[data-derecha]");
-      PD.loQueVes(derecha, { forma: "encabezado", conteos });
+      PD.loQueVes(derecha, { forma: "encabezado", conteos: vivosConteos() });
       const boton = PD.html(`<button type="button" class="pd-btn pd-btn--primary">${PD.ico("clipboard-list")}Ver plan de abasto</button>`);
       boton.addEventListener("click", verPlan);
       derecha.appendChild(boton);
 
       filtros("#sup-filtros");
       nivel("#sup-nivel", { unidad: "unidades", tecleable: true, efecto: " de cada producto: hay que suministrar más." });
+      const V = vivos();
+      if (!V.length) { vacio("#sup-estatus"); return; }
 
-      const total = COMBOS.length;
+      const total = V.length;
       PD.kpis("#sup-estatus", [
         { icono: "circle-check", etiqueta: "Adecuado", valor: cuenta("Adecuado"), progreso: { num: cuenta("Adecuado"), den: total, etiqueta: "Combinaciones producto-CEDIS" } },
         { icono: "circle-alert", etiqueta: "Subabasto", valor: cuenta("Subabasto"), progreso: { num: cuenta("Subabasto"), den: total, etiqueta: "Combinaciones producto-CEDIS" } },
@@ -143,47 +184,82 @@
       ], { columnas: 3 });
 
       // Tarjeta de subabasto: como lista (por omisión) o como mapa de calor; "Ver como" cambia entre las dos
-      const verComo = (activa) => ({ rotulo: "Ver como", opciones: [{ valor: "lista", texto: "Lista" }, { valor: "mapa", texto: "Mapa" }], activa,
-        onCambio: (v) => { document.getElementById("sup-lista").hidden = v !== "lista"; document.getElementById("sup-mapa").hidden = v !== "mapa"; } });
-      const medir = { rotulo: "Medir", opciones: [{ valor: "sub", texto: "Subabasto" }, { valor: "sobre", texto: "Sobreabasto" }, { valor: "ambos", texto: "Ambos" }], activa: "sub",
-        onCambio: () => PD.aviso("Demo: aquí se cambiaría la medida") };
+      const mostrarVista = () => { document.getElementById("sup-lista").hidden = VER !== "lista"; document.getElementById("sup-mapa").hidden = VER !== "mapa"; };
+      const verComo = { rotulo: "Ver como", opciones: [{ valor: "lista", texto: "Lista" }, { valor: "mapa", texto: "Mapa" }], activa: VER,
+        onCambio: (v) => { VER = v; mostrarVista(); } };
+      const medir = { rotulo: "Medir", opciones: [{ valor: "sub", texto: "Subabasto" }, { valor: "sobre", texto: "Sobreabasto" }, { valor: "ambos", texto: "Ambos" }], activa: MED,
+        onCambio: (v) => { MED = v; pintaLista(); pintaMapa(); } };
+      const NOM_MED = { sub: "Subabasto", sobre: "Sobreabasto", ambos: "Subabasto y sobreabasto" };
 
-      PD.listaRanking("#sup-lista", {
-        titulo: "Subabasto por CEDIS",
-        subtitulo: "Unidades a suministrar · % del máximo de cada CEDIS · nivel de servicio 95 %",
-        controles: [medir, verComo("lista"), { rotulo: "Agrupar por", opciones: [{ valor: "cedis", texto: "CEDIS" }, { valor: "cat", texto: "Categoría" }, { valor: "prod", texto: "Producto" }], activa: "cedis", onCambio: () => PD.aviso("Demo: la lista se volvería a agrupar") }],
-        estado: "falta", rotuloHijos: "Más falta", grupos: "CEDIS", visibles: 6, detalleAlAbrir: true,
-        items: CEDIS.map(([cid, nombre]) => {
-          const cs = COMBOS.filter((c) => c.cid === cid);
-          const v = cs.reduce((a, c) => a + c.sum, 0), max = cs.reduce((a, c) => a + c.max, 0);
-          const top = cs.filter((c) => c.sum).sort((a, b) => b.sum - a.sum).slice(0, 3);
-          return { id: cid, nombre, valor: `${num(v)} unidades`, cifra: v, nota: `${Math.round((v / max) * 100)} % del máx.`, hijos: top.map((c) => ({ id: c.p.id, valor: num(c.sum) })) };
-        }).sort((a, b) => b.cifra - a.cifra),
-        onHijo: (h, item) => PD.aviso(`Demo: la página se filtraría a ${h.id} en ${item.id}`),
-      });
+      /** Un renglón por CEDIS, categoría o producto, con sus 3 hijos de más falta (o más sobra). */
+      const lado = (cs, campo, hijoDe) => {
+        const v = cs.reduce((a, c) => a + c[campo], 0), max = cs.reduce((a, c) => a + c.max, 0);
+        const top = cs.filter((c) => c[campo]).sort((a, b) => b[campo] - a[campo]).slice(0, 3);
+        return { valor: `${num(v)} unidades`, cifra: v, nota: `${max ? Math.round((v / max) * 100) : 0} % del máx.`, hijos: top.map((c) => ({ id: hijoDe(c), valor: num(c[campo]) })) };
+      };
+      const itemsLista = () => {
+        const hijoDe = AGR === "prod" ? (c) => c.cid : (c) => c.p.id;
+        const grupos = AGR === "cedis" ? cedisF().map(([id, nombre]) => ({ id, nombre, de: (c) => c.cid === id }))
+          : AGR === "cat" ? catF().map((id) => ({ id, nombre: "", de: (c) => c.p.cat === id }))
+          : prodF().map((p) => ({ id: p.id, nombre: p.nombre, de: (c) => c.p.id === p.id }));
+        return grupos.map((g) => ({ g, cs: V.filter(g.de) })).filter((x) => x.cs.length).map(({ g, cs }) => {
+          const f = lado(cs, "sum", hijoDe), so = lado(cs, "exceso", hijoDe);
+          return MED === "ambos" ? { id: g.id, nombre: g.nombre, falta: f, sobra: so, cifra: f.cifra + so.cifra } : { id: g.id, nombre: g.nombre, ...(MED === "sub" ? f : so) };
+        }).sort((a, b) => b.cifra - a.cifra);
+      };
+      /** Al hacer clic en un hijo, la pantalla se filtra a ese grupo y ese producto (o CEDIS). */
+      const alHijo = (h, item) => {
+        if (AGR === "cedis") FILT.supply.fijar("cedis", [item.id]);
+        else if (AGR === "cat") FILT.supply.fijar("cat", [item.id]);
+        if (AGR === "prod") { FILT.supply.fijar("prod", [item.id]); FILT.supply.fijar("cedis", [h.id]); } else FILT.supply.fijar("prod", [h.id]);
+      };
+      const pintaLista = () => {
+        document.querySelector("#sup-lista").innerHTML = "";
+        PD.listaRanking("#sup-lista", {
+          titulo: `${NOM_MED[MED]} por ${{ cedis: "CEDIS", cat: "categoría", prod: "producto" }[AGR]}`,
+          subtitulo: `Unidades ${MED === "sobre" ? "de más" : MED === "ambos" ? "a suministrar y de más" : "a suministrar"} · % del máximo de cada ${{ cedis: "CEDIS", cat: "categoría", prod: "producto" }[AGR]} · nivel de servicio ${pctNivel()}`,
+          controles: [medir, verComo, { rotulo: "Agrupar por", opciones: [{ valor: "cedis", texto: "CEDIS" }, { valor: "cat", texto: "Categoría" }, { valor: "prod", texto: "Producto" }], activa: AGR, onCambio: (v) => { AGR = v; pintaLista(); } }],
+          ...(MED === "ambos" ? { espejo: { rotuloFalta: "Subabasto", rotuloSobra: "Sobreabasto", orden: "falta" } } : { estado: MED === "sobre" ? "sobra" : "falta", rotuloHijos: MED === "sobre" ? "Más sobra" : "Más falta" }),
+          grupos: { cedis: "CEDIS", cat: "categorías", prod: "productos" }[AGR], femenino: AGR === "cat", visibles: 6, detalleAlAbrir: true,
+          items: itemsLista(),
+          onHijo: alHijo,
+        });
+        PD.icons();
+      };
+      pintaLista();
 
-      const celdas = CATEGORIAS.map((cat) => CEDIS.map(([cid]) => {
-        const cs = COMBOS.filter((c) => c.cid === cid && c.p.cat === cat);
-        return { existe: cs.length > 0, v: cs.reduce((a, c) => a + c.sum, 0), max: cs.reduce((a, c) => a + c.max, 0) };
-      }));
-      const mayor = Math.max(...celdas.flat().map((c) => c.v));
-      PD.mapaCalor("#sup-mapa", {
-        titulo: "Subabasto por CEDIS",
-        subtitulo: "Unidades a suministrar por categoría y CEDIS, y qué % son de su máximo · nivel de servicio 95 %",
-        nombreFilas: "Categoría", columnas: CEDIS.map(([id]) => id), extraTitulo: "A suministrar", resaltado: "error", resaltar: 3,
-        controles: [medir, verComo("mapa"), { rotulo: "Ver por", opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "prod", texto: "Producto" }], activa: "cat", onCambio: () => PD.aviso("Demo: aquí se vería por producto") }],
-        leyenda: [{ tono: "neutro", texto: "Nada por suministrar" }, { tono: "error", intensidad: 0.2, texto: "Pocas unidades" }, { tono: "error", intensidad: 1, texto: "Más unidades" }, { tono: "vacio", texto: "Sin combinación" }],
-        filas: CATEGORIAS.map((cat, i) => {
-          const fila = celdas[i], suma = fila.reduce((a, c) => a + c.v, 0), sumaMax = fila.reduce((a, c) => a + c.max, 0);
-          return {
-            etiqueta: cat,
-            celdas: fila.map((c) => !c.existe ? { tono: "vacio" } : !c.v ? { tono: "neutro", tip: "Nada por suministrar" }
-              : { tono: "error", intensidad: c.v / mayor, texto: num(c.v), nota: `${Math.round((c.v / c.max) * 100)} %`, tip: `A suministrar: ${num(c.v)} de un máximo de ${num(c.max)} unidades` }),
-            extra: num(suma), extraNota: `${Math.round((suma / sumaMax) * 100)} %`,
-          };
-        }),
-        pie: "Bajo cada cifra, qué % es de su máximo",
-      });
+      /** Mapa de calor: filas por categoría o producto, columnas los CEDIS que se ven. */
+      const pintaMapa = () => {
+        const cols = cedisF(), campo = (c) => (MED === "sub" ? c.sum : MED === "sobre" ? c.exceso : c.sum + c.exceso);
+        const tono = MED === "sobre" ? "warning" : "error";
+        const filasMapa = VERPOR === "cat" ? catF().map((id) => ({ etiqueta: id, de: (c) => c.p.cat === id })) : prodF().map((p) => ({ etiqueta: p.nombre, de: (c) => c.p.id === p.id }));
+        const celdas = filasMapa.map((f) => cols.map(([cid]) => {
+          const cs = V.filter((c) => c.cid === cid && f.de(c));
+          return { existe: cs.length > 0, v: cs.reduce((a, c) => a + campo(c), 0), max: cs.reduce((a, c) => a + c.max, 0) };
+        }));
+        const mayor = Math.max(1, ...celdas.flat().map((c) => c.v));
+        document.querySelector("#sup-mapa").innerHTML = "";
+        PD.mapaCalor("#sup-mapa", {
+          titulo: `${NOM_MED[MED]} por CEDIS`,
+          subtitulo: `Unidades ${MED === "sub" ? "a suministrar" : MED === "sobre" ? "de más" : "a suministrar y de más"} por ${VERPOR === "cat" ? "categoría" : "producto"} y CEDIS, y qué % son de su máximo · nivel de servicio ${pctNivel()}`,
+          nombreFilas: VERPOR === "cat" ? "Categoría" : "Producto", columnas: cols.map(([id]) => id), extraTitulo: MED === "sobre" ? "De más" : "A suministrar", resaltado: tono, resaltar: 3,
+          controles: [medir, verComo, { rotulo: "Ver por", opciones: [{ valor: "cat", texto: "Categoría" }, { valor: "prod", texto: "Producto" }], activa: VERPOR, onCambio: (v) => { VERPOR = v; pintaMapa(); } }],
+          leyenda: [{ tono: "neutro", texto: "Nada por suministrar" }, { tono, intensidad: 0.2, texto: "Pocas unidades" }, { tono, intensidad: 1, texto: "Más unidades" }, { tono: "vacio", texto: "Sin combinación" }],
+          filas: filasMapa.map((f, i) => {
+            const fila = celdas[i], suma = fila.reduce((a, c) => a + c.v, 0), sumaMax = fila.reduce((a, c) => a + c.max, 0);
+            return {
+              etiqueta: f.etiqueta,
+              celdas: fila.map((c) => !c.existe ? { tono: "vacio" } : !c.v ? { tono: "neutro", tip: "Nada por suministrar" }
+                : { tono, intensidad: c.v / mayor, texto: num(c.v), nota: `${Math.round((c.v / c.max) * 100)} %`, tip: `${MED === "sobre" ? "De más" : "A suministrar"}: ${num(c.v)} de un máximo de ${num(c.max)} unidades` }),
+              extra: num(suma), extraNota: `${sumaMax ? Math.round((suma / sumaMax) * 100) : 0} %`,
+            };
+          }),
+          pie: "Bajo cada cifra, qué % es de su máximo",
+        });
+        PD.icons();
+      };
+      pintaMapa();
+      mostrarVista();
 
       PD.tabla("#sup-tabla", {
         titulo: "Recomendaciones de suministro por producto × CEDIS",
@@ -198,7 +274,7 @@
           { key: "sum", label: "Cantidad a suministrar", tipo: "prediccion", principal: true },
           { key: "estatus", label: "Estatus", tipo: "estado" },
         ],
-        filas: COMBOS.map((c) => ({ ...c, prod: `${c.p.id} ${c.p.nombre}`, cat: c.p.cat })).sort((a, b) => b.sum - a.sum),
+        filas: V.map((c) => ({ ...c, prod: `${c.p.id} ${c.p.nombre}`, cat: c.p.cat })).sort((a, b) => b.sum - a.sum),
         porPagina: 10,
         totales: [{ etiqueta: "Inventario real", key: "real" }, { etiqueta: "Mínimo", key: "min" }, { etiqueta: "Máximo", key: "max" }, { etiqueta: "Cantidad a suministrar", key: "sum" }],
       });
@@ -206,8 +282,9 @@
 
     /** Plan de abasto: lo que hay que suministrar, por CEDIS */
     function verPlan() {
+      const V = vivos();
       const bloques = CEDIS.map(([cid, nombre]) => {
-        const cs = COMBOS.filter((c) => c.cid === cid && c.sum > 0).sort((a, b) => b.sum - a.sum);
+        const cs = V.filter((c) => c.cid === cid && c.sum > 0).sort((a, b) => b.sum - a.sum);
         if (!cs.length) return "";
         const total = cs.reduce((a, c) => a + c.sum, 0);
         return `<details style="border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:8px">
@@ -217,11 +294,11 @@
             <tbody>${cs.map((c) => `<tr style="border-top:1px solid var(--border-soft)"><td>${PD.esc(c.p.nombre)}</td><td>${c.p.cat}</td><td style="text-align:right">${num(c.real)}</td><td style="text-align:right">${num(c.min)}</td><td style="text-align:right">${num(c.max)}</td><td style="text-align:right"><b>${num(c.sum)}</b></td></tr>`).join("")}</tbody>
           </table></details>`;
       }).join("");
-      const total = COMBOS.reduce((a, c) => a + c.sum, 0);
+      const total = V.reduce((a, c) => a + c.sum, 0);
       PD.modal({
         titulo: "Plan de abasto",
-        contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">Recomendación para 17–23 nov 2026 · inventario al 16 nov 2026 · nivel de servicio 95 % · unidades</p>
-          <p style="margin:0 0 12px"><b>${num(total)} unidades a suministrar</b> · ${CEDIS.length} CEDIS · ${COMBOS.filter((c) => c.sum).length} renglones</p>${bloques}`,
+        contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">Recomendación para 17–23 nov 2026 · inventario al 16 nov 2026 · nivel de servicio ${pctNivel()} · unidades</p>
+          <p style="margin:0 0 12px"><b>${num(total)} unidades a suministrar</b> · ${CEDIS.length} CEDIS · ${V.filter((c) => c.sum).length} renglones</p>${bloques}`,
         acciones: [
           { texto: "Imprimir", icono: "printer", variante: "secondary", onClick: () => PD.aviso("Demo: aquí se imprimiría el plan") },
           { texto: "Descargar Excel", icono: "file-spreadsheet", variante: "primary", onClick: () => PD.aviso("Demo: aquí se descargaría el Excel") },
@@ -232,16 +309,18 @@
 
     /* ---------- Impact ---------- */
     function armarImpacto() {
-      const sec = PD.seccion("#imp-titulo", { titulo: "Impacto en inventario", subtitulo: ["Nivel de servicio 95 %", "pesos a costo"] });
+      const sec = PD.seccion("#imp-titulo", { titulo: "Impacto en inventario", subtitulo: [`Nivel de servicio ${pctNivel()}`, "pesos a costo"] });
       const fecha = PD.html('<div style="margin-top:8px"></div>'); sec.after(fecha);
       PD.fechaTitulo(fecha, { rotulo: "Inventario al", valor: "16 nov 2026" });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos: vivosConteos() });
       filtros("#imp-filtros");
       nivel("#imp-nivel", { unidad: "pesos", efecto: ": crece el plan de abasto y baja el sobreabasto liberable." });
+      const V = vivos();
+      if (!V.length) { vacio("#imp-kpis"); return; }
 
       // Pesos a costo por CEDIS; los KPIs, la frase y la regla salen de las mismas sumas
-      const filas = CEDIS.map(([cid, nombre]) => {
-        const cs = COMBOS.filter((c) => c.cid === cid);
+      const filas = CEDIS.filter(([cid]) => V.some((c) => c.cid === cid)).map(([cid, nombre]) => {
+        const cs = V.filter((c) => c.cid === cid);
         const hoy = cs.reduce((a, c) => a + c.real * c.costo, 0) * 120;
         const plan = cs.reduce((a, c) => a + c.sum * c.costo, 0) * 120;
         const lib = cs.reduce((a, c) => a + c.exceso * c.costo, 0) * 120;
@@ -263,7 +342,7 @@
           tendencia: `${((cambio / T.hoy) * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })}%`, baja: cambio < 0, vs: `vs. hoy (${cambio < 0 ? "−" : "+"}${millones(Math.abs(cambio))})` },
       ], { columnas: 4 });
 
-      document.getElementById("imp-frase").innerHTML = `Hoy tu inventario cuesta <b>${millones(T.hoy)}</b>. Si surtieras el subabasto (<b>+${millones(T.plan)}</b>) y liberaras el sobreabasto (<b>−${millones(T.lib)}</b>), costaría <b>${millones(T.opt)}</b> y seguirías cubriendo la demanda esperada de los próximos 3 días en el 95 % de los casos.`;
+      document.getElementById("imp-frase").innerHTML = `Hoy tu inventario cuesta <b>${millones(T.hoy)}</b>. Si surtieras el subabasto (<b>+${millones(T.plan)}</b>) y liberaras el sobreabasto (<b>−${millones(T.lib)}</b>), costaría <b>${millones(T.opt)}</b> y seguirías cubriendo la demanda esperada de los próximos 3 días en el ${pctNivel()} de los casos.`;
       PD.posicionRango("#imp-rango", {
         valor: T.hoy, minimo: T.min, maximo: T.max, rotulo: "Hoy",
         despues: { valor: T.opt, rotulo: "Óptimo" }, ajustar: true, formato: millones,

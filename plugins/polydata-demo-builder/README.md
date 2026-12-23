@@ -10,10 +10,19 @@ Dentro de Claude Code, en cualquier carpeta:
 
 ```
 /plugin marketplace add armPD/polydata-plugins
-/plugin install polydata-demo-builder@polydata-plugins
+/plugin install polydata-demo-builder@polydata-plugins --scope user
 ```
 
+`--scope user` lo instala para todas tus carpetas. Sin eso puede quedar solo en la carpeta donde lo instalaste y no aparecer en las demás.
+
 Reinicia Claude Code (o corre `/reload-plugins`) para que cargue el skill.
+
+## Si no lo reconoce
+
+1. En Claude Code escribe `/plugin list` y revisa que `polydata-demo-builder` esté **enabled**. Si falta, instálalo con `--scope user` (arriba).
+2. Corre `/reload-plugins` o cierra y abre Claude Code.
+3. Si ya está instalado y aun así no lo usa, dile: «usa el skill demo-estatico del plugin polydata-demo-builder».
+4. En una carpeta nueva, la primera demo deja un `CLAUDE.md` que se lo recuerda siempre. Cuando use el plugin, la respuesta empieza con «Usando el plugin Polydata Demo Builder».
 
 ## Actualizar
 
@@ -33,6 +42,8 @@ Después reinicia Claude. Tus demos viven en tu carpeta de trabajo, así que no 
 3. Se crea `demos/<cliente>/index.html`; se abre en el navegador.
 4. Sigue pidiendo cambios **en la misma conversación**; recarga la página (F5) para verlos.
 5. Otra demo = otra conversación y otra carpeta dentro de `demos/`.
+6. La primera vez se crea un `CLAUDE.md` en tu carpeta con las reglas fijas (datos ficticios, sin git, copia antes de cambiar, etc.): no tienes que volver a explicarlas.
+7. Prueba la demo haciendo clic en todo; si algo solo dice «aquí se haría», pídele que lo haga funcionar. Filtros, agrupar, nivel de servicio, aprobar y descargar/imprimir ya funcionan solos en las plantillas.
 
 ## Cómo está armado
 

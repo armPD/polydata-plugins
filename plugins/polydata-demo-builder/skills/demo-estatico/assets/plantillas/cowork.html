@@ -206,7 +206,23 @@
       { icono: "package", cifra: PRODS.length, total: PRODS.length, palabra: ["producto", "productos"] },
       { icono: "warehouse", cifra: CEDIS.length, total: CEDIS.length, palabra: "CEDIS" },
     ];
-    const filtros = (destino) => PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: () => PD.aviso("Demo: aquí se aplicarían los filtros") });
+    /* Filtros por pestaña (Revisa y Plan final): filtran de verdad y repintan la pestaña; el estado de lo recomendado no se toca. */
+    const F = {}, FILT = {}, LQV = {};
+    const elige = (key, id) => (F[key] || {})[id] || [];
+    const pasa = (c, key) => (!elige(key, "cat").length || elige(key, "cat").includes(c.p.cat)) && (!elige(key, "prod").length || elige(key, "prod").includes(c.p.id)) && (!elige(key, "cedis").length || elige(key, "cedis").includes(c.cid));
+    const delTab = (key) => COMBOS.filter((c) => pasa(c, key));
+    const cedisF = (key) => CEDIS.filter(([id]) => !elige(key, "cedis").length || elige(key, "cedis").includes(id));
+    const vivos = (key) => {
+      if (!Object.values(F[key] || {}).some((v) => v.length)) return conteos;
+      const prods = PRODS.filter((p) => (!elige(key, "prod").length || elige(key, "prod").includes(p.id)) && (!elige(key, "cat").length || elige(key, "cat").includes(p.cat)));
+      return [{ ...conteos[0], cifra: new Set(prods.map((p) => p.cat)).size }, { ...conteos[1], cifra: prods.length }, { ...conteos[2], cifra: cedisF(key).length }];
+    };
+    const sinResultados = (destino) => PD.vacio(destino, { icono: "filter-x", titulo: "Sin resultados", texto: "Con estos filtros no hay Producto - CEDIS. Cambia o limpia los filtros." });
+    const filtros = (destino) => {
+      const cont = PD.$(destino), key = cont.closest("[data-vista]").dataset.vista;
+      if (cont.children.length) return FILT[key];
+      return (FILT[key] = PD.filtros(destino, { campos: campos(), enColumna: true, onCambio: (v) => { F[key] = v; if (LQV[key]) LQV[key].actualizar(vivos(key)); VISTAS[key].pintar(); } }));
+    };
 
     /** Tarjeta de decisión (título, conteo, segmentado "Qué ver" y un cuerpo). Regresa la tarjeta ya montada en `host`. */
     function tarjeta(host, { titulo, conteo, sub, segs, activa, onSeg, acciones = [] }) {
@@ -250,7 +266,7 @@
             if (/agente|cambia|cuanto/.test(q)) {
               return { texto: "Si recomendaras en todo la cifra de tu agente, el plan quedaría así frente a lo que calcula Supplier.", kpi: [{ etiqueta: "Supplier", valor: totSup, tipo: "unidades", unidad: "piezas" }, { etiqueta: "Cifra del agente", valor: totAg, tipo: "unidades", unidad: "piezas", papel: "forecast" }] };
             }
-            const pend = ELEMENTOS.filter((e) => !e.sel && !e.enviada).length;
+            const pend = ELEMENTOS.filter((e) => !e.sel && !e.enviada && !e.resuelta).length;
             return { texto: `Tienes ${pend} ${pend === 1 ? "tema" : "temas"} por recomendar antes de las ${CORTE}. Los demás están en Sin enviar o ya los mandaste.`, kpi: { etiqueta: "Por recomendar", valor: pend, tipo: "unidades", unidad: "temas" } };
           },
         });
@@ -316,23 +332,47 @@
       const seguir = PD.html(`<button type="button" class="pd-btn pd-btn--primary">${PD.ico("arrow-right")}Empezar a recomendar</button>`);
       seguir.addEventListener("click", () => document.querySelector('.pd-tab[data-key="recomienda"]').click());
       const config = PD.html(`<button type="button" class="pd-btn pd-btn--secondary">${PD.ico("settings-2")}Configurar mi agente</button>`);
-      config.addEventListener("click", () => PD.aviso("Demo: aquí se abriría la configuración de 5 pasos de tu agente"));
+      config.addEventListener("click", configurarAgente);
       pie.append(seguir, config);
       PD.$("#ag-pie").appendChild(pie);
       PD.icons();
+    }
+    /** Configuración del agente en 5 pasos (de ejemplo): se recorre con Siguiente y al final se guarda. */
+    function configurarAgente() {
+      const PASOS = [
+        { t: "Qué sigue", d: "Elige los CEDIS que va a seguir tu agente.", c: () => CEDIS.map(([id, n]) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" checked /> ${esc(n)} (${esc(id)})</label>`).join("") },
+        { t: "Qué revisa", d: "Lo que tu agente busca cada mañana.", c: () => ["Inventario que no cambia", "Segmentos donde Supplier se pasa", "Demanda por encima del pronóstico", "Productos sin ventas"].map((x) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" checked /> ${x}</label>`).join("") },
+        { t: "Cómo decide", d: "Hasta cuánto puede proponer por encima de Supplier sin preguntarte.", c: () => `<label style="display:block;font:var(--text-label);margin-bottom:4px">Límite (%)</label><input class="pd-input" type="number" min="0" value="20" />` },
+        { t: "Cuándo", d: "A qué hora trabaja tu agente.", c: () => `<label style="display:block;font:var(--text-label);margin-bottom:4px">Cada mañana, antes de las</label><input class="pd-input" type="time" value="07:00" />` },
+        { t: "Cómo te avisa", d: "Dónde recibes lo que encuentra.", c: () => ["En esta pantalla", "Por correo"].map((x, i) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" ${i === 0 ? "checked" : ""} /> ${x}</label>`).join("") },
+      ];
+      let paso = 0;
+      const abrir = () => {
+        const p = PASOS[paso], ultimo = paso === PASOS.length - 1;
+        PD.modal({
+          titulo: `Configurar mi agente · paso ${paso + 1} de ${PASOS.length}: ${p.t}`, ancho: 480,
+          contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${p.d}</p>${p.c()}`,
+          acciones: [
+            { texto: "Cancelar" },
+            ...(paso ? [{ texto: "Atrás", onClick: () => { paso--; setTimeout(abrir, 0); } }] : []),
+            { texto: ultimo ? "Guardar" : "Siguiente", variante: "primary", onClick: () => { if (ultimo) PD.aviso("Configuración guardada (de ejemplo)", { tipo: "ok" }); else { paso++; setTimeout(abrir, 0); } } },
+          ],
+        });
+      };
+      abrir();
     }
     function pintarAgente() {
       vaciar("#ag-kpis");
       PD.kpis("#ag-kpis", [
         { icono: "search", etiqueta: "Hallazgos de hoy", valor: ELEMENTOS.length + 10, sub: "lo que revisó tu agente esta mañana" },
         { icono: "archive-x", etiqueta: "Descartados", valor: 1, sub: "no pedían una decisión" },
-        { icono: "clipboard-list", etiqueta: "Por recomendar", valor: ELEMENTOS.filter((e) => !e.sel && !e.enviada).length, sub: `antes de las ${CORTE}` },
+        { icono: "clipboard-list", etiqueta: "Por recomendar", valor: ELEMENTOS.filter((e) => !e.sel && !e.enviada && !e.resuelta).length, sub: `antes de las ${CORTE}` },
       ], { columnas: 3 });
     }
 
     /* ---------- Recomienda ---------- */
     let vistaRec = "pendientes";
-    const estadoRec = (e) => (e.enviada ? "enviadas" : e.sel ? "sinenviar" : "pendientes");
+    const estadoRec = (e) => (e.resuelta ? "resuelta" : e.enviada ? "enviadas" : e.sel ? "sinenviar" : "pendientes");
     function armarRecomienda() {
       const sec = PD.seccion("#rec-titulo", {
         titulo: `Recomienda con tu agente el suministro que sale hoy, antes de las ${CORTE}`,
@@ -351,7 +391,7 @@
         } else if (acc === "quitar") { e.sel = null; pintarRecomienda(); }
         else if (acc === "ajuste") ajusteElemento(e);
         else if (acc === "preguntar") abrirAgente(`Sobre "${e.titulo}": ¿qué me recomiendas?`);
-        else if (acc === "ok") PD.aviso("Demo: aquí se le diría a tu agente que el dato está bien", { tipo: "ok" });
+        else if (acc === "ok") { e.resuelta = true; PD.aviso("Listo: tu agente ya sabe que el dato está bien", { tipo: "ok" }); pintarRecomienda(); }
       });
       pintarRecomienda();
     }
@@ -433,7 +473,7 @@
         subtitulo: ["Revisa y ajusta: en cualquier Producto - CEDIS puedes proponer otra cantidad; se la mandas a tu supervisor en Envía"],
       });
       const der = sec.querySelector("[data-derecha]");
-      PD.loQueVes(der, { forma: "encabezado", conteos });
+      LQV.revisa = PD.loQueVes(der, { forma: "encabezado", conteos });
       der.appendChild(botonPregunta());
       filtros("#rev-filtros");
       PD.$("#rev-tabla").addEventListener("click", (ev) => {
@@ -470,8 +510,9 @@
       return { id: clave(c), c, titulo, idc: id, sup: c.sup, cant: p ? p.cant : null, dif: p ? p.cant - c.sup : null, origen: p ? p.origen : "", sobre: sobreDe(c), hijos: [] };
     }
     function pintarRevisa() {
-      const conProp = COMBOS.filter((c) => cambioDe(c) !== null);
-      const totSup = suma(COMBOS.map((c) => c.sup)), totNuevo = suma(COMBOS.map((c) => { const p = cambioDe(c); return p ? p.cant : c.sup; }));
+      const CV = delTab("revisa");
+      const conProp = CV.filter((c) => cambioDe(c) !== null);
+      const totSup = suma(CV.map((c) => c.sup)), totNuevo = suma(CV.map((c) => { const p = cambioDe(c); return p ? p.cant : c.sup; }));
       vaciar("#rev-kpis");
       PD.kpis("#rev-kpis", [
         { icono: "boxes", etiqueta: "Supplier", valor: totSup, sub: "piezas · lo que calculó Supplier" },
@@ -486,11 +527,11 @@
       const rot = (t) => PD.html(`<span style="display:inline-flex;align-items:center;gap:8px"><span style="font:var(--text-caption);color:var(--ink-muted)">${t}</span><span data-s></span></span>`);
       const r1 = rot("Mostrar"), r2 = rot("Agrupar por");
       ctl.append(r1, r2);
-      const sinProp = COMBOS.length - conProp.length;
-      PD.segmentado(r1.querySelector("[data-s]"), { opciones: [{ valor: "mios", texto: `Tus propuestas · ${num(conProp.length)}` }, { valor: "sin", texto: `Sin propuesta · ${num(sinProp)}` }, { valor: "todos", texto: `Todos · ${num(COMBOS.length)}` }], activa: revMostrar, onCambio: (v) => { revMostrar = v; pintarRevisa(); } });
+      const sinProp = CV.length - conProp.length;
+      PD.segmentado(r1.querySelector("[data-s]"), { opciones: [{ valor: "mios", texto: `Tus propuestas · ${num(conProp.length)}` }, { valor: "sin", texto: `Sin propuesta · ${num(sinProp)}` }, { valor: "todos", texto: `Todos · ${num(CV.length)}` }], activa: revMostrar, onCambio: (v) => { revMostrar = v; pintarRevisa(); } });
       PD.segmentado(r2.querySelector("[data-s]"), { opciones: [{ valor: "pxc", texto: "Producto × CEDIS" }, { valor: "producto", texto: "Producto" }, { valor: "cedis", texto: "CEDIS" }], activa: revAgrupar, onCambio: (v) => { revAgrupar = v; pintarRevisa(); } });
 
-      const lista = COMBOS.filter((c) => revMostrar === "todos" || (revMostrar === "mios") === (cambioDe(c) !== null));
+      const lista = CV.filter((c) => revMostrar === "todos" || (revMostrar === "mios") === (cambioDe(c) !== null));
       let filas;
       if (revAgrupar === "pxc") filas = lista.map((c) => filaCombo(c, "pxc"));
       else {
@@ -507,6 +548,7 @@
       const nombreCol = { pxc: "CEDIS - Producto", producto: "Producto", cedis: "CEDIS" }[revAgrupar];
       const tabHost = PD.html(`<div></div>`);
       host.appendChild(tabHost);
+      if (!filas.length) { PD.icons(); return sinResultados(tabHost); }
       PD.tabla(tabHost, {
         titulo: "Plan por Producto - CEDIS",
         columnas: [
@@ -524,7 +566,7 @@
         desglose: revAgrupar === "pxc" ? undefined : {
           hijos: (f) => f.hijos, abrible: (f) => f.hijos.length > 0, maximo: 10, plural: revAgrupar === "producto" ? "CEDIS" : "productos", columna: "titulo", clave: (f) => f.id, separar: true,
           etiqueta: (f) => `Ver el detalle de ${f.titulo}`,
-          onVerTodos: (f) => PD.aviso(`Demo: aquí se verían todos los renglones de ${f.titulo}`),
+          onVerTodos: (f) => FILT.revisa.fijar(revAgrupar === "producto" ? "prod" : "cedis", [f.id]),
         },
       });
       PD.icons();
@@ -536,6 +578,17 @@
       const man = COMBOS.filter((c) => c.manual !== null && !c.enviado && !(elDe(c) && elDe(c).sel && !elDe(c).enviada));
       if (man.length) l.push({ id: "MAN", el: null, titulo: "Tus ajustes manuales", operador: YO, origen: ORIGEN.ajuste, skus: man.map((c) => ({ c, cant: c.manual })) });
       return l;
+    }
+    /** Todos los Producto - CEDIS de una recomendación, en una ventana. */
+    function verTodos(r) {
+      if (!r) return;
+      PD.modal({
+        titulo: r.titulo, ancho: 640,
+        contenido: `<p style="margin:0 0 12px;color:var(--ink-muted)">${num(r.skus.length)} Producto - CEDIS · ${esc(r.origen)}</p>
+          <div class="pd-table-wrap" style="max-height:50vh;overflow:auto"><table class="pd-table"><thead><tr style="text-align:left"><th>CEDIS - Producto</th><th style="text-align:right">Supplier</th><th style="text-align:right">Cambio propuesto</th><th style="text-align:right">Diferencia</th></tr></thead>
+          <tbody>${r.skus.map((s) => `<tr style="border-top:1px solid var(--border-soft)"><td>${esc(s.c.cn)} - ${esc(s.c.p.nombre)}</td><td style="text-align:right">${num(s.c.sup)}</td><td style="text-align:right">${num(s.cant)}</td><td style="text-align:right">${dlt(s.cant - s.c.sup)}</td></tr>`).join("")}</tbody></table></div>`,
+        acciones: [{ texto: "Cerrar", variante: "primary" }],
+      });
     }
     /** Tabla de recomendaciones (Envía y Aprueba): un renglón por recomendación, con sus Producto - CEDIS al abrir. */
     function tablaRecs(destino, recs, { operador = false, accion }) {
@@ -561,7 +614,7 @@
         titulo: "Recomendaciones", columnas: cols, filas, porPagina: 10,
         totales: [{ etiqueta: "Supplier", key: "sup" }, { etiqueta: "Cambio propuesto", key: "cant" }],
         desglose: { hijos: (f) => f.hijos, abrible: (f) => f.hijos.length > 0, maximo: 10, plural: "Producto - CEDIS", columna: "titulo", clave: (f) => f.id, separar: true,
-          etiqueta: (f) => `Ver los Producto - CEDIS de ${f.titulo}`, onVerTodos: (f) => PD.aviso(`Demo: aquí se verían todos los Producto - CEDIS de ${f.titulo}`) },
+          etiqueta: (f) => `Ver los Producto - CEDIS de ${f.titulo}`, onVerTodos: (f) => verTodos(recs.find((r) => r.id === f.id)) },
       });
     }
     function armarEnvia() {
@@ -612,7 +665,7 @@
       } else {
         PD.vacio(tab, { icono: "send", titulo: "Todavía no tienes nada listo", texto: "Elige opciones en Recomienda o propón cantidades en Revisa y ajusta." });
       }
-      const faltan = ELEMENTOS.filter((e) => !e.sel && !e.enviada).length;
+      const faltan = ELEMENTOS.filter((e) => !e.sel && !e.enviada && !e.resuelta).length;
       const cierre = PD.html(`<div class="pd-card pd-card--pad" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
         <span style="color:var(--ink-muted)">${lista.length ? `${lista.length} ${lista.length === 1 ? "lista" : "listas"}${faltan ? ` · te ${faltan === 1 ? "falta 1 pendiente" : `faltan ${faltan} pendientes`} sin recomendar` : ""}. Mándalas antes de las ${CORTE}.` : "Nada que enviar todavía."}</span>
         <button type="button" class="pd-btn pd-btn--primary" ${lista.length ? "" : "disabled"}>${PD.ico("send")}Enviar al supervisor${lista.length ? ` (${lista.length})` : ""}</button></div>`);
@@ -687,7 +740,7 @@
         titulo: `Aprueba lo que te recomiendan tus operadores para el suministro de hoy, antes de las ${CORTE}`,
         subtitulo: ["Plan final: lo que sale hoy por CEDIS, con las recomendaciones que aprobaste"],
       });
-      PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
+      LQV.final = PD.loQueVes(sec.querySelector("[data-derecha]"), { forma: "encabezado", conteos });
       filtros("#fin-filtros");
       PD.$("#fin-plan").addEventListener("click", (ev) => {
         const t = ev.target.closest("[data-todos]");
@@ -696,10 +749,10 @@
       pintarFinal();
     }
     function pintarFinal() {
-      const filas = COMBOS.map((c) => ({ c, v: vigente(c) })).filter((x) => x.v.cant > 0);
+      const filas = delTab("final").map((c) => ({ c, v: vigente(c) })).filter((x) => x.v.cant > 0);
       const total = suma(filas.map((x) => x.v.cant));
-      const ordenes = CEDIS.map(([cid, n]) => ({ cid, n, renglones: filas.filter((x) => x.c.cid === cid).sort((a, b) => b.v.cant - a.v.cant) })).filter((o) => o.renglones.length);
-      const sinEnvio = CEDIS.filter(([cid]) => !filas.some((x) => x.c.cid === cid));
+      const ordenes = cedisF("final").map(([cid, n]) => ({ cid, n, renglones: filas.filter((x) => x.c.cid === cid).sort((a, b) => b.v.cant - a.v.cant) })).filter((o) => o.renglones.length);
+      const sinEnvio = cedisF("final").filter(([cid]) => !filas.some((x) => x.c.cid === cid));
       const aprobadas = RECS.filter((r) => r.estado === "aprobada").length;
       vaciar("#fin-kpis");
       PD.kpis("#fin-kpis", [
