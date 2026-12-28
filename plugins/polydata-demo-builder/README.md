@@ -1,6 +1,6 @@
 # Polydata Demo Builder
 
-Plugin de Claude Code para que la unidad comercial arme **demos estáticas** con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork y Home), en su propia computadora.
+Plugin de Claude Code para que la unidad comercial arme **demos interactivas** con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork y Home), en su propia computadora.
 
 ## Instalar (una vez)
 
@@ -21,7 +21,7 @@ Reinicia Claude Code (o corre `/reload-plugins`) para que cargue el skill.
 
 1. En Claude Code escribe `/plugin list` y revisa que `polydata-demo-builder` esté **enabled**. Si falta, instálalo con `--scope user` (arriba).
 2. Corre `/reload-plugins` o cierra y abre Claude Code.
-3. Si ya está instalado y aun así no lo usa, dile: «usa el skill demo-estatico del plugin polydata-demo-builder».
+3. Si ya está instalado y aun así no lo usa, dile: «usa el skill demo-interactiva del plugin polydata-demo-builder».
 4. En una carpeta nueva, la primera demo deja un `CLAUDE.md` que se lo recuerda siempre. Cuando use el plugin, la respuesta empieza con «Usando el plugin Polydata Demo Builder».
 
 ## Actualizar
@@ -47,7 +47,7 @@ Después reinicia Claude. Tus demos viven en tu carpeta de trabajo, así que no 
 
 ## Cómo está armado
 
-- `skills/demo-estatico/` es el skill. Parte de las pantallas de ejemplo de la Biblioteca Polydata (repo `polydata-design-system`), que ya traen los componentes del PAIS.
+- `skills/demo-interactiva/` es el skill. Parte de las pantallas de ejemplo de la Biblioteca Polydata (repo `polydata-design-system`), que ya traen los componentes del PAIS.
 - Una carpeta `demos/_base` (compartida) tiene el CSS y JS; cada demo solo guarda su HTML. Por eso los cambios son chicos y gastan pocos tokens.
 
 ## Sin internet
@@ -56,14 +56,14 @@ Las demos se ven sin conexión: las tipografías, los íconos (Lucide) y las gr�
 
 ## Giros de los datos
 
-Cinco giros listos: farmacia, abarrotes, ferretería, autopartes y moda; cualquier otro se arma como `otro`. Los archivos están en `skills/demo-estatico/assets/datos/`.
+Cinco giros listos: farmacia, abarrotes, ferretería, autopartes y moda; cualquier otro se arma como `otro`. Los archivos están en `skills/demo-interactiva/assets/datos/`.
 
 ## Mantener (quien cuida el plugin)
 
 Para traer lo último del design system:
 
 ```
-python skills/demo-estatico/scripts/actualizar_desde_repo.py <ruta a polydata-design-system>
+python skills/demo-interactiva/scripts/actualizar_desde_repo.py <ruta a polydata-design-system>
 ```
 
 Regenera `assets/base`, las plantillas, el catálogo y los ejemplos. Después:

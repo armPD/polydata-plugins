@@ -1,11 +1,11 @@
 ---
-name: demo-estatico
-description: Arma y edita demos estáticas (un HTML por demo, con datos ficticios) con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork, Home) para mostrar a clientes y prospectos. Úsalo siempre que alguien de la unidad comercial pida una demo, un mockup, una maqueta o "enseñar cómo se vería" el PAIS o un módulo, o quiera cambiar una demo que ya existe (otro cliente, otros datos, otro texto, otra gráfica, otra pestaña), aunque no diga "design system". También cuando mencionen "polydata-demo-builder", "demo-estatico", "demos de Polydata", "maqueta del PAIS", "demo para <cliente>" o abran una carpeta que tenga `demos/_base`.
+name: demo-interactiva
+description: Arma y edita demos interactivas (un HTML por demo, clickeables, con datos ficticios) con la imagen del design system de Polydata y las pantallas del PAIS (Replenisher, Supplier, Forecaster, Buyer, Producer, Recommender, Discounter, Router, Cowork, Home) para mostrar a clientes y prospectos. Úsalo siempre que alguien de la unidad comercial pida una demo, un mockup, una maqueta o "enseñar cómo se vería" el PAIS o un módulo, o quiera cambiar una demo que ya existe (otro cliente, otros datos, otro texto, otra gráfica, otra pestaña), aunque no diga "design system". También cuando mencionen "polydata-demo-builder", "demo-interactiva", "demo-estatico", "demos de Polydata", "maqueta del PAIS", "demo para <cliente>" o abran una carpeta que tenga `demos/_base`.
 ---
 
-# Demo estática con la imagen de Polydata
+# Demo interactiva con la imagen de Polydata
 
-**Avisa siempre que lo usas.** Abre cada respuesta en la que uses este skill con una línea: «Usando el plugin Polydata Demo Builder (skill demo-estatico)». Si la persona pidió una demo y no ves este skill disponible, dilo en lugar de improvisar: puede que el plugin no esté instalado en esta carpeta (ver README, "Si no lo reconoce").
+**Avisa siempre que lo usas.** Abre cada respuesta en la que uses este skill con una línea: «Usando el plugin Polydata Demo Builder (skill demo-interactiva)». Si la persona pidió una demo y no ves este skill disponible, dilo en lugar de improvisar: puede que el plugin no esté instalado en esta carpeta (ver README, "Si no lo reconoce").
 
 Una demo es **una carpeta** `demos/<nombre>/` con un `index.html` que se abre con doble clic en el navegador. Usa la **Biblioteca Polydata** (`demos/_base/polydata.css` y `polydata.js`, API `PD.*`), es decir, los mismos componentes y reglas del PAIS. Los datos son ficticios y fijos: la demo se ve igual cada vez.
 

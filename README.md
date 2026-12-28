@@ -5,7 +5,7 @@ Un solo marketplace de Claude (app de escritorio y Claude Code) con los plugins 
 | Plugin | Para qué sirve |
 |---|---|
 | `polydata-correos` | Crea como borrador en Gmail los correos de Polydata con la imagen de la marca. Nunca envía. |
-| `polydata-demo-builder` | Arma demos estáticas con la imagen del design system y las pantallas del PAIS. |
+| `polydata-demo-builder` | Arma demos interactivas con la imagen del design system y las pantallas del PAIS. |
 
 ## Instalación
 

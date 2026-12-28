@@ -1,12 +1,12 @@
 # Demos de Polydata AI System
 
-Esta carpeta es de trabajo para armar **demos estáticas** con el plugin **polydata-demo-builder** (skill `demo-estatico`).
+Esta carpeta es de trabajo para armar **demos interactivas** con el plugin **polydata-demo-builder** (skill `demo-interactiva`).
 Para cualquier demo, mockup o maqueta del PAIS usa ese skill: ya trae los componentes, las pantallas y los datos por giro,
 así que **no hace falta re-explicar el estilo ni el proceso**. Cada demo vive en `demos/<nombre>/index.html`.
 
 ## Cómo trabajar (reglas fijas)
 
-1. **Avisa que usas el plugin:** abre cada respuesta de demos con "Usando el plugin Polydata Demo Builder (skill demo-estatico)".
+1. **Avisa que usas el plugin:** abre cada respuesta de demos con "Usando el plugin Polydata Demo Builder (skill demo-interactiva)".
 2. **Explica en español y sin tecnicismos.** La persona no es desarrolladora.
 3. **Pocos tokens:** edita con cambios puntuales, no reescribas archivos; no leas `demos/_base/` (se consulta con grep); una conversación por demo.
 4. **Todo lo que se toque debe reaccionar** (filtros, filas, pestañas, aprobar/descartar, descargas), con datos locales. No dejes botones que solo digan "aquí se haría".
