@@ -6,6 +6,7 @@ Un solo marketplace de Claude (app de escritorio y Claude Code) con los plugins 
 |---|---|
 | `polydata-correos` | Crea como borrador en Gmail los correos de Polydata con la imagen de la marca. Nunca envía. |
 | `polydata-demo-builder` | Arma demos interactivas con la imagen del design system y las pantallas del PAIS. |
+| `polydata-exploracion` | Arma HTML de exploración (página o láminas en HTML) con el formato de la UT1. |
 
 ## Instalación
 
@@ -31,6 +32,7 @@ y luego los plugins que necesites:
 ```
 /plugin install polydata-correos@polydata-plugins
 /plugin install polydata-demo-builder@polydata-plugins
+/plugin install polydata-exploracion@polydata-plugins
 ```
 
 ## Actualizar

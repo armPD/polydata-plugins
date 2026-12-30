@@ -14,6 +14,11 @@
       "name": "polydata-demo-builder",
       "source": "./plugins/polydata-demo-builder",
       "description": "Arma demos interactivas (clickeables) con la imagen del design system de Polydata y las pantallas del PAIS, con datos ficticios por giro."
+    },
+    {
+      "name": "polydata-exploracion",
+      "source": "./plugins/polydata-exploracion",
+      "description": "Arma HTML de exploración (página o láminas en HTML) con el formato de la UT1: comparativas, diagnósticos, tutoriales, acuerdos y bitácoras."
     }
   ]
 }

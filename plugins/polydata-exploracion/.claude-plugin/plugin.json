@@ -1,0 +1,8 @@
+{
+  "name": "polydata-exploracion",
+  "version": "0.1.0",
+  "description": "Arma HTML de exploración (página para leer o láminas para proyectar) con el formato de la UT1: comparativas, diagnóstico de modelos, tutoriales, acuerdos, bitácoras.",
+  "author": {
+    "name": "Mayra Teresa Choxóm"
+  }
+}
