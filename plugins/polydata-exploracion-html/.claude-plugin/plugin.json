@@ -1,0 +1,8 @@
+{
+  "name": "polydata-exploracion-html",
+  "version": "0.1.0",
+  "description": "Arma un archivo HTML de exploración con el formato de la UT1 de Polydata, como página para leer o como láminas para proyectar en una reunión. Cubre comparativas de versiones, exploración de datos, diagnóstico de modelos, explicación de métodos, tutoriales dinámicos, propuestas y acuerdos, preparación de reuniones y bitácoras de cambios.",
+  "author": {
+    "name": "Mayra Teresa Choxóm"
+  }
+}

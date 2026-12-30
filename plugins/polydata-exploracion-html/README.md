@@ -1,4 +1,4 @@
-# polydata-exploracion
+# polydata-exploracion-html
 
 Skill `exploracion-html`: un solo archivo HTML que responde una pregunta (comparar versiones, explorar datos, diagnosticar un modelo, explicar un método, preparar una reunión, bitácora de cambios), como página para leer o como láminas para proyectar.
 
